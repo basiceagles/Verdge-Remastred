@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 806e13dd093826f42b76e6feeb1b8564, type: 3}
+  m_Name: Sounds SO
+  m_EditorClassIdentifier: 
+  sounds:
+  - name: UICLICK
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: BARRELHIT
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: SLIDE
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: JUMP
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: FALL
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: FOOTSTEP
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: LEVER
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: UICLICK2
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: UICLICK3
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: LIGHTBREAK
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: FOOTSTEPMETAL
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: TVGLITCH
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: EARTHQUAKE
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: PERKSELECTCLICK
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: UIDENIED
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
+  - name: UICONFIRM
+    volume: 1
+    mixer: {fileID: 0}
+    sounds: []
