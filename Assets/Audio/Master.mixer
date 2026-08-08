@@ -20,7 +20,7 @@ AudioMixerGroupController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Audio
+  m_Name: SFX
   m_AudioMixer: {fileID: 24100000}
   m_GroupID: 2edaa8e6a15676044bedb5381fda22f9
   m_Children: []
@@ -102,13 +102,13 @@ AudioMixerController:
   m_UpdateMode: 0
   m_ExposedParameters:
   - guid: 6848d31a4d6a95b4ead36b6db34474bd
-    name: MyExposedParam 1
+    name: SFX
   - guid: 88449e562ab546c46acd3ef1cbd582b1
-    name: MyExposedParam
+    name: Master
   - guid: 9e60165c14d27174886c583692f06ae4
-    name: MyExposedParam 2
+    name: Music
   - guid: a5e5234d0b2f6594fb7cee384403460a
-    name: MyExposedParam 3
+    name: UIMusic
   m_AudioMixerGroupViews:
   - guids:
     - 767b9087a615e4040ab0b59d4b7a495b
@@ -164,7 +164,7 @@ AudioMixerSnapshotController:
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: 443cbb7ee2acfe848a85c9937df71442
   m_FloatValues:
-    88449e562ab546c46acd3ef1cbd582b1: 1
+    88449e562ab546c46acd3ef1cbd582b1: 0.7520715
     6848d31a4d6a95b4ead36b6db34474bd: 1
     9e60165c14d27174886c583692f06ae4: 1
     a5e5234d0b2f6594fb7cee384403460a: 1
