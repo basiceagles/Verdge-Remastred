@@ -1,0 +1,386 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: NPCDialogues Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: NPCDialogues
+  m_TableCollectionNameGuidString: fe9b4044e4be1b641ac317d4f863bb2d
+  m_Entries:
+  - m_Id: 30772027392
+    m_Key: 'Whisper.DiedByTimer.Dialogue1
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550312075264
+    m_Key: 'Whisper.DiedByTimer.Dialogue2
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 555143913472
+    m_Key: 'Whisper.DiedByTimer.Dialogue3
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 577637965824
+    m_Key: 'Whisper.DiedByTimer.Dialogue4
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39639769931776
+    m_Key: 'Whisper.DiedByVoid.Dialogue1
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39694354604032
+    m_Key: 'Whisper.DiedByVoid.Dialogue2
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 39704643231744
+    m_Key: 'Whisper.DiedByVoid.Dialogue3
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40959943892992
+    m_Key: 'Whisper.DiedByRush.Dialogue1
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 40991183069184
+    m_Key: 'Whisper.DiedByRush.Dialogue2
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 41004558704640
+    m_Key: 'Whisper.DiedByRush.Dialogue3
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 50514983641088
+    m_Key: Shopper.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 50544071139328
+    m_Key: Shopper.Dialogue1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 50636098363392
+    m_Key: Shopper.Dialogue2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5523247154585600
+    m_Key: 'Whisper.End.1
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5523343371919360
+    m_Key: 'Whisper.End.2
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5523383284916224
+    m_Key: Whisper.End.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5523472732643328
+    m_Key: Whisper.End.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5523745412734976
+    m_Key: Whisper.End.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5523858642165760
+    m_Key: Whisper.End.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5523995741380608
+    m_Key: Whisper.End.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5524090914332672
+    m_Key: Whisper.End.8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5524141745102848
+    m_Key: Whisper.End.9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5524194681413632
+    m_Key: Whisper.End.10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5524255511404544
+    m_Key: Whisper.End.11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5524353226104832
+    m_Key: Whisper.End.12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5524556553379840
+    m_Key: Whisper.End.13
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5524728289157120
+    m_Key: Whisper.End.14
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5524823453720576
+    m_Key: Whisper.End.15
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5526001772126208
+    m_Key: Whisper.End.16
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5526691693191168
+    m_Key: Whisper.End.17
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12030736217321472
+    m_Key: Door.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12031508464185344
+    m_Key: Door.Dialogue1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12031828950953984
+    m_Key: Door.Dialogue2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12073746648969216
+    m_Key: Argus.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12074705412337664
+    m_Key: Argus.Start.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12075409656950784
+    m_Key: Argus.Start.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390026794938368
+    m_Key: Argus.Start.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390089411702784
+    m_Key: Argus.Start.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390194831339520
+    m_Key: Argus.Start.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390246530330624
+    m_Key: Argus.Start.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390349131395072
+    m_Key: Argus.Start.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390386473283584
+    m_Key: Argus.Start.8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390436297420800
+    m_Key: Argus.Start.9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390530606346240
+    m_Key: Argus.Start.10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390578513686528
+    m_Key: Argus.Start.11
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390713209565184
+    m_Key: Argus.Start.12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390766573694976
+    m_Key: Argus.Start.13
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390798823698432
+    m_Key: Argus.Start.14
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390835230257152
+    m_Key: Argus.Start.15
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390883515084800
+    m_Key: Argus.Start.16
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12390978490904576
+    m_Key: Argus.Tutorial.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12391123492188160
+    m_Key: Argus.Hub.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12391163644260352
+    m_Key: Argus.Work.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12391205608271872
+    m_Key: Argus.AfterWork.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12391244590133248
+    m_Key: Argus.AfterWork.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12391293697044480
+    m_Key: Argus.AfterWork.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12391343202414592
+    m_Key: Argus.AfterWork.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12391492305727488
+    m_Key: Argus.AfterWork.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12391543316852736
+    m_Key: Argus.AfterWork.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12391580822319104
+    m_Key: Argus.AfterWork.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12391638481416192
+    m_Key: Argus.AfterWork.8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12391673596129280
+    m_Key: Argus.AfterWork.9
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14189773591588864
+    m_Key: Argus.Start0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14628842666635264
+    m_Key: Name.Unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14649396140355584
+    m_Key: Name.Hero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14961607152939008
+    m_Key: PlayAGame.FirstimeLaunch.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14962117494878208
+    m_Key: PlayAGame.FirstimeLaunch.Decs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14970530358538240
+    m_Key: Argus.Work.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14970568946135040
+    m_Key: Argus.Work.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14970593168240640
+    m_Key: Argus.Work.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14970607965745152
+    m_Key: Argus.Work.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14971588317196288
+    m_Key: Argus.Work.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14977115717808128
+    m_Key: Trader.Intro.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14977149221908480
+    m_Key: Trader.Intro.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14977154225713152
+    m_Key: Trader.Intro.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14977195359252480
+    m_Key: Trader.Intro.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14977205819846656
+    m_Key: Trader.Intro.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14977238489280512
+    m_Key: Trader.Intro.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14993126730936320
+    m_Key: New Entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18231417366896640
+    m_Key: 'Whisper.DiedByWatcher.Dialogue1
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18232510247329792
+    m_Key: 'Whisper.DiedByWatcher.Dialogue2
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18232526164713472
+    m_Key: 'Whisper.DiedByWatcher.Dialogue3
+
+'
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 8197516080043786315
+  references:
+    version: 2
+    RefIds:
+    - rid: 8197516080043786315
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1766317048434

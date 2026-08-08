@@ -1,0 +1,236 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: PerkExplainersTable_en
+  m_EditorClassIdentifier: 
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 62e2982fda454604db9d69cbc9953894, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 68457848832
+    m_Localized: Nothing, pure nothing... Just continue the game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 232589352960
+    m_Localized: 'Benefits: None.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272665927680
+    m_Localized: 'Losses: None.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1008279740416
+    m_Localized: 'Starts to spawn red noisy nodes everywhere at the level.
+
+
+
+      Delivering
+      nodes to the special "Node Handler" machine will give you some amount of time.
+      The default is 15 seconds.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1070716149760
+    m_Localized: 'Benefits: Spawns nodes.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1099476492288
+    m_Localized: 'Losses: + 2 Extra levels every cycle.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2022001074176
+    m_Localized: 'Allows you to use a rope and swing on it to gain velocity by moving
+      forward and backward.
+
+
+
+      Can only be used on designated yellow marks.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2078741618688
+    m_Localized: 'Benefits: Allows to use rope swinging.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2101202116608
+    m_Localized: 'Losses: Adds rope swinging-based levels to generation.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9232437469184
+    m_Localized: Gives some time in exchange for extra levels.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9127844110336
+    m_Localized: Gives some time in exchange for extra levels.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9042146091008
+    m_Localized: Gives some time in exchange for extra levels.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9148337479680
+    m_Localized: 'Benefits: + 40 seconds to timer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9173272616960
+    m_Localized: 'Losses: + 20 extra levels.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9080020656128
+    m_Localized: 'Benefits: + 20 seconds to timer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9105421361152
+    m_Localized: 'Losses: + 10 extra levels.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9265975123968
+    m_Localized: 'Losses: + 30 extra levels.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9249344708608
+    m_Localized: 'Benefits: + 60 seconds to timer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9746894020608
+    m_Localized: Adds additional modificators in modificator choice menu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9796877541376
+    m_Localized: 'Benefits: Adds +1 to modificator amount.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9824505421824
+    m_Localized: 'Losses: +1 Level to spawn every cycle.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3591077617664
+    m_Localized: 'Losses: Adds rope grapple-based levels to generation.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3569145602048
+    m_Localized: 'Benefits: Allows to use rope grapple.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107872825344
+    m_Localized: "Adds a grapple hook that allows the player to grapple to designated
+      surfaces. The grapple hook has a cooldown. \n\nIt can also be used to activate
+      levers."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11753197395968
+    m_Localized: 'Watchers begin to spawn. You can spot them by the large amount
+      of yellow light and the big eye floating in the air.
+
+
+
+      Be careful! Looking
+      at a watcher for more than one second will immediately damage or even kill
+      you.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11791382339584
+    m_Localized: 'Benefits: + 20 seconds to timer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11922030714880
+    m_Localized: 'Benefits: + 20 seconds to timer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11821744906240
+    m_Localized: 'Losses: Starts to spawn Watchers.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11984118996992
+    m_Localized: 'Losses: Starts to spawn Additional Watchers.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11882134495232
+    m_Localized: Starts to spawn additional watcher enemies. Surfaces covered by
+      red eyes will cause immediate damage or instant death.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12004750778368
+    m_Localized: Allows to pick up nodes via grapple hook.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12043183185920
+    m_Localized: 'Benefits: Allows to pick up nodes via grapple hook.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12064800628736
+    m_Localized: 'Losses: -10 seconds to timer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974270555578368
+    m_Localized: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974272149413888
+    m_Localized: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974273156046848
+    m_Localized: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974621975339008
+    m_Localized: Adds more levers to open doors.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974623489482752
+    m_Localized: 'Benefits: +8% to SC modifer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974624445784064
+    m_Localized: 'Losses:  +1 levers to open a door.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975121592442880
+    m_Localized: Adds more levers to open doors.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975141288894464
+    m_Localized: 'Benefits: +15% to SC modifer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975163707449344
+    m_Localized: 'Losses:  +1 levers to open a door.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1976075423309824
+    m_Localized: Light starts to break.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1976123750080512
+    m_Localized: 'Benefits: +8% to SC modifer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1976142364401664
+    m_Localized: 'Losses: Light starts to break.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30049336493072384
+    m_Localized: Falling platforms start to spawn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30049368902459392
+    m_Localized: 'Benefits: +10% to SC modifer.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30049398266781696
+    m_Localized: 'Losses: Falling platforms start to spawn.'
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

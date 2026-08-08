@@ -1,0 +1,312 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: PerkExplainersTable Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: PerkExplainersTable
+  m_TableCollectionNameGuidString: 62e2982fda454604db9d69cbc9953894
+  m_Entries:
+  - m_Id: 68457848832
+    m_Key: Explainer.None.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 232589352960
+    m_Key: Explainer.None.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 272665927680
+    m_Key: Explainer.None.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1008279740416
+    m_Key: Explainer.NodeHandler.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1070716149760
+    m_Key: Explainer.NodeHandler.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1099476492288
+    m_Key: Explainer.NodeHandler.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2022001074176
+    m_Key: Explainer.SwingPerk.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2078741618688
+    m_Key: Explainer.SwingPerk.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2101202116608
+    m_Key: Explainer.SwingPerk.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3107872825344
+    m_Key: Explainer.Grapple.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3569145602048
+    m_Key: Explainer.Grapple.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3591077617664
+    m_Key: Explainer.Grapple.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9042146091008
+    m_Key: Explainer.AdditionalLevels1.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9080020656128
+    m_Key: Explainer.AdditionalLevels1.Befefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9105421361152
+    m_Key: Explainer.AdditionalLevels1.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9127844110336
+    m_Key: Explainer.AdditionalLevels2.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9148337479680
+    m_Key: Explainer.AdditionalLevels2.Befefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9173272616960
+    m_Key: Explainer.AdditionalLevels2.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9232437469184
+    m_Key: Explainer.AdditionalLevels3.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9249344708608
+    m_Key: Explainer.AdditionalLevels3.Befefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9265975123968
+    m_Key: Explainer.AdditionalLevels3.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9746894020608
+    m_Key: Explainer.AdditionalPerks.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9796877541376
+    m_Key: Explainer.AdditionalPerks.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9824505421824
+    m_Key: Explainer.AdditionalPerks.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11753197395968
+    m_Key: Explainer.RedEye.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11791382339584
+    m_Key: Explainer.RedEye.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11821744906240
+    m_Key: Explainer.RedEye.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11882134495232
+    m_Key: Explainer.RedWalls.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11922030714880
+    m_Key: Explainer.RedWalls.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11984118996992
+    m_Key: Explainer.RedWalls.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12004750778368
+    m_Key: Explainer.NodePickUp.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12043183185920
+    m_Key: Explainer.NodePickUpBenefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12064800628736
+    m_Key: Explainer.NodePickUp.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974270555578368
+    m_Key: Explainer.OpossiteRedEye.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974272149413888
+    m_Key: Explainer.OpossiteRedEye.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974273156046848
+    m_Key: Explainer.OpossiteRedEye.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974621975339008
+    m_Key: Explainer.Levers1.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974623489482752
+    m_Key: Explainer.Levers1.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1974624445784064
+    m_Key: Explainer.Levers1.Loses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975121592442880
+    m_Key: Explainer.Levers2.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975141288894464
+    m_Key: Explainer.Levers2.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975163707449344
+    m_Key: Explainer.Levers2.Loses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975397648949248
+    m_Key: Explainer.BrokenDoors.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975443077455872
+    m_Key: 'Explainer.BrokenDoors.Benefits
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975468096479232
+    m_Key: Explainer.BrokenDoors.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975695490670592
+    m_Key: Explainer.FixedDoors.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975729674248192
+    m_Key: Explainer.FixedDoors.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1975750406692864
+    m_Key: 'Explainer.FixedDoors.Losses
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1976075423309824
+    m_Key: Explainer.LightBreaker.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1976123750080512
+    m_Key: Explainer.LightBreaker.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1976142364401664
+    m_Key: Explainer.LightBreaker.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1976320169336832
+    m_Key: Explainer.LightFixer.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1976353589551104
+    m_Key: Explainer.LightFixer.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1976375794196480
+    m_Key: Explainer.LightFixer.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5050855970037760
+    m_Key: Explainer.Invertor.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5050897984380928
+    m_Key: Explainer.Invertor.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5050928619577344
+    m_Key: Explainer.Invertor.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5051036962643968
+    m_Key: Explainer.Smiley.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5051074749128704
+    m_Key: 'Explainer.Smiley.Benefits
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5051096496594944
+    m_Key: 'Explainer.Smiley.Losses
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5051246178721792
+    m_Key: Explainer.Blinker.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5051276524511232
+    m_Key: Explainer.Blinker.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5051311060410368
+    m_Key: Explainer.Blinker.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5051450751705088
+    m_Key: Explainer.Holes.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5051513502687232
+    m_Key: Explainer.Holes.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5051538752397312
+    m_Key: Explainer.Holes.Losses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30049336493072384
+    m_Key: Explainer.Platforms.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30049368902459392
+    m_Key: Explainer.Platforms.Benefits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 30049398266781696
+    m_Key: Explainer.Platforms.Losses
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4663437198504493285
+  references:
+    version: 2
+    RefIds:
+    - rid: 4663437198504493285
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1763653537680

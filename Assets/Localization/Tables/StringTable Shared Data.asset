@@ -1,0 +1,658 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: StringTable Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: StringTable
+  m_TableCollectionNameGuidString: 3686131959fd33b4c998415a5f2e04ee
+  m_Entries:
+  - m_Id: 14514905088
+    m_Key: 'MainMenu.Play
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127362654208
+    m_Key: 'MainMenu.Settings
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175236440064
+    m_Key: 'MainMenu.Credits
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 216491614208
+    m_Key: 'MainMenu.Quit
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8379664162816
+    m_Key: 'Cycle.Current
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8703367962624
+    m_Key: Pause.Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8735706046464
+    m_Key: Pause.Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8766081196032
+    m_Key: Pause.Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8792467562496
+    m_Key: Pause.Restart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8823186644992
+    m_Key: Pause.MainMenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9673036521472
+    m_Key: Settings.Video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9716934107136
+    m_Key: Settings.Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9746394898432
+    m_Key: Settings.Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9772143730688
+    m_Key: Settings.Other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962330251264
+    m_Key: Video.Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10154022526976
+    m_Key: Video.VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10197836226560
+    m_Key: Video.Shadows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10229473861632
+    m_Key: Video.ScreenResolutions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10397711589376
+    m_Key: Video.AA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10421182914560
+    m_Key: Video.Brightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10454590545920
+    m_Key: Video.Sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11070960295936
+    m_Key: 'SAC.button
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12428614557696
+    m_Key: Audio.Master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12461913137152
+    m_Key: Audio.Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12481437622272
+    m_Key: Audio.SFX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13285699608576
+    m_Key: Controls.Crouch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13335066566656
+    m_Key: Controls.Run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13357636116480
+    m_Key: Controls.Walk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13382403481600
+    m_Key: Controls.Interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13421980934144
+    m_Key: Controls.Jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13450644807680
+    m_Key: Controls.Swing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13489874132992
+    m_Key: Controls.Rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13510015180800
+    m_Key: Controls.Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14817501372416
+    m_Key: Other.Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14866495037440
+    m_Key: Other.FPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15533641031680
+    m_Key: Settings.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16324271529984
+    m_Key: Perk.None.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16368156532736
+    m_Key: Perk.None.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16802820644864
+    m_Key: Perk.NodeHandler.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16841915752448
+    m_Key: Perk.NodeHandler.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17315406536704
+    m_Key: Perk.Grappling.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17366702874624
+    m_Key: Perk.Grappling.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17911631044608
+    m_Key: Perk.Swinger.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17964705767424
+    m_Key: Perk.Swinger.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18776752381952
+    m_Key: Perk.AddPerks.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18835745267712
+    m_Key: Perk.AddPerks.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19342073257984
+    m_Key: Perk.AddLevels1.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19404861988864
+    m_Key: Perk.AddLevels1.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19608302510080
+    m_Key: Perk.AddLevels2.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19682155814912
+    m_Key: Perk.AddLevels2.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19775265169408
+    m_Key: Perk.AddLevels3.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19795850813440
+    m_Key: Perk.AddLevels3.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20570094166016
+    m_Key: Perk.Watcher.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20597709463552
+    m_Key: Perk.Watcher.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21191069261824
+    m_Key: Perk.RedWalls.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21221205336064
+    m_Key: Perk.RedWalls.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21627650170880
+    m_Key: Perk.NodePickUp.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670910222336
+    m_Key: Perk.NodePickUp.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1994524560187392
+    m_Key: Perk.OpossiteRedEye.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1994595255181312
+    m_Key: Perk.OpossiteRedEye.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1994705867366400
+    m_Key: Perk.Levers1.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1994707830300672
+    m_Key: Perk.Levers1.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995049007570944
+    m_Key: Perk.Levers2.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995066921443328
+    m_Key: Perk.Levers2.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995188908580864
+    m_Key: Perk.BrokenDoors.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995275810365440
+    m_Key: Perk.BrokenDoors.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995336485167104
+    m_Key: Perk.FixedDoors.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995337651183616
+    m_Key: Perk.FixedDoors.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995495604477952
+    m_Key: Perk.PerkLightBreaker.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995498725040128
+    m_Key: Perk.PerkLightBreaker.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995583152185344
+    m_Key: Perk.PerkLightFixer.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995723569094656
+    m_Key: Perk.PerkLightFixer.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2000735863037952
+    m_Key: Perk.ReRoll.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2000764434636800
+    m_Key: Perk.ReRoll.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2001753304719360
+    m_Key: Perk.StableCoinModiferl.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2521422327439360
+    m_Key: Shop.DoubleJump.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2521509388607488
+    m_Key: Shop.DoubleJump.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2521616590823424
+    m_Key: Shop.ExitShop.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2521811806314496
+    m_Key: Shop.ExitShop.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522042404954112
+    m_Key: Shop.AdditonalSpeed1.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522085044248576
+    m_Key: Shop.AdditonalSpeed1.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522105957048320
+    m_Key: Shop.AdditonalSpeed2.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522124831416320
+    m_Key: Shop.AdditonalSpeed2.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522139960270848
+    m_Key: Shop.AdditonalSpeed3.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522155093319680
+    m_Key: Shop.AdditonalSpeed3.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522561110335488
+    m_Key: Shop.JumpHeight1.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522606031331328
+    m_Key: Shop.JumpHeight1.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522640206520320
+    m_Key: Shop.JumpHeight2.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522655045967872
+    m_Key: Shop.JumpHeight2.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522668442574848
+    m_Key: Shop.JumpHeight3.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522680723496960
+    m_Key: Shop.JumpHeight3.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523067467685888
+    m_Key: Shop.MaxSlideSpeed1.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523766096125952
+    m_Key: Shop.MaxSlideSpeed1.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523791014486016
+    m_Key: Shop.MaxSlideSpeed2.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523802443964416
+    m_Key: Shop.MaxSlideSpeed2.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523814825549824
+    m_Key: Shop.MaxSlideSpeed3.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523831950893056
+    m_Key: Shop.MaxSlideSpeed3.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689814229409792
+    m_Key: Shop.StableCoins1.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689882839834624
+    m_Key: Shop.StableCoins1.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689907531702272
+    m_Key: Shop.StableCoins2.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689920999612416
+    m_Key: Shop.StableCoins2.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689936984104960
+    m_Key: Shop.StableCoins3.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689950728839168
+    m_Key: Shop.StableCoins3.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2697475167608832
+    m_Key: Shop.Invertor.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2697524010278912
+    m_Key: Shop.Invertor.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702418922430464
+    m_Key: Shop.Smiley.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702449675067392
+    m_Key: Shop.Smiley.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702476501835776
+    m_Key: Shop.Blinker.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702503626399744
+    m_Key: Shop.Blinker.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702521796124672
+    m_Key: Shop.OpenHoles.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702606143578112
+    m_Key: Shop.OpenHoles.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4753683475062784
+    m_Key: 'MetaPerk.Bought.Name
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5531385702375424
+    m_Key: Stats.HighScore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5531638602129408
+    m_Key: Stats.ReturnToHub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5531870832353280
+    m_Key: Stats.MainMenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5532089879879680
+    m_Key: Stats.CurrentStableCoinsText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5532301012754432
+    m_Key: 'Stats.Stable Coins Received
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5532870582460416
+    m_Key: Stats.CurrentModifer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5533134374821888
+    m_Key: Stats.LevelsCompleted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5533333289689088
+    m_Key: Stats.TotalTime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5533576492212224
+    m_Key: Stats.StableCoins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5533697523048448
+    m_Key: 'Stats.SessionStats
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7665862721396736
+    m_Key: 'PlayAGame.Demo.Name
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7665911324991488
+    m_Key: PlayAGame.Demo.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7666136382955520
+    m_Key: 'PlayAGame.None.Name
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7666191001182208
+    m_Key: PlayAGame.None.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7666355078160384
+    m_Key: 'PlayAGame.Tutorial.Name
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7666438070853632
+    m_Key: 'PlayAGame.Tutorial.Desc
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7769849911042048
+    m_Key: Menu.CameraShaking.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7769902985764864
+    m_Key: Menu.CameraSpeedZoomAmount.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7769941946654720
+    m_Key: Menu.CameraRoll.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7769968202997760
+    m_Key: Menu.ShowSubtitles.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9746898401878016
+    m_Key: TutorialNotification.Jump.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9747237075148800
+    m_Key: TutorialNotification.Slide.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9747453979385856
+    m_Key: TutorialNotification.WallRun.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9747602201894912
+    m_Key: TutorialNotification.ShiftHold.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10558732482633728
+    m_Key: WarningSplashScreen.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10558797574037504
+    m_Key: WarningSplashScreen.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10559520676241408
+    m_Key: 'WarningSplashScreen.Button.Accept
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11243688754143232
+    m_Key: DeadScreen.Button.Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16723063024902144
+    m_Key: EndScreen.Button.Erase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25457102904274944
+    m_Key: TutorialNotification.JumpAdvanced.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25479351522734080
+    m_Key: TutorialNotification.Crouch.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25481745337856000
+    m_Key: TutorialNotification.WallRunExtra.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25483326460440576
+    m_Key: TutorialNotification.BonusSpeedExtra.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26198599316451328
+    m_Key: PlayAGame.RegularLaunch.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26198951327608832
+    m_Key: PlayAGame.RegularLaunch.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 29409401352216576
+    m_Key: Shop.FallingPlatforms.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 29409483573157888
+    m_Key: Shop.FallingPlatforms.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94302690402979840
+    m_Key: 'Audio.UI.Name
+
+'
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4663437198504493268
+  references:
+    version: 2
+    RefIds:
+    - rid: 4663437198504493268
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1763648256435

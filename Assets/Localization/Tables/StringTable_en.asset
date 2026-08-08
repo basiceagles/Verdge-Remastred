@@ -1,0 +1,644 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: StringTable_en
+  m_EditorClassIdentifier: 
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 3686131959fd33b4c998415a5f2e04ee, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 14514905088
+    m_Localized: PLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127362654208
+    m_Localized: SETTINGS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 175236440064
+    m_Localized: CREDITS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 216491614208
+    m_Localized: QUIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8379664162816
+    m_Localized: Current Cycle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8823186644992
+    m_Localized: MAIN MENU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8792467562496
+    m_Localized: RESTART
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8766081196032
+    m_Localized: SETTINGS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8735706046464
+    m_Localized: RESUME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8703367962624
+    m_Localized: PAUSED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9673036521472
+    m_Localized: VIDEO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9716934107136
+    m_Localized: AUDIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9746394898432
+    m_Localized: CONTROLS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9772143730688
+    m_Localized: OTHER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962330251264
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10154022526976
+    m_Localized: V-Sync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10197836226560
+    m_Localized: Render shadows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10229473861632
+    m_Localized: Screen Resolutions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10397711589376
+    m_Localized: Anti-Aliasing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10421182914560
+    m_Localized: Brightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10454590545920
+    m_Localized: Sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11070960295936
+    m_Localized: SAVE AND CLOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12428614557696
+    m_Localized: Master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12461913137152
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12481437622272
+    m_Localized: SFX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13510015180800
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13489874132992
+    m_Localized: Rope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13450644807680
+    m_Localized: Swing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13421980934144
+    m_Localized: Jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13382403481600
+    m_Localized: Interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13357636116480
+    m_Localized: Walk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13335066566656
+    m_Localized: Run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13285699608576
+    m_Localized: Crouch/Slide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14817501372416
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 14866495037440
+    m_Localized: DisplayFPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15533641031680
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16324271529984
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16368156532736
+    m_Localized: Just continue the game.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16802820644864
+    m_Localized: Node Handler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16841915752448
+    m_Localized: Spawns collectables nodes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17315406536704
+    m_Localized: Grappling Hook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17366702874624
+    m_Localized: Allows to use grapple hook.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17911631044608
+    m_Localized: 'Rope Swinger
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17964705767424
+    m_Localized: Allows to use rope swing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18776752381952
+    m_Localized: Additional Mod Slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18835745267712
+    m_Localized: Adds +1 to modificator amount.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19342073257984
+    m_Localized: Additional Levels 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19404861988864
+    m_Localized: Gives some time in exchange for extra levels.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19682155814912
+    m_Localized: Gives some time in exchange for extra levels.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19795850813440
+    m_Localized: Gives some time in exchange for extra levels.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19608302510080
+    m_Localized: Additional Levels 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 19775265169408
+    m_Localized: Additional Levels 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20570094166016
+    m_Localized: Watcher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20597709463552
+    m_Localized: Adds watcher enemy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21191069261824
+    m_Localized: Additional Watchers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21221205336064
+    m_Localized: Adds additional watchers enemy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21627650170880
+    m_Localized: Node Pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 21670910222336
+    m_Localized: Allows to pickup nodes via grappling.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1994524560187392
+    m_Localized: Younger Brother
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1994595255181312
+    m_Localized: 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1994705867366400
+    m_Localized: Double Authentication
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1994707830300672
+    m_Localized: Door requires more levers to activate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995049007570944
+    m_Localized: Maximum Security
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995066921443328
+    m_Localized: Door requires more levers to activate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995188908580864
+    m_Localized: Rusty Mechanisms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995275810365440
+    m_Localized: Broken doors spawns often.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995336485167104
+    m_Localized: Brand New Mechanisms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995337651183616
+    m_Localized: Doors spawns fixed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995495604477952
+    m_Localized: Fired Off Electrician
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995498725040128
+    m_Localized: Light breaks more often.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995583152185344
+    m_Localized: Incandescent Lamps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1995723569094656
+    m_Localized: Light never breaks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2000764434636800
+    m_Localized: 'Re-Rolls left:
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2000735863037952
+    m_Localized: Re-Roll Perks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2001753304719360
+    m_Localized: 'Stable Coins Modifer:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2521422327439360
+    m_Localized: Double Jumper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2521509388607488
+    m_Localized: 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2521616590823424
+    m_Localized: Close Shop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2521811806314496
+    m_Localized: Just closes shop.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522042404954112
+    m_Localized: Sprint Speed +
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522105957048320
+    m_Localized: Sprint Speed ++
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522139960270848
+    m_Localized: Sprint Speed +++
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522085044248576
+    m_Localized: Allows to sprint faster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522124831416320
+    m_Localized: Allows to sprint faster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522155093319680
+    m_Localized: Allows to sprint faster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522561110335488
+    m_Localized: Jump Height +
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522640206520320
+    m_Localized: Jump Height ++
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522668442574848
+    m_Localized: Jump Height +++
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522606031331328
+    m_Localized: Allows to jump higher.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522655045967872
+    m_Localized: Allows to jump higher.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2522680723496960
+    m_Localized: Allows to jump higher.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523067467685888
+    m_Localized: 'Max Slide Speed +
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523791014486016
+    m_Localized: 'Max Slide Speed ++
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523814825549824
+    m_Localized: 'Max Slide Speed +++
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523766096125952
+    m_Localized: Allows to slide faster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523802443964416
+    m_Localized: Allows to slide faster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2523831950893056
+    m_Localized: Allows to slide faster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689814229409792
+    m_Localized: Stable Coins +
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689907531702272
+    m_Localized: Stable Coins ++
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689936984104960
+    m_Localized: Stable Coins +++
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689882839834624
+    m_Localized: Adds to +10% to SC modifer at start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689920999612416
+    m_Localized: Adds to +20% to SC modifer at start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2689950728839168
+    m_Localized: Adds to +30% to SC modifer at start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2697475167608832
+    m_Localized: Invertor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2697524010278912
+    m_Localized: Invertor now appears.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702418922430464
+    m_Localized: Smiley
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702476501835776
+    m_Localized: Blinker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702521796124672
+    m_Localized: Open Holes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702503626399744
+    m_Localized: Blinker starts to appear.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702449675067392
+    m_Localized: Smiley starts to appear.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2702606143578112
+    m_Localized: Levels with open holes starts to spawn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4753683475062784
+    m_Localized: ALREADY BOUGHT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5531385702375424
+    m_Localized: HIGH SCORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5531638602129408
+    m_Localized: RETURN TO HUB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5531870832353280
+    m_Localized: MAIN MENU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5532089879879680
+    m_Localized: 'Total Stable Coins:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5532301012754432
+    m_Localized: 'Stable Coins Received:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5532870582460416
+    m_Localized: 'Current Modifer:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5533134374821888
+    m_Localized: 'Levels Completed:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5533333289689088
+    m_Localized: 'Total Time:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5533576492212224
+    m_Localized: STABLE COINS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5533697523048448
+    m_Localized: SESSION STATS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7665862721396736
+    m_Localized: Demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7665911324991488
+    m_Localized: Play the demo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7666136382955520
+    m_Localized: Exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7666191001182208
+    m_Localized: Exit this menu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7666355078160384
+    m_Localized: Tutorial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7666438070853632
+    m_Localized: Your personal training program.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7769849911042048
+    m_Localized: Toggle Camera Shake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7769902985764864
+    m_Localized: Toggle Camera Zoom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7769941946654720
+    m_Localized: Toggle Camera Roll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7769968202997760
+    m_Localized: Show Subtitles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9746898401878016
+    m_Localized: Now try to climb up. Jumping from one wall to another.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9747237075148800
+    m_Localized: By holding "Shift" and "C" you can slide on slopes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9747453979385856
+    m_Localized: Jumping onto a wall while running will cause you to continue running
+      along the wall as long as you move forward and hold the run button.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9747602201894912
+    m_Localized: By holding "Shift" you can activate additional speed boost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10558732482633728
+    m_Localized: EARLY DEMO WARNING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10558797574037504
+    m_Localized: 'Verdge is currently in the early stages of development, so bugs
+      and a lack of content are expected. The game in this state does not represent
+      the final product. Enjoy!
+
+
+      Also, game meant to be difficult.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10559520676241408
+    m_Localized: Accept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11243688754143232
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16723063024902144
+    m_Localized: ERASE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25457102904274944
+    m_Localized: "While running, look at the wall you want to jump off from and press
+      \u201CSPACE\u201D."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25479351522734080
+    m_Localized: By crouching on "C" you can get into tight spaces.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25481745337856000
+    m_Localized: Remember that you need to turn your head towards the wall you are
+      going to jump on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 25483326460440576
+    m_Localized: "While in Extra Speed \u200B\u200Bmode, you don't need to hold \"SHIFT\"
+      to run."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26198599316451328
+    m_Localized: Start work shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 26198951327608832
+    m_Localized: Another run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 29409401352216576
+    m_Localized: 'Falling Platforms
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 29409483573157888
+    m_Localized: Levels with platforms start to spawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 94302690402979840
+    m_Localized: UI
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

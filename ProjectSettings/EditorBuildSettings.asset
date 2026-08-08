@@ -6,8 +6,22 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/LogosSplashScreen.unity
+    guid: 8d273deb4d268804fae57cd8cc70f6e4
+  - enabled: 1
+    path: Assets/Scenes/WarningSplashScreen.unity
+    guid: 8df3d90b71b4c6143b090d2df26ad47e
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: e8bcb4330eb12ea4aa47c71cf01981fc
+  - enabled: 1
+    path: Assets/Scenes/LoadingScreen.unity
+    guid: 2ada7d6443acf0244b8887cd63708506
+  - enabled: 1
+    path: Assets/Scenes/TestingRoom.unity
+    guid: 7f421082f61c03a459edfc499973a90a
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 786a9ee179d19a441a5241069bca1e67, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: 0a309928dcf976a449e56c9927709244, type: 2}
   m_UseUCBPForAssetBundles: 0

@@ -1,0 +1,210 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Dialogies Shared Data
+  m_EditorClassIdentifier: 
+  m_TableCollectionName: Dialogies
+  m_TableCollectionNameGuidString: d8d5e4f8d4055874bb2714bf31f3dbc1
+  m_Entries:
+  - m_Id: 881494319104
+    m_Key: Dialogue.End1.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7015559061504
+    m_Key: Dialogue.End1.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7040812965888
+    m_Key: Dialogue.End1.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38007111933952
+    m_Key: Dialogue.End1.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 261744755204096
+    m_Key: Dialogue.End2.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 261757774323712
+    m_Key: Dialogue.End2.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269268854235136
+    m_Key: Dialogue.End3.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269382297575424
+    m_Key: Dialogue.End3.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 269580184838144
+    m_Key: Dialogue.End3.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 270054862610432
+    m_Key: Dialogue.End3.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 270138543169536
+    m_Key: Dialogue.End3.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 270481939226624
+    m_Key: Dialogue.End3.6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 270497231659008
+    m_Key: Dialogue.End3.7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 270566882271232
+    m_Key: Dialogue.End3.8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6093433792356352
+    m_Key: 'Dialogue.Tutorial.1.1
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6093694048919552
+    m_Key: 'Dialogue.Tutorial.1.2
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6094028876013568
+    m_Key: 'Dialogue.Tutorial.1.3
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6094093636067328
+    m_Key: 'Dialogue.Tutorial.1.4
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6095671050887168
+    m_Key: 'Dialogue.Tutorial.2.1
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6096071296540672
+    m_Key: 'Dialogue.Tutorial.2.2
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6096358241460224
+    m_Key: 'Dialogue.Tutorial.2.3
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6096812723658752
+    m_Key: 'Dialogue.Tutorial.2.4
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6097093171601408
+    m_Key: 'Dialogue.Tutorial.2.5
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6097893448998912
+    m_Key: 'Dialogue.Tutorial.2.6
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6098286786633728
+    m_Key: 'Dialogue.Tutorial.2.7
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6098318021615616
+    m_Key: 'Dialogue.Tutorial.2.8
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6098350191927296
+    m_Key: 'Dialogue.Tutorial.2.9
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6493861247365120
+    m_Key: Grandpa.Prologue.1.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6494398042779648
+    m_Key: Grandpa.Prologue.1.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6494529756508160
+    m_Key: Grandpa.Prologue.1.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6494670685122560
+    m_Key: Grandpa.Prologue.1.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16210004078485504
+    m_Key: 'Dialogue.Hub.1.1
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16210048185786368
+    m_Key: Dialogue.Hub.1.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16240684187508736
+    m_Key: 'Dialogue.Hub.2.1
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16240702264958976
+    m_Key: Dialogue.Hub.2.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16241270081445888
+    m_Key: 'Dialogue.Hub.3.1
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16241284325302272
+    m_Key: 'Dialogue.Hub.3.2
+
+'
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4663437229255819337
+  references:
+    version: 2
+    RefIds:
+    - rid: 4663437229255819337
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1763766351937
