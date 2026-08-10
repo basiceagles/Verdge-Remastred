@@ -29,7 +29,7 @@ Shader "Distance Dither Fog/Lit"
 
         _EmissionMap("Emission", 2D) = "black" {}
 
-        _EmissionColor("Emission Color", Color) = (0,0,0,0)
+        [HDR] _EmissionColor("Emission Color", Color) = (0,0,0,0)
 
 
         // ================================================================
@@ -135,7 +135,6 @@ Shader "Distance Dither Fog/Lit"
 
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma shader_feature_local_fragment _NORMALMAP
-            #pragma shader_feature_local_fragment _EMISSION
             #pragma shader_feature_local_fragment _METALLICSPECGLOSSMAP
             #pragma shader_feature_local_fragment _OCCLUSIONMAP
             #pragma shader_feature_local_fragment _SPECULARHIGHLIGHTS_OFF
@@ -420,24 +419,25 @@ Shader "Distance Dither Fog/Lit"
                 #endif
 
 
-                #ifdef _EMISSION
+                // Emission is always sampled.
+                //
+                // Do NOT use URP's SampleEmission() helper here: it returns
+                // 0 unless the _EMISSION keyword is enabled, and that keyword
+                // is only auto-set by the built-in URP Lit custom editor.
+                // This shader has no custom editor, so _EMISSION would never
+                // turn on and emission would silently do nothing.
+                //
+                // Sampling the map directly keeps emission working for every
+                // material: black emission color (the default) stays dark,
+                // and any material with a map/color emits.
 
-                    surfaceData.emission =
-                        SampleEmission(
-                            uv,
-                            _EmissionColor.rgb,
-                            TEXTURE2D_ARGS(
-                                _EmissionMap,
-                                sampler_EmissionMap
-                            )
-                        );
-
-                #else
-
-                    surfaceData.emission =
-                        0.0h;
-
-                #endif
+                surfaceData.emission =
+                    SAMPLE_TEXTURE2D(
+                        _EmissionMap,
+                        sampler_EmissionMap,
+                        uv
+                    ).rgb
+                    * _EmissionColor.rgb;
 
 
                 surfaceData.specular =
