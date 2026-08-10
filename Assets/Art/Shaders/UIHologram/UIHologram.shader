@@ -58,6 +58,16 @@ Shader "Custom/UI Hologram"
             float _ScrollSpeed;
             float _LineStrength;
 
+            // Set globally every frame by UnscaledTimeSetter.cs.
+            //
+            // When the game is paused (timeScale = 0), _Time.y freezes,
+            // but Time.unscaledTime keeps running. UI like this holo
+            // effect should keep animating, so we use this value.
+            //
+            // Falls back to _Time.y when the global is 0 so the material
+            // still animates in the editor (where the setter never runs).
+            float _UnscaledTime;
+
             Varyings vert (Attributes IN)
             {
                 Varyings OUT;
@@ -72,13 +82,18 @@ Shader "Custom/UI Hologram"
             {
                 float2 uv = IN.uv;
 
+                float t =
+                    _UnscaledTime > 0.0
+                    ? _UnscaledTime
+                    : _Time.y;
+
                 // Slight hologram shimmer
-                uv.x += sin(uv.y * 80 + _Time.y * 6) * 0.002;
+                uv.x += sin(uv.y * 80 + t * 6) * 0.002;
 
                 half4 tex = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv);
 
                 // Moving scanlines
-                float y = frac(uv.y * _LineDensity + _Time.y * _ScrollSpeed);
+                float y = frac(uv.y * _LineDensity + t * _ScrollSpeed);
 
                 float scanLine = smoothstep(1.0 - _LineWidth, 1.0, y);
 

@@ -645,6 +645,20 @@ MonoBehaviour:
 '
     m_Metadata:
       m_Items: []
+  - m_Id: 95322175176003584
+    m_Key: 'ConfirmPanel.Confirm.Name
+
+'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 95322239030087680
+    m_Key: ConfirmPanel.Yes.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 95322283233857536
+    m_Key: ConfirmPanel.No.Name
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

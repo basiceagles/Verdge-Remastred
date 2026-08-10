@@ -47,6 +47,7 @@ MonoBehaviour:
   inputActions: {fileID: 0}
   settingsUI: {fileID: 0}
   mainMenuUI: {fileID: 0}
+  blackScreenBackground: {fileID: 0}
   resolutionDropdown: {fileID: 0}
   refreshRateDropdown: {fileID: 0}
   fullscreenToggle: {fileID: 0}
@@ -66,6 +67,10 @@ MonoBehaviour:
   quitToMenuButton: {fileID: 0}
   menuSceneName: MainMenu
   saveAndCloseButton: {fileID: 0}
+  settingsOpenButton: {fileID: 0}
+  confirmPanel: {fileID: 0}
+  confirmYesButton: {fileID: 0}
+  confirmNoButton: {fileID: 0}
   audioTabButton: {fileID: 0}
   videoTabButton: {fileID: 0}
   otherTabButton: {fileID: 0}
@@ -77,10 +82,12 @@ MonoBehaviour:
   isMainMenu: 0
   postProcessVolume: {fileID: 0}
   mainCamera: {fileID: 0}
-  masterMixerGroup: {fileID: 0}
-  sfxMixerGroup: {fileID: 0}
-  musicMixerGroup: {fileID: 0}
+  masterMixerGroup: {fileID: 24300002, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+  sfxMixerGroup: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+  musicMixerGroup: {fileID: -4055091431742788741, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+  uiMixerGroup: {fileID: -1753747779835290818, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
   masterSlider: {fileID: 0}
   sfxSlider: {fileID: 0}
   musicSlider: {fileID: 0}
+  uiSlider: {fileID: 0}
   fpsCounterToggle: {fileID: 0}

@@ -2677,7 +2677,7 @@ MonoBehaviour:
   - ERROR! SENSORS IS NOT WORKING
   randomizeOrder: 0
   characterDelay: 0.005
-  delayBetweenLines: 0.01
+  delayBetweenLines: 0.005
   loop: 1
   delayBeforeRestart: 1
 --- !u!1 &2056929641

@@ -56,6 +56,8 @@ public class Settings : MonoBehaviour
     public Toggle toggleCameraSpeedZoom;
     public Toggle toggleCameraTilt;
     public Toggle toggleSubtitles;
+    public Toggle fpsCounterToggle;
+    public GameObject fpsCounterLabel;
     public TMPro.TMP_Dropdown languageDropdown;
     public TMPro.TMP_Dropdown antiAliasingDropdown;
     public Slider brightnessSlider;
@@ -121,8 +123,6 @@ public class Settings : MonoBehaviour
     [SerializeField] private Slider uiSlider;
 
     [Header("Other Settings")]
-    [SerializeField] private Toggle fpsCounterToggle;
-
     private GameObject fpsCounterTarget;
     private UniversalAdditionalCameraData cameraData;
 
@@ -180,7 +180,7 @@ public class Settings : MonoBehaviour
             // }
         }
 
-        fpsCounterTarget = GameObject.Find("FpsCounterUI");
+        ResolveFpsCounterTarget();
 
         if (fpsCounterTarget == null)
         {
@@ -1311,12 +1311,35 @@ public class Settings : MonoBehaviour
 
     public void SetFpsCounter(bool enabled)
     {
+        ResolveFpsCounterTarget();
+
         if (fpsCounterTarget == null)
         {
             return;
         }
 
         fpsCounterTarget.SetActive(enabled);
+    }
+
+    /// <summary>
+    /// Resolves the FPS counter label to hide/show.
+    ///
+    /// Prefers the explicitly assigned fpsCounterLabel. Falls back to
+    /// GameObject.Find("FpsCounterUI") because Settings persists across
+    /// scenes (DontDestroyOnLoad) while each scene has its own
+    /// FpsCounterUI object. If the assigned label was destroyed by a
+    /// scene change, Unity reports it as null and the find fallback
+    /// picks up the new scene's label.
+    /// </summary>
+    private void ResolveFpsCounterTarget()
+    {
+        if (fpsCounterLabel != null)
+        {
+            fpsCounterTarget = fpsCounterLabel;
+            return;
+        }
+
+        fpsCounterTarget = GameObject.Find("FpsCounterUI");
     }
 
     public void SetCameraShake(bool enabled)
