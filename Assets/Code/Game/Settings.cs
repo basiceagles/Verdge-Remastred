@@ -100,7 +100,6 @@ public class Settings : MonoBehaviour
     // TEMPORARILY DISABLED: public CameraController cameraController;
     // TEMPORARILY DISABLED: public CameraShake camShake;
     // TEMPORARILY DISABLED: public SpeedFOVEffect speedFovEffect;
-    // TEMPORARILY DISABLED: public DialogueUIReferences dialogueUIReferences;
     // TEMPORARILY DISABLED: public KeyRebindManager keyRebindManager;
     public Camera mainCamera;
     // TEMPORARILY DISABLED: public PlayerController playerController;
@@ -358,7 +357,6 @@ public class Settings : MonoBehaviour
         // ValidateReference("CameraController", cameraController);
         // ValidateReference("CameraShake", camShake);
         // ValidateReference("SpeedFOVEffect", speedFovEffect);
-        // ValidateReference("DialogueUIReferences", dialogueUIReferences);
         // ValidateReference("KeyRebindManager", keyRebindManager);
         ValidateReference("Camera", mainCamera);
         // ValidateReference("PlayerController", playerController);
@@ -1374,17 +1372,7 @@ public class Settings : MonoBehaviour
 
     public void SetSubtitles(bool enabled)
     {
-        // TEMPORARILY DISABLED: DialogueUIReferences is currently unavailable.
-        // if (dialogueUIReferences != null)
-        // {
-        //     dialogueUIReferences.subtitlesEnabled = enabled;
-        //
-        //     if (!enabled)
-        //     {
-        //         dialogueUIReferences.HideDialogueUI();
-        //     }
-        // }
-
+        SubtitlesSystem.SubtitlesEnabled = enabled;
         PlayerPrefs.SetInt("Subtitles", enabled ? 1 : 0);
     }
 

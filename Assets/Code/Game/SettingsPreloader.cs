@@ -172,6 +172,8 @@ public class SettingsPreloader : MonoBehaviour
         {
             LocalizationSettings.SelectedLocale = locales[languageIndex];
         }
+
+        SubtitlesSystem.SubtitlesEnabled = PlayerPrefs.GetInt("Subtitles", 1) == 1;
     }
 
     private void SetMixerFloat(AudioMixerGroup mixerGroup, string parameterName, float sliderValue)
