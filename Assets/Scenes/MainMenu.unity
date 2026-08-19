@@ -3967,6 +3967,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7579223803710194186, guid: 4bb63d67a7fbea74a95a8a89c4671023, type: 3}
+      propertyPath: sceneToLoad
+      value: MovementTest
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

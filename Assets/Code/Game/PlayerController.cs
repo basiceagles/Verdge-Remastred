@@ -370,7 +370,7 @@ public class PlayerController : MonoBehaviour
         get
         {
             Vector3 v = controller.velocity;
-            if (isGrounded) v.y = 0f;
+            v.y = 0f;
             return v.magnitude;
         }
     }
