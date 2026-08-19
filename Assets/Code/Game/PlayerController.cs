@@ -70,6 +70,8 @@ public class PlayerController : MonoBehaviour
 
     [Header("Sound Effects")]
     [SerializeField] private SoundType jumpSound = SoundType.JUMP;
+    [SerializeField] private SoundType slideSound = SoundType.SLIDE;
+    [SerializeField] private SoundType wingSound = SoundType.WING;
     [SerializeField] public AudioSource wingAudioSource;
     [SerializeField] public float audioSpeedThreshold = 15f;
     [SerializeField] public float maxVolume = 0.8f;
@@ -176,6 +178,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float crouchScale = 0.5f;
     [SerializeField] private float crouchSpeed = 3f;
     [SerializeField] private float slideDecayDelay = 3f;
+    [SerializeField] private float slideCooldown = 1f;
     [SerializeField] private float slideDecayRate = 5f;
 
     public float currentSlideSpeed;
@@ -186,6 +189,7 @@ public class PlayerController : MonoBehaviour
     private bool wantsToStandUp;
     private bool wantsToSlide;
     private bool isOnSlideLayer;
+    private float slideCooldownTimer;
     #endregion
 
     #region 1.11 Ground Check & Surface Alignment Settings
@@ -361,6 +365,25 @@ public class PlayerController : MonoBehaviour
         set => velocity.y = value;
     }
     public float currentSpeed => horizontalVelocity.magnitude;
+    public float movementVectorSpeed
+    {
+        get
+        {
+            Vector3 v = controller.velocity;
+            if (isGrounded) v.y = 0f;
+            return v.magnitude;
+        }
+    }
+    public bool isStuck
+    {
+        get
+        {
+            if (!isGrounded) return false;
+            Vector3 actual = new Vector3(controller.velocity.x, 0f, controller.velocity.z);
+            Vector3 intended = new Vector3(velocity.x, 0f, velocity.z);
+            return actual.sqrMagnitude < 0.1f && intended.sqrMagnitude > 1f;
+        }
+    }
     public float maxSpeed => runSpeed;
     public bool IsMoving() => horizontalVelocity.sqrMagnitude > 0.01f && isGrounded && !isSliding;
     public bool IsRunning() => horizontalVelocity.sqrMagnitude > (runSpeed * 0.7f) * (runSpeed * 0.7f);
@@ -447,6 +470,11 @@ public class PlayerController : MonoBehaviour
         if (slideDetachTimer > 0f)
         {
             slideDetachTimer -= Time.deltaTime;
+        }
+
+        if (slideCooldownTimer > 0f)
+        {
+            slideCooldownTimer -= Time.deltaTime;
         }
 
         if (wallRunning)
@@ -536,13 +564,13 @@ public class PlayerController : MonoBehaviour
         previousYPosition = transform.position.y;
         ApplyMovement();
 
-        _currentSpeedDisplay = currentSpeed;
+        _currentSpeedDisplay = movementVectorSpeed;
 
         if (speedText != null)
-            speedText.text = Mathf.RoundToInt(currentSpeed) + " units";
+            speedText.text = Mathf.RoundToInt(movementVectorSpeed) + " units";
 
         if (speedFillBar != null)
-            speedFillBar.fillAmount = Mathf.Clamp01(currentSpeed / speedFillMax);
+            speedFillBar.fillAmount = Mathf.Clamp01(movementVectorSpeed / speedFillMax);
 
         HandleFootsteps();
 
@@ -667,7 +695,7 @@ public class PlayerController : MonoBehaviour
         bool hasInput = Mathf.Abs(inputH) > 0.1f || Mathf.Abs(inputV) > 0.1f;
 
         float targetSpeed;
-        if (!hasInput)
+        if (!hasInput || isStuck)
             targetSpeed = 0f;
         else if (isCrouching)
             targetSpeed = crouchSpeed;
@@ -950,7 +978,7 @@ public class PlayerController : MonoBehaviour
 
     private bool CanStartSlide()
     {
-        return currentSpeed >= 7f && inputV > 0.1f;
+        return currentSpeed >= 7f && inputV > 0.1f && slideCooldownTimer <= 0f;
     }
 
     private bool CanStandUp()
@@ -966,9 +994,12 @@ public class PlayerController : MonoBehaviour
         isCrouching = false;
         currentSlideSpeed = 0f;
         isOnSlideLayer = false;
+        slideCooldownTimer = slideCooldown;
         transform.localScale = originalScale;
         wantsToStandUp = false;
         wantsToSlide = false;
+
+        SoundManager.StopSound(slideSound);
     }
 
     private void StartCrouch()
@@ -991,6 +1022,8 @@ public class PlayerController : MonoBehaviour
 
         currentSlideSpeed = Mathf.Max(horizontalVelocity.magnitude, slideSpeed);
         SetCrouchScale();
+
+        SoundManager.PlaySound(slideSound);
     }
 
     private void UpdateSlide()
@@ -1059,6 +1092,8 @@ public class PlayerController : MonoBehaviour
             isSliding = false;
             isCrouching = true;
             currentSlideSpeed = 0f;
+            slideCooldownTimer = slideCooldown;
+            SoundManager.StopSound(slideSound);
         }
     }
 
@@ -2490,10 +2525,7 @@ public class PlayerController : MonoBehaviour
             wingAudioSource.volume = 0f;
             wingAudioSource.loop = true;
             wingAudioSource.playOnAwake = false;
-            if (!wingAudioSource.isPlaying)
-            {
-                wingAudioSource.Play();
-            }
+            SoundManager.PlaySound(wingSound, wingAudioSource);
         }
     }
 
@@ -2515,7 +2547,7 @@ public class PlayerController : MonoBehaviour
         if (currentGroundData == null) return;
 
         bool hasInput = Mathf.Abs(inputH) > 0.1f || Mathf.Abs(inputV) > 0.1f;
-        if (!hasInput) { footstepTimer = 0f; return; }
+        if (!hasInput || isStuck) { footstepTimer = 0f; return; }
 
         float interval = Mathf.Max(baseFootstepInterval - currentSpeed * footstepSpeedMultiplier, footstepMinInterval);
 
@@ -2536,7 +2568,7 @@ public class PlayerController : MonoBehaviour
         if (!enableHeadBob || mainCamera == null) return;
 
         float speedSqr = horizontalVelocity.sqrMagnitude;
-        bool isMoving = speedSqr > 0.01f && isGrounded;
+        bool isMoving = speedSqr > 0.01f && isGrounded && !isStuck;
 
         if (isMoving && !isSliding)
         {

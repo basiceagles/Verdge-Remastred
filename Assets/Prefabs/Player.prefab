@@ -368,6 +368,8 @@ MonoBehaviour:
   fovSmoothTime: 0.2
   vfxGameobject: {fileID: 0}
   jumpSound: 3
+  slideSound: 2
+  wingSound: 16
   wingAudioSource: {fileID: 0}
   audioSpeedThreshold: 15
   maxVolume: 0.8
@@ -409,8 +411,9 @@ MonoBehaviour:
   maxSlideSpeed: 30
   crouchScale: 0.5
   crouchSpeed: 3
-  slideDecayDelay: 3
-  slideDecayRate: 3
+  slideDecayDelay: 2
+  slideCooldown: 0.8
+  slideDecayRate: 2
   currentSlideSpeed: 0
   isSliding: 0
   groundCheckDistance: 0.7

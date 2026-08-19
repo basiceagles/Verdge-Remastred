@@ -16,3 +16,6 @@ MonoBehaviour:
   - name: Concrete
     physicMaterial: {fileID: 13400000, guid: c92d8cf93a508cb43965506ddcd4f971, type: 2}
     groundData: {fileID: 11400000, guid: 71e72e4074e2c9243919d55f9129720e, type: 2}
+  - name: Metal
+    physicMaterial: {fileID: 13400000, guid: c92d8cf93a508cb43965506ddcd4f971, type: 2}
+    groundData: {fileID: 11400000, guid: 5427be8929c619240ae7137b86f7656e, type: 2}

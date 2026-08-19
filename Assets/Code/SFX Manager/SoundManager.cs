@@ -2,6 +2,7 @@
 //Updated: 13/06/2024
 
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -13,6 +14,7 @@ namespace SmallHedge.SoundManager
         [SerializeField] private SoundsSO SO;
         private static SoundManager instance = null;
         private AudioSource audioSource;
+        private static Dictionary<SoundType, AudioSource> loopSources = new Dictionary<SoundType, AudioSource>();
 
         private void Awake()
         {
@@ -31,22 +33,39 @@ namespace SmallHedge.SoundManager
 
             if (source)
             {
+                StopLoop(sound);
                 source.outputAudioMixerGroup = soundList.mixer;
                 source.clip = randomClip;
+                source.loop = soundList.loop;
                 source.volume = volume * soundList.volume;
                 source.Play();
             }
             else
             {
-                instance.audioSource.outputAudioMixerGroup = soundList.mixer;
-                instance.audioSource.PlayOneShot(randomClip, volume * soundList.volume);
+                if (soundList.loop)
+                {
+                    StopLoop(sound);
+                    AudioSource loopSource = instance.gameObject.AddComponent<AudioSource>();
+                    loopSource.outputAudioMixerGroup = soundList.mixer;
+                    loopSource.clip = randomClip;
+                    loopSource.loop = true;
+                    loopSource.volume = volume * soundList.volume;
+                    loopSource.Play();
+                    loopSources[sound] = loopSource;
+                }
+                else
+                {
+                    instance.audioSource.outputAudioMixerGroup = soundList.mixer;
+                    instance.audioSource.PlayOneShot(randomClip, volume * soundList.volume);
+                }
             }
         }
+
         public static void StopSound(SoundType sound, AudioSource source)
         {
             if (source == null)
             {
-                Debug.LogWarning("No AudioSource provided to stop the sound.");
+                StopLoop(sound);
                 return;
             }
 
@@ -59,11 +78,27 @@ namespace SmallHedge.SoundManager
                 {
                     Debug.Log($"Stopped sound: {clip.name}");
                     source.Stop();
+                    source.loop = false;
                     return;
                 }
             }
 
             Debug.LogWarning("The provided AudioSource is not playing any of the specified sounds.");
+        }
+
+        public static void StopSound(SoundType sound)
+        {
+            StopLoop(sound);
+        }
+
+        private static void StopLoop(SoundType sound)
+        {
+            if (loopSources.TryGetValue(sound, out AudioSource source))
+            {
+                source.Stop();
+                Destroy(source);
+                loopSources.Remove(sound);
+            }
         }
     }
 
@@ -72,6 +107,7 @@ namespace SmallHedge.SoundManager
     {
         [HideInInspector] public string name;
         [Range(0, 1)] public float volume;
+        public bool loop;
         public AudioMixerGroup mixer;
         public AudioClip[] sounds;
     }

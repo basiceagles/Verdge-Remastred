@@ -22,6 +22,7 @@ namespace SmallHedge.SoundManager
         EARTHQUAKE,
         PERKSELECTCLICK,
         UIDENIED,
-        UICONFIRM
+        UICONFIRM,
+        WING
     }
 }
