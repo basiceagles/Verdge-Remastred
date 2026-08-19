@@ -139,6 +139,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float slideJumpHeight = 2.5f;
     [SerializeField] private float slideJumpGravity = -15f;
     public bool isJumping;
+
+    [Header("Coyote Rule")]
+    [SerializeField] private float coyoteTimeDuration = 0.15f;
+    [SerializeField] private float jumpBufferDuration = 0.2f;
+    private float coyoteTimer;
+    private float jumpBufferTimer;
     #endregion
 
     #region 1.8 Keybinds
@@ -218,6 +224,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float wallRunAcceleration = 15f;
     [SerializeField] private float wallRunDeceleration = 10f;
     [SerializeField] private float wallRunBrakeDeceleration = 20f;
+    [SerializeField] private float wallRunEntryDeceleration = 5f;
     
     [Header("Wall Run Durations & Slip")]
     [Tooltip("Длительность идеального зацепа на стене (секунды).")]
@@ -522,6 +529,12 @@ public class PlayerController : MonoBehaviour
         bool justLanded = !previouslyGrounded && isGrounded && !isSliding && !wantsToSlide;
         wasGrounded = isGrounded;
         wasOnRamp = Physics.Raycast(transform.position, Vector3.down, groundCheckDistance, rampLayer);
+
+        if (previouslyGrounded && !isGrounded && !isJumping)
+            coyoteTimer = coyoteTimeDuration;
+
+        if (coyoteTimer > 0f) coyoteTimer -= Time.deltaTime;
+        if (jumpBufferTimer > 0f) jumpBufferTimer -= Time.deltaTime;
 
         if (justLanded)
         {
@@ -896,7 +909,30 @@ public class PlayerController : MonoBehaviour
 
     private void HandleJump()
     {
-        if (!Input.GetKeyDown(jumpKey) || !isGrounded) return;
+        if (Input.GetKeyDown(jumpKey))
+        {
+            if (isGrounded || coyoteTimer > 0f)
+            {
+                ExecuteJump();
+            }
+            else
+            {
+                jumpBufferTimer = jumpBufferDuration;
+            }
+            return;
+        }
+
+        if (jumpBufferTimer > 0f && isGrounded)
+        {
+            jumpBufferTimer = 0f;
+            ExecuteJump();
+        }
+    }
+
+    private void ExecuteJump()
+    {
+        coyoteTimer = 0f;
+        jumpBufferTimer = 0f;
 
         if (isSliding)
         {
@@ -1263,7 +1299,8 @@ public class PlayerController : MonoBehaviour
 
         wallForward = GetWallForward();
         float speedInWallDirection = Vector3.Dot(horizontalVelocity, wallForward);
-        currentWallRunSpeed = Mathf.Clamp(speedInWallDirection, 0f, wallRunSpeed);
+        float fullSpeed = horizontalVelocity.magnitude;
+        currentWallRunSpeed = Mathf.Max(fullSpeed, speedInWallDirection);
         if (currentWallRunSpeed < 2f && Input.GetAxisRaw("Vertical") > 0.1f)
         {
             currentWallRunSpeed = Mathf.Max(currentWallRunSpeed, 2f);
@@ -1361,7 +1398,8 @@ public class PlayerController : MonoBehaviour
             if (forwardInput > 0.1f)
             {
                 float targetSpeed = wallRunSpeed * Mathf.Clamp01(forwardInput);
-                currentWallRunSpeed = Mathf.MoveTowards(currentWallRunSpeed, targetSpeed, wallRunAcceleration * Time.deltaTime);
+                float rate = currentWallRunSpeed > targetSpeed ? wallRunEntryDeceleration : wallRunAcceleration;
+                currentWallRunSpeed = Mathf.MoveTowards(currentWallRunSpeed, targetSpeed, rate * Time.deltaTime);
             }
             else if (forwardInput < -0.1f)
             {
@@ -2620,7 +2658,7 @@ public class PlayerController : MonoBehaviour
         float sphereRadius = controller.radius * groundCheckRadius * scaleMultiplier;
 
         isGrounded = Physics.SphereCast(origin, sphereRadius, Vector3.down, out RaycastHit hit, checkDist) &&
-                     ((1 << hit.collider.gameObject.layer) & (groundLayer | slideLayer | rampLayer)) != 0;
+                     ((1 << hit.collider.gameObject.layer) & (groundLayer | slideLayer | rampLayer | wallLayer)) != 0;
 
         if (isGrounded)
         {

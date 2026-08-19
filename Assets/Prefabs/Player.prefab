@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 8760531620750997507}
   - component: {fileID: 7791977447424639799}
   - component: {fileID: 1127725323921751394}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Main Camera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
@@ -177,10 +177,10 @@ GameObject:
   - component: {fileID: 993103769029958618}
   - component: {fileID: 286213482911653570}
   - component: {fileID: 4490355861409173958}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Player
   m_TagString: Player
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 419385456094870383, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -311,7 +311,7 @@ Rigidbody:
   serializedVersion: 5
   m_Mass: 100
   m_LinearDamping: 0
-  m_AngularDamping: 0.05
+  m_AngularDamping: 0
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -327,7 +327,7 @@ Rigidbody:
   m_IsKinematic: 0
   m_Interpolate: 0
   m_Constraints: 126
-  m_CollisionDetection: 0
+  m_CollisionDetection: 2
 --- !u!114 &4490355861409173958
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -371,7 +371,7 @@ MonoBehaviour:
   slideSound: 2
   wingSound: 16
   wingAudioSource: {fileID: 0}
-  audioSpeedThreshold: 15
+  audioSpeedThreshold: 20
   maxVolume: 0.8
   audioSmoothTime: 0.3
   baseFootstepInterval: 4
@@ -397,6 +397,8 @@ MonoBehaviour:
   slideJumpHeight: 1.2
   slideJumpGravity: -12
   isJumping: 0
+  coyoteTimeDuration: 0.15
+  jumpBufferDuration: 0.15
   sprintHoldEnabled: 1
   sprintHoldDuration: 2
   sprintSpeedBonus: 2
@@ -441,6 +443,7 @@ MonoBehaviour:
   wallRunAcceleration: 15
   wallRunDeceleration: 10
   wallRunBrakeDeceleration: 20
+  wallRunEntryDeceleration: 3
   idealGripDuration: 2
   slipDuration: 2
   maxSlipSpeed: 12
@@ -462,7 +465,7 @@ GameObject:
   - component: {fileID: 7549573698005267280}
   - component: {fileID: 4765998132665836929}
   - component: {fileID: 2482811263988196957}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: UICamera
   m_TagString: Untagged
   m_Icon: {fileID: 0}
