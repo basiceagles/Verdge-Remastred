@@ -102,7 +102,7 @@ public class Settings : MonoBehaviour
     // TEMPORARILY DISABLED: public SpeedFOVEffect speedFovEffect;
     // TEMPORARILY DISABLED: public KeyRebindManager keyRebindManager;
     public Camera mainCamera;
-    // TEMPORARILY DISABLED: public PlayerController playerController;
+    public PlayerController playerController;
 
     [Header("Other References")]
     // TEMPORARILY DISABLED: [SerializeField] private PerkSelectorScript perkSelectorScript;
@@ -167,16 +167,15 @@ public class Settings : MonoBehaviour
         }
         else
         {
-            // TEMPORARILY DISABLED: PlayerController is currently unavailable.
-            // if (playerController == null)
-            // {
-            //     playerController = Object.FindFirstObjectByType<PlayerController>();
-            //
-            //     if (playerController == null)
-            //     {
-            //         Debug.LogWarning("Settings: PlayerController script not found in the scene.");
-            //     }
-            // }
+            if (playerController == null)
+            {
+                playerController = UnityEngine.Object.FindFirstObjectByType<PlayerController>();
+
+                if (playerController == null)
+                {
+                    Debug.LogWarning("Settings: PlayerController script not found in the scene.");
+                }
+            }
         }
 
         ResolveFpsCounterTarget();
@@ -793,16 +792,8 @@ public class Settings : MonoBehaviour
 
             UnPauseAllAudioSource();
 
-            // TEMPORARILY DISABLED: CameraController / PlayerController are unavailable.
-            // if (cameraController != null)
-            // {
-            //     cameraController.enabled = true;
-            // }
-            //
-            // if (playerController != null)
-            // {
-            //     playerController.SetMovementEnabled(true);
-            // }
+            if (playerController != null)
+                playerController.SetCameraMovementEnabled(true);
         }
 
         bool isFpsCounterOn = fpsCounterToggle != null && fpsCounterToggle.isOn;
@@ -880,16 +871,8 @@ public class Settings : MonoBehaviour
 
             PauseAllAudioSource();
 
-            // TEMPORARILY DISABLED: CameraController / PlayerController are unavailable.
-            // if (cameraController != null)
-            // {
-            //     cameraController.enabled = false;
-            // }
-            //
-            // if (playerController != null)
-            // {
-            //     playerController.SetMovementEnabled(false);
-            // }
+            if (playerController != null)
+                playerController.SetCameraMovementEnabled(false);
         }
     }
 
@@ -914,6 +897,9 @@ public class Settings : MonoBehaviour
         Time.timeScale = 0f;
 
         PauseAllAudioSource();
+
+        if (playerController != null)
+            playerController.SetCameraMovementEnabled(false);
     }
 
     public void ResumeGame()
@@ -940,6 +926,9 @@ public class Settings : MonoBehaviour
             Cursor.visible = false;
 
             UnPauseAllAudioSource();
+
+            if (playerController != null)
+                playerController.SetCameraMovementEnabled(true);
         }
     }
 
@@ -967,16 +956,8 @@ public class Settings : MonoBehaviour
         //timeScaleBeforePause = Time.timeScale; //УДОЛИ НАХУЙ!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         Time.timeScale = 0f;
 
-        // TEMPORARILY DISABLED: CameraController / PlayerController are unavailable.
-        // if (cameraController != null)
-        // {
-        //     cameraController.enabled = false;
-        // }
-        //
-        // if (playerController != null)
-        // {
-        //     playerController.SetMovementEnabled(false);
-        // }
+        if (playerController != null)
+            playerController.SetCameraMovementEnabled(false);
 
         if (settingsUI != null)
         {
@@ -1011,16 +992,8 @@ public class Settings : MonoBehaviour
 
             UnPauseAllAudioSource();
 
-            // TEMPORARILY DISABLED: CameraController / PlayerController are unavailable.
-            // if (cameraController != null)
-            // {
-            //     cameraController.enabled = true;
-            // }
-            //
-            // if (playerController != null)
-            // {
-            //     playerController.SetMovementEnabled(true);
-            // }
+            if (playerController != null)
+                playerController.SetCameraMovementEnabled(true);
 
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;

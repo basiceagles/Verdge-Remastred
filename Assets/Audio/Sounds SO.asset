@@ -26,20 +26,26 @@ MonoBehaviour:
     sounds: []
   - name: SLIDE
     volume: 1
-    mixer: {fileID: 0}
-    sounds: []
+    mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+    sounds:
+    - {fileID: 8300000, guid: 710790a3f0de3f149babea86869d6445, type: 3}
   - name: JUMP
     volume: 1
-    mixer: {fileID: 0}
-    sounds: []
+    mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+    sounds:
+    - {fileID: 8300000, guid: c0562bcd8ccf7584f8146b9dcd33d872, type: 3}
   - name: FALL
     volume: 1
     mixer: {fileID: 0}
     sounds: []
-  - name: FOOTSTEP
+  - name: FOOTSTEPCONCRETE
     volume: 1
-    mixer: {fileID: 0}
-    sounds: []
+    mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+    sounds:
+    - {fileID: 8300000, guid: b341c431340926b4db5b1b6c06cdcbb6, type: 3}
+    - {fileID: 8300000, guid: 45c617e99c0670e4ebaa744d3b0d653f, type: 3}
+    - {fileID: 8300000, guid: 5d813c813ed61a848a86834690ff8f0e, type: 3}
+    - {fileID: 8300000, guid: 6048768f429dc8a47955815b567adf67, type: 3}
   - name: LEVER
     volume: 1
     mixer: {fileID: 0}

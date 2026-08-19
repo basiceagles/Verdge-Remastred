@@ -12,7 +12,7 @@ namespace SmallHedge.SoundManager
         SLIDE,
         JUMP,
         FALL,
-        FOOTSTEP,
+        FOOTSTEPCONCRETE,
         LEVER,
         UICLICK2,
         UICLICK3,

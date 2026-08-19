@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1c90537477d45543bac2129a5df96d1, type: 3}
+  m_Name: GroundMaterialMap SO
+  m_EditorClassIdentifier: 
+  entries:
+  - name: Concrete
+    physicMaterial: {fileID: 13400000, guid: c92d8cf93a508cb43965506ddcd4f971, type: 2}
+    groundData: {fileID: 11400000, guid: 71e72e4074e2c9243919d55f9129720e, type: 2}

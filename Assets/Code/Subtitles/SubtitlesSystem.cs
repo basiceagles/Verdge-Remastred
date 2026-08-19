@@ -22,6 +22,8 @@ public class SubtitlesSystem : MonoBehaviour
 
     private void Awake()
     {
+        subtitlesText.gameObject.SetActive(false);
+
         if (subtitlesText == null)
         {
             subtitlesText = GetComponentInChildren<TextMeshProUGUI>(true);

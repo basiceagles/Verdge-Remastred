@@ -1,6 +1,8 @@
 using System.Collections;
 using SmallHedge.SoundManager;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class PlayerController : MonoBehaviour
 {
@@ -65,10 +67,22 @@ public class PlayerController : MonoBehaviour
     [SerializeField] public float shrinkMultiplier = 0.5f;
     [SerializeField] public float fovSmoothTime = 0.2f;
     [SerializeField] public GameObject vfxGameobject;
+
+    [Header("Sound Effects")]
+    [SerializeField] private SoundType jumpSound = SoundType.JUMP;
     [SerializeField] public AudioSource wingAudioSource;
     [SerializeField] public float audioSpeedThreshold = 15f;
     [SerializeField] public float maxVolume = 0.8f;
     [SerializeField] public float audioSmoothTime = 0.3f;
+
+    [Header("Footsteps & Fall")]
+    [SerializeField] private float baseFootstepInterval = 0.5f;
+    [SerializeField] private float footstepSpeedMultiplier = 0.6f;
+    [SerializeField] private float footstepMinInterval = 0.2f;
+
+    private float footstepTimer;
+    private GroundMaterialData currentGroundData;
+    private bool wasGroundedPrevFrame;
 
     private float targetSpeedFOV;
     private float speedFovVelocity;
@@ -92,11 +106,21 @@ public class PlayerController : MonoBehaviour
     #region 1.6 Core Movement & Gravity Settings
     [Header("Movement")]
     [SerializeField] private float _currentSpeedDisplay;
+    [Header("Speed UI")]
+    [SerializeField] private TMP_Text speedText;
+    [SerializeField] private Image speedFillBar;
+    [SerializeField] private float speedFillMax = 40f;
     [SerializeField] public float walkSpeed = 6f;
     [SerializeField] public float runSpeed = 12f;
     [SerializeField] public float gravity = -9.81f;
     [SerializeField] private float airControlStrength = 2f;
     [SerializeField] private float initialAirVelocity = -5f;
+
+    [Header("Acceleration")]
+    [SerializeField] private float idleToWalkAccel = 15f;
+    [SerializeField] private float walkToRunAccel = 10f;
+    [SerializeField] private float runToSprintAccel = 8f;
+    [SerializeField] private float deceleration = 12f;
 
     public bool isGrounded;
     public bool isOnAir = false;
@@ -104,6 +128,7 @@ public class PlayerController : MonoBehaviour
     private bool wasGrounded;
     private bool wasOnRamp;
     private Vector3 airVelocity;
+    private float smoothMoveSpeed;
     #endregion
 
     #region 1.7 Jump Settings
@@ -466,13 +491,17 @@ public class PlayerController : MonoBehaviour
 
         HandleAirTransitions(previouslyGrounded, previouslyOnRamp);
 
-        if (!previouslyGrounded && isGrounded && !isSliding && !wantsToSlide)
-        {
-            currentSlideSpeed = 0f;
-        }
-
+        bool justLanded = !previouslyGrounded && isGrounded && !isSliding && !wantsToSlide;
         wasGrounded = isGrounded;
         wasOnRamp = Physics.Raycast(transform.position, Vector3.down, groundCheckDistance, rampLayer);
+
+        if (justLanded)
+        {
+            currentSlideSpeed = 0f;
+
+            if (currentGroundData != null)
+                SoundManager.PlaySound(currentGroundData.fallSound);
+        }
 
         if (justWallJumped && isGrounded)
         {
@@ -480,13 +509,8 @@ public class PlayerController : MonoBehaviour
         }
 
         bool isTryingToMove = (inputH != 0f || inputV != 0f);
-        bool isActuallyMoving = horizontalVelocity.sqrMagnitude > 0.01f;
 
-        if (isTryingToMove && !isActuallyMoving && wasMoving && isSprintActive)
-        {
-            ResetSprint();
-        }
-        wasMoving = isActuallyMoving;
+        wasMoving = horizontalVelocity.sqrMagnitude > 0.01f;
 
         HandleSprintInput();
         HandleMovement();
@@ -494,13 +518,9 @@ public class PlayerController : MonoBehaviour
         // HandleGrapplingInput();
         // HandleSwingingInput();
 
-        if (isSprintActive && !isSliding)
+        if (isSprintActive && isGrounded && !isTryingToMove && !isSliding)
         {
-            float minSpeedForSprint = (originalRunSpeed + sprintSpeedBonus) - speedBuffer;
-            if (horizontalVelocity.sqrMagnitude < 0.01f || (horizontalVelocity.magnitude < minSpeedForSprint && isGrounded))
-            {
-                ResetSprint();
-            }
+            ResetSprint();
         }
 
         bool wasOnSlideLayer = isOnSlideLayer;
@@ -517,6 +537,16 @@ public class PlayerController : MonoBehaviour
         ApplyMovement();
 
         _currentSpeedDisplay = currentSpeed;
+
+        if (speedText != null)
+            speedText.text = Mathf.RoundToInt(currentSpeed) + " units";
+
+        if (speedFillBar != null)
+            speedFillBar.fillAmount = Mathf.Clamp01(currentSpeed / speedFillMax);
+
+        HandleFootsteps();
+
+        wasGroundedPrevFrame = isGrounded;
     }
 
     private void LateUpdate()
@@ -634,8 +664,35 @@ public class PlayerController : MonoBehaviour
 
     private float GetMovementSpeed()
     {
-        if (isCrouching) return crouchSpeed;
-        return (Input.GetKey(runKey) || isSprintActive) ? runSpeed : walkSpeed;
+        bool hasInput = Mathf.Abs(inputH) > 0.1f || Mathf.Abs(inputV) > 0.1f;
+
+        float targetSpeed;
+        if (!hasInput)
+            targetSpeed = 0f;
+        else if (isCrouching)
+            targetSpeed = crouchSpeed;
+        else if (Input.GetKey(runKey) || isSprintActive)
+            targetSpeed = runSpeed;
+        else
+            targetSpeed = walkSpeed;
+
+        float accel;
+        if (targetSpeed > smoothMoveSpeed)
+        {
+            if (smoothMoveSpeed < walkSpeed - 0.1f)
+                accel = idleToWalkAccel;
+            else if (smoothMoveSpeed < runSpeed - 0.1f)
+                accel = walkToRunAccel;
+            else
+                accel = runToSprintAccel;
+        }
+        else
+        {
+            accel = deceleration;
+        }
+
+        smoothMoveSpeed = Mathf.MoveTowards(smoothMoveSpeed, targetSpeed, accel * Time.deltaTime);
+        return smoothMoveSpeed;
     }
 
     private void ApplyMovement()
@@ -708,7 +765,7 @@ public class PlayerController : MonoBehaviour
         float minRunSpeed = walkSpeed + 0.1f;
 
         bool isRunning = Input.GetKey(runKey) &&
-                       (isGrounded || (isSprintActive && !isGrounded)) &&
+                       (isGrounded || isSprintHolding) &&
                        horizontalVelocity.magnitude > minRunSpeed;
 
         if (isRunning && !isSprintHolding && !isSprintActive)
@@ -742,7 +799,8 @@ public class PlayerController : MonoBehaviour
 
         while (sprintHoldTimer < sprintHoldDuration)
         {
-            if (!Input.GetKey(runKey) || horizontalVelocity.sqrMagnitude < 0.01f)
+            bool hasInput = Mathf.Abs(inputH) > 0.1f || Mathf.Abs(inputV) > 0.1f;
+            if (!hasInput && horizontalVelocity.sqrMagnitude < 0.01f)
             {
                 isSprintHolding = false;
                 sprintHoldTimer = 0f;
@@ -826,14 +884,14 @@ public class PlayerController : MonoBehaviour
     {
         velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
         isJumping = true;
-        SoundManager.PlaySound(SoundType.JUMP);
+        SoundManager.PlaySound(jumpSound);
     }
 
     private void SlideJump()
     {
         velocity.y = Mathf.Sqrt(slideJumpHeight * -2f * slideJumpGravity);
         isJumping = true;
-        SoundManager.PlaySound(SoundType.JUMP);
+        SoundManager.PlaySound(jumpSound);
     }
 
     private void HandleSlide()
@@ -1335,7 +1393,7 @@ public class PlayerController : MonoBehaviour
         else
         {
         */
-            SoundManager.PlaySound(SoundType.JUMP);
+            SoundManager.PlaySound(jumpSound);
         // }
     }
 
@@ -2441,6 +2499,33 @@ public class PlayerController : MonoBehaviour
 
     #endregion // 6.2 Speed FOV, VFX & Wind Audio
 
+    private void HandleFootsteps()
+    {
+        bool isMovingOnGround = isGrounded && !isSliding;
+        bool isWallRunning = wallRunning;
+
+        if (!isMovingOnGround && !isWallRunning) { footstepTimer = 0f; return; }
+
+        if (isWallRunning && currentGroundData == null && currentWall != null)
+        {
+            Surface surface = currentWall.GetComponent<Surface>();
+            currentGroundData = surface != null ? surface.GroundData : null;
+        }
+
+        if (currentGroundData == null) return;
+
+        bool hasInput = Mathf.Abs(inputH) > 0.1f || Mathf.Abs(inputV) > 0.1f;
+        if (!hasInput) { footstepTimer = 0f; return; }
+
+        float interval = Mathf.Max(baseFootstepInterval - currentSpeed * footstepSpeedMultiplier, footstepMinInterval);
+
+        footstepTimer += Time.deltaTime;
+        if (footstepTimer >= interval)
+        {
+            footstepTimer = 0f;
+            SoundManager.PlaySound(currentGroundData.footstepSound);
+        }
+    }
 
     // -----------------------------------------------------------------------------------------------------------------
     #region 6.3 Head Bobbing System
@@ -2504,6 +2589,16 @@ public class PlayerController : MonoBehaviour
 
         isGrounded = Physics.SphereCast(origin, sphereRadius, Vector3.down, out RaycastHit hit, checkDist) &&
                      ((1 << hit.collider.gameObject.layer) & (groundLayer | slideLayer | rampLayer)) != 0;
+
+        if (isGrounded)
+        {
+            Surface surface = hit.collider.GetComponent<Surface>();
+            currentGroundData = surface != null ? surface.GroundData : null;
+        }
+        else
+        {
+            currentGroundData = null;
+        }
 
         if (enableSurfaceAlignment)
         {
