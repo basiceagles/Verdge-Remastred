@@ -16,6 +16,7 @@ MonoBehaviour:
   - name: UICLICK
     volume: 1
     loop: 0
+    bypassReverbZones: 1
     mixer: {fileID: -1753747779835290818, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
     sounds:
     - {fileID: 8300000, guid: 9ff4c8917cb549a4e8978abba9969169, type: 3}
@@ -24,29 +25,34 @@ MonoBehaviour:
   - name: BARRELHIT
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: 0}
     sounds: []
   - name: SLIDE
     volume: 1
     loop: 1
+    bypassReverbZones: 0
     mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
     sounds:
     - {fileID: 8300000, guid: 710790a3f0de3f149babea86869d6445, type: 3}
   - name: JUMP
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
     sounds:
     - {fileID: 8300000, guid: c0562bcd8ccf7584f8146b9dcd33d872, type: 3}
   - name: FALL
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
     sounds:
     - {fileID: 8300000, guid: 0bc770ecba0f3f64d9ae9145e0b03220, type: 3}
   - name: FOOTSTEPCONCRETE
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
     sounds:
     - {fileID: 8300000, guid: b341c431340926b4db5b1b6c06cdcbb6, type: 3}
@@ -56,11 +62,13 @@ MonoBehaviour:
   - name: LEVER
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: 0}
     sounds: []
   - name: UICLICK2
     volume: 1
     loop: 0
+    bypassReverbZones: 1
     mixer: {fileID: -1753747779835290818, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
     sounds:
     - {fileID: 8300000, guid: 04b2579b9d305f14d8f318b3a74cb200, type: 3}
@@ -69,16 +77,19 @@ MonoBehaviour:
   - name: UICLICK3
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: 0}
     sounds: []
   - name: LIGHTBREAK
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: 0}
     sounds: []
   - name: FOOTSTEPMETAL
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
     sounds:
     - {fileID: 8300000, guid: b6d018f7933e1e74babb23ac5e8af8b1, type: 3}
@@ -88,31 +99,80 @@ MonoBehaviour:
   - name: TVGLITCH
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: 0}
     sounds: []
   - name: EARTHQUAKE
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: 0}
     sounds: []
   - name: PERKSELECTCLICK
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: 0}
     sounds: []
   - name: UIDENIED
     volume: 1
     loop: 0
+    bypassReverbZones: 0
     mixer: {fileID: 0}
     sounds: []
   - name: UICONFIRM
     volume: 1
     loop: 0
-    mixer: {fileID: 0}
-    sounds: []
+    bypassReverbZones: 1
+    mixer: {fileID: -1753747779835290818, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+    sounds:
+    - {fileID: 8300000, guid: bee8087b9959b284ab973407f2f07dbd, type: 3}
   - name: WING
     volume: 1
     loop: 0
+    bypassReverbZones: 1
     mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
     sounds:
     - {fileID: 8300000, guid: 9443fb13ef24a6342a52bbe2d1f2fd80, type: 3}
+  - name: ANGRYE3
+    volume: 1
+    loop: 1
+    bypassReverbZones: 1
+    mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+    sounds:
+    - {fileID: 8300000, guid: 0f1023c9642bb0b4392fe4f07dfbf056, type: 3}
+  - name: ANGRYF2
+    volume: 1
+    loop: 1
+    bypassReverbZones: 1
+    mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+    sounds:
+    - {fileID: 8300000, guid: 55be796263426e4458aec8d1f7fd24be, type: 3}
+  - name: ANGRYG3
+    volume: 1
+    loop: 1
+    bypassReverbZones: 1
+    mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+    sounds:
+    - {fileID: 8300000, guid: e4c4dd71b69ffa94ea7d564faa16e048, type: 3}
+  - name: E4
+    volume: 1
+    loop: 1
+    bypassReverbZones: 1
+    mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+    sounds:
+    - {fileID: 8300000, guid: 86cc09364564892468839877e2d97e22, type: 3}
+  - name: F2
+    volume: 1
+    loop: 1
+    bypassReverbZones: 1
+    mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+    sounds:
+    - {fileID: 8300000, guid: 7d9f270d47388794f89870e71d7919ac, type: 3}
+  - name: G4
+    volume: 1
+    loop: 1
+    bypassReverbZones: 1
+    mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+    sounds:
+    - {fileID: 8300000, guid: 376c9d2ede3b7584a8aa4264047478e4, type: 3}

@@ -37,6 +37,7 @@ namespace SmallHedge.SoundManager
                 source.outputAudioMixerGroup = soundList.mixer;
                 source.clip = randomClip;
                 source.loop = soundList.loop;
+                source.bypassReverbZones = soundList.bypassReverbZones;
                 source.volume = volume * soundList.volume;
                 source.Play();
             }
@@ -49,6 +50,7 @@ namespace SmallHedge.SoundManager
                     loopSource.outputAudioMixerGroup = soundList.mixer;
                     loopSource.clip = randomClip;
                     loopSource.loop = true;
+                    loopSource.bypassReverbZones = soundList.bypassReverbZones;
                     loopSource.volume = volume * soundList.volume;
                     loopSource.Play();
                     loopSources[sound] = loopSource;
@@ -56,6 +58,7 @@ namespace SmallHedge.SoundManager
                 else
                 {
                     instance.audioSource.outputAudioMixerGroup = soundList.mixer;
+                    instance.audioSource.bypassReverbZones = soundList.bypassReverbZones;
                     instance.audioSource.PlayOneShot(randomClip, volume * soundList.volume);
                 }
             }
@@ -108,7 +111,18 @@ namespace SmallHedge.SoundManager
         [HideInInspector] public string name;
         [Range(0, 1)] public float volume;
         public bool loop;
+        public bool bypassReverbZones;
         public AudioMixerGroup mixer;
         public AudioClip[] sounds;
+
+        public SoundList(bool useDefaults = true)
+        {
+            name = "";
+            volume = 1f;
+            loop = false;
+            bypassReverbZones = true;
+            mixer = null;
+            sounds = null;
+        }
     }
 }

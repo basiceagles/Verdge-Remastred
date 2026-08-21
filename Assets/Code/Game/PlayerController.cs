@@ -26,6 +26,7 @@ public class PlayerController : MonoBehaviour
     #region 1.2 Camera & View Settings
     [Header("Camera Settings")]
     [SerializeField] private Camera mainCamera;
+    [SerializeField] private Camera additionalCamera;
     [SerializeField] private float sens = 1f;
     [SerializeField] private float maxYAngle = 80f;
     [SerializeField] private Vector3 cameraStartRotation = Vector3.zero;
@@ -116,6 +117,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] public float runSpeed = 12f;
     [SerializeField] public float gravity = -9.81f;
     [SerializeField] private float airControlStrength = 2f;
+    public float airControlMultiplier = 1f;
     [SerializeField] private float initialAirVelocity = -5f;
 
     [Header("Acceleration")]
@@ -238,6 +240,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float wallJumpHeight = 7f;
     [SerializeField] private float wallJumpForce = 15f;
     [SerializeField] private float wallJumpCooldown = 0.3f;
+    [SerializeField] private float wallToWallBoost = 3f;
+    [SerializeField] private float wallToWallWindow = 1f;
 
     [Header("Wall Slide Detach")]
     [SerializeField] private float slideDetachCooldown = 0.5f;
@@ -258,6 +262,7 @@ public class PlayerController : MonoBehaviour
     private float currentWallRunSpeed;
     private Collider lastWall;
     private Collider currentWall;
+    private float lastWallJumpTime;
     private static readonly Collider[] wallBuffer = new Collider[16];
     #endregion
 
@@ -289,7 +294,7 @@ public class PlayerController : MonoBehaviour
     private float grapplingCdTimer;
     private bool hookFlying;
     private float hookFlyProgress;
-    private Lever targetLever;
+    // private Lever targetLever;
     private Transform carriedNode;
     private Rigidbody carriedNodeRb;
     #endregion
@@ -353,6 +358,9 @@ public class PlayerController : MonoBehaviour
     private DialogueStarterByName previousDialogueStarterByName;
     #endregion
     */
+
+    public bool activeGrappling;
+    public Vector3 grappleForce;
 
     #region 1.16 Public Properties & Getters
     public bool grounded => isGrounded;
@@ -469,6 +477,8 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        bool inputBlocked = !usePlayerController;
+
         if (wallJumpTimer > 0f)
         {
             wallJumpTimer -= Time.deltaTime;
@@ -486,13 +496,20 @@ public class PlayerController : MonoBehaviour
 
         if (wallRunning)
         {
-            if (Input.GetKeyDown(slideKey))
+            if (!inputBlocked)
             {
-                DetachWithSlide();
-            }
-            else if (Input.GetKeyDown(jumpKey))
-            {
-                WallJump();
+                if (Input.GetKeyDown(slideKey))
+                {
+                    DetachWithSlide();
+                }
+                else if (Input.GetKeyDown(jumpKey))
+                {
+                    WallJump();
+                }
+                else
+                {
+                    HandleWallRun();
+                }
             }
             else
             {
@@ -507,18 +524,12 @@ public class PlayerController : MonoBehaviour
         HandleCameraLook();
         HandleSpeedFovAndVfx();
         HandleHeadBob();
-        // HandleScannerInput();
 
-        /*
-        if (useInteraction)
+        if (!inputBlocked)
         {
-            HandleItemPickupRaycast();
-            HandleInteractionInput();
+            inputH = Input.GetAxisRaw("Horizontal");
+            inputV = Input.GetAxisRaw("Vertical");
         }
-        */
-
-        inputH = Input.GetAxisRaw("Horizontal");
-        inputV = Input.GetAxisRaw("Vertical");
 
         bool previouslyGrounded = wasGrounded;
         bool previouslyOnRamp = wasOnRamp;
@@ -526,22 +537,29 @@ public class PlayerController : MonoBehaviour
 
         HandleAirTransitions(previouslyGrounded, previouslyOnRamp);
 
-        bool justLanded = !previouslyGrounded && isGrounded && !isSliding && !wantsToSlide;
+        bool justLanded = !previouslyGrounded && isGrounded;
         wasGrounded = isGrounded;
         wasOnRamp = Physics.Raycast(transform.position, Vector3.down, groundCheckDistance, rampLayer);
 
         if (previouslyGrounded && !isGrounded && !isJumping)
             coyoteTimer = coyoteTimeDuration;
 
+        if (previouslyGrounded && !isGrounded && isSliding)
+            SoundManager.StopSound(slideSound);
+
         if (coyoteTimer > 0f) coyoteTimer -= Time.deltaTime;
         if (jumpBufferTimer > 0f) jumpBufferTimer -= Time.deltaTime;
 
         if (justLanded)
         {
-            currentSlideSpeed = 0f;
+            if (!isSliding && !wantsToSlide)
+                currentSlideSpeed = 0f;
 
             if (currentGroundData != null)
                 SoundManager.PlaySound(currentGroundData.fallSound);
+
+            if (isSliding)
+                SoundManager.PlaySound(slideSound);
         }
 
         if (justWallJumped && isGrounded)
@@ -553,23 +571,34 @@ public class PlayerController : MonoBehaviour
 
         wasMoving = horizontalVelocity.sqrMagnitude > 0.01f;
 
-        HandleSprintInput();
-        HandleMovement();
-        HandleJump();
-        // HandleGrapplingInput();
-        // HandleSwingingInput();
-
-        if (isSprintActive && isGrounded && !isTryingToMove && !isSliding)
+        if (!inputBlocked)
         {
-            ResetSprint();
+            HandleSprintInput();
+            HandleMovement();
         }
 
-        bool wasOnSlideLayer = isOnSlideLayer;
-        HandleSlide();
-
-        if (wasOnSlideLayer && !isOnSlideLayer && velocity.y < -5f)
+        if (grappleForce.sqrMagnitude > 0.001f)
         {
-            velocity.y = -2f;
+            velocity += grappleForce;
+            grappleForce = Vector3.zero;
+        }
+
+        if (!inputBlocked)
+        {
+            HandleJump();
+
+            if (isSprintActive && isGrounded && !isTryingToMove && !isSliding)
+            {
+                ResetSprint();
+            }
+
+            bool wasOnSlideLayer = isOnSlideLayer;
+            HandleSlide();
+
+            if (wasOnSlideLayer && !isOnSlideLayer && velocity.y < -5f)
+            {
+                velocity.y = -2f;
+            }
         }
 
         AlignToSurface();
@@ -604,6 +633,15 @@ public class PlayerController : MonoBehaviour
             heldItem.transform.localScale = originalItemScale;
         }
         */
+
+        SyncAdditionalCamera();
+    }
+
+    private void SyncAdditionalCamera()
+    {
+        if (mainCamera == null || additionalCamera == null) return;
+
+        additionalCamera.fieldOfView = mainCamera.fieldOfView;
     }
 
     #endregion // 2. UNITY LIFECYCLE
@@ -683,8 +721,8 @@ public class PlayerController : MonoBehaviour
 
             if (currentMagnitude < walkSpeed * 0.5f)
             {
-                velocity.x += inputDir.x * airControlStrength * Time.deltaTime;
-                velocity.z += inputDir.z * airControlStrength * Time.deltaTime;
+                velocity.x += inputDir.x * airControlStrength * airControlMultiplier * Time.deltaTime;
+                velocity.z += inputDir.z * airControlStrength * airControlMultiplier * Time.deltaTime;
 
                 Vector3 clampedHorizontal = horizontalVelocity;
                 if (clampedHorizontal.magnitude > walkSpeed)
@@ -696,7 +734,7 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
-                Vector3 newDir = (currentHorizontal + inputDir * airControlStrength * Time.deltaTime).normalized;
+                Vector3 newDir = (currentHorizontal + inputDir * airControlStrength * airControlMultiplier * Time.deltaTime).normalized;
                 velocity.x = newDir.x * currentMagnitude;
                 velocity.z = newDir.z * currentMagnitude;
             }
@@ -1301,6 +1339,12 @@ public class PlayerController : MonoBehaviour
         float speedInWallDirection = Vector3.Dot(horizontalVelocity, wallForward);
         float fullSpeed = horizontalVelocity.magnitude;
         currentWallRunSpeed = Mathf.Max(fullSpeed, speedInWallDirection);
+
+        if (lastWall != null && lastWall != currentWall && Time.time - lastWallJumpTime < wallToWallWindow)
+        {
+            currentWallRunSpeed += wallToWallBoost;
+        }
+
         if (currentWallRunSpeed < 2f && Input.GetAxisRaw("Vertical") > 0.1f)
         {
             currentWallRunSpeed = Mathf.Max(currentWallRunSpeed, 2f);
@@ -1397,7 +1441,7 @@ public class PlayerController : MonoBehaviour
 
             if (forwardInput > 0.1f)
             {
-                float targetSpeed = wallRunSpeed * Mathf.Clamp01(forwardInput);
+                float targetSpeed = Mathf.Max(wallRunSpeed, currentWallRunSpeed) * Mathf.Clamp01(forwardInput);
                 float rate = currentWallRunSpeed > targetSpeed ? wallRunEntryDeceleration : wallRunAcceleration;
                 currentWallRunSpeed = Mathf.MoveTowards(currentWallRunSpeed, targetSpeed, rate * Time.deltaTime);
             }
@@ -1444,11 +1488,13 @@ public class PlayerController : MonoBehaviour
         lookDir.y = 0f;
         lookDir.Normalize();
 
-        horizontalVelocity = lookDir * wallJumpForce;
+        float speed = Mathf.Max(horizontalVelocity.magnitude, wallJumpForce);
+        horizontalVelocity = lookDir * speed;
         verticalVelocity = wallJumpHeight;
 
         wallJumpTimer = wallJumpCooldown;
         lastWall = currentWall;
+        lastWallJumpTime = Time.time;
 
         SetWallJumped();
 
@@ -1570,15 +1616,15 @@ public class PlayerController : MonoBehaviour
         bool hit = Physics.Raycast(mainCamera.transform.position, mainCamera.transform.forward, out RaycastHit hitInfo, maxGrappleDistance);
         grapplePoint = hit ? hitInfo.point : mainCamera.transform.position + mainCamera.transform.forward * maxGrappleDistance;
 
-        targetLever = null;
-        if (hit)
-        {
-            Lever lever = hitInfo.collider.GetComponent<Lever>();
-            if (lever != null)
-            {
-                targetLever = lever;
-            }
-        }
+        // targetLever = null;
+        // if (hit)
+        // {
+        //     Lever lever = hitInfo.collider.GetComponent<Lever>();
+        //     if (lever != null)
+        //     {
+        //         targetLever = lever;
+        //     }
+        // }
 
         if (grappleLr != null)
         {
@@ -1589,11 +1635,11 @@ public class PlayerController : MonoBehaviour
         hookFlying = true;
         hookFlyProgress = 0f;
 
-        if (targetLever != null)
-        {
-            Invoke(nameof(StopGrapple), 0.5f);
-        }
-        else if (hit && canPickupNode && ((1 << hitInfo.collider.gameObject.layer) & nodeLayer) != 0)
+        // if (targetLever != null)
+        // {
+        //     Invoke(nameof(StopGrapple), 0.5f);
+        // }
+        if (hit && canPickupNode && ((1 << hitInfo.collider.gameObject.layer) & nodeLayer) != 0)
         {
             StartCarryNode(hitInfo.collider.transform);
         }
@@ -1671,11 +1717,11 @@ public class PlayerController : MonoBehaviour
                 hookFlyProgress = 1f;
                 hookFlying = false;
 
-                if (targetLever != null)
-                {
-                    targetLever.Collect();
-                    targetLever = null;
-                }
+                // if (targetLever != null)
+                // {
+                //     targetLever.Collect();
+                //     targetLever = null;
+                // }
             }
             currentGrapplePosition = Vector3.Lerp(startPos, endPos, hookFlyProgress);
         }

@@ -23,6 +23,12 @@ namespace SmallHedge.SoundManager
         PERKSELECTCLICK,
         UIDENIED,
         UICONFIRM,
-        WING
+        WING,
+        ANGRYE3,
+        ANGRYF2,
+        ANGRYG3,
+        E4,
+        F2,
+        G4
     }
 }
