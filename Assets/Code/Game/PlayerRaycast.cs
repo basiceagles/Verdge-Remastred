@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public interface IInteractable
 {
@@ -11,12 +12,12 @@ public class PlayerRaycast : MonoBehaviour
 {
     [SerializeField] private float maxDistance = 5f;
     [SerializeField] private LayerMask interactableLayers;
-    [SerializeField] private KeyCode interactKey = KeyCode.E;
     [SerializeField] private PlayerController playerController;
 
     private Camera cam;
     private IInteractable currentInteractable;
     private IInteractable previousInteractable;
+    private InputAction interactAction;
 
     void Start()
     {
@@ -30,6 +31,21 @@ public class PlayerRaycast : MonoBehaviour
             if (playerController == null)
                 Debug.LogWarning($"[PlayerRaycast] No PlayerController found in scene on {gameObject.name}.");
         }
+    }
+
+    void OnEnable()
+    {
+        var asset = InputSystem.actions;
+        if (asset != null)
+        {
+            interactAction = asset.FindAction("Interact");
+            interactAction?.Enable();
+        }
+    }
+
+    void OnDisable()
+    {
+        interactAction?.Disable();
     }
 
     void Update()
@@ -69,19 +85,9 @@ public class PlayerRaycast : MonoBehaviour
         if (currentInteractable == null)
             return;
 
-        if (Input.GetKeyDown(interactKey))
+        if (interactAction != null && interactAction.WasPressedThisFrame())
         {
             currentInteractable.OnInteract();
         }
-    }
-
-    void OnDisable()
-    {
-        if (previousInteractable != null)
-        {
-            previousInteractable.OnLoseFocus();
-            previousInteractable = null;
-        }
-        currentInteractable = null;
     }
 }

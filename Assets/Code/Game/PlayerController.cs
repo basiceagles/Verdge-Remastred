@@ -2,6 +2,7 @@ using System.Collections;
 using SmallHedge.SoundManager;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class PlayerController : MonoBehaviour
@@ -27,7 +28,7 @@ public class PlayerController : MonoBehaviour
     [Header("Camera Settings")]
     [SerializeField] private Camera mainCamera;
     [SerializeField] private Camera additionalCamera;
-    [SerializeField] private float sens = 1f;
+    [SerializeField] private float sens = 5f;
     [SerializeField] private float maxYAngle = 80f;
     [SerializeField] private Vector3 cameraStartRotation = Vector3.zero;
     [SerializeField] public float tiltAmount = 5f;
@@ -154,6 +155,13 @@ public class PlayerController : MonoBehaviour
     private KeyCode slideKey = KeyCode.LeftControl;
     private KeyCode runKey = KeyCode.LeftShift;
     private KeyCode jumpKey = KeyCode.Space;
+
+    [Header("Input Actions")]
+    [SerializeField] private InputActionAsset inputActions;
+    private InputAction moveAction;
+    private InputAction jumpAction;
+    private InputAction crouchAction;
+    private InputAction interactAction;
     #endregion
 
     #region 1.9 Sprint & Sprint Hold Settings
@@ -417,10 +425,24 @@ public class PlayerController : MonoBehaviour
 
     private void OnEnable()
     {
+        if (inputActions == null) inputActions = InputSystem.actions;
+        if (inputActions == null) return;
+        moveAction = inputActions.FindAction("Move");
+        jumpAction = inputActions.FindAction("Jump");
+        crouchAction = inputActions.FindAction("Crouch");
+        interactAction = inputActions.FindAction("Interact");
+        moveAction?.Enable();
+        jumpAction?.Enable();
+        crouchAction?.Enable();
+        interactAction?.Enable();
     }
 
     private void OnDisable()
     {
+        moveAction?.Disable();
+        jumpAction?.Disable();
+        crouchAction?.Disable();
+        interactAction?.Disable();
     }
 
     private void Start()
@@ -498,11 +520,11 @@ public class PlayerController : MonoBehaviour
         {
             if (!inputBlocked)
             {
-                if (Input.GetKeyDown(slideKey))
+                if (crouchAction != null && crouchAction.WasPressedThisFrame())
                 {
                     DetachWithSlide();
                 }
-                else if (Input.GetKeyDown(jumpKey))
+                else if (jumpAction != null && jumpAction.WasPressedThisFrame())
                 {
                     WallJump();
                 }
@@ -525,10 +547,10 @@ public class PlayerController : MonoBehaviour
         HandleSpeedFovAndVfx();
         HandleHeadBob();
 
-        if (!inputBlocked)
+        if (!inputBlocked && moveAction != null)
         {
-            inputH = Input.GetAxisRaw("Horizontal");
-            inputV = Input.GetAxisRaw("Vertical");
+            inputH = moveAction.ReadValue<Vector2>().x;
+            inputV = moveAction.ReadValue<Vector2>().y;
         }
 
         bool previouslyGrounded = wasGrounded;
@@ -947,7 +969,7 @@ public class PlayerController : MonoBehaviour
 
     private void HandleJump()
     {
-        if (Input.GetKeyDown(jumpKey))
+        if (jumpAction != null && jumpAction.WasPressedThisFrame())
         {
             if (isGrounded || coyoteTimer > 0f)
             {
@@ -998,11 +1020,11 @@ public class PlayerController : MonoBehaviour
 
     private void HandleSlide()
     {
-        if (Input.GetKeyDown(slideKey))
+        if (crouchAction != null && crouchAction.WasPressedThisFrame())
         {
             HandleSlideInput();
         }
-        if (Input.GetKeyUp(slideKey))
+        if (crouchAction != null && crouchAction.WasReleasedThisFrame())
         {
             wantsToStandUp = true;
         }
@@ -1301,8 +1323,9 @@ public class PlayerController : MonoBehaviour
     {
         if (isGrounded || slideDetachTimer > 0f || wallJumpTimer > 0f) return false;
 
-        float vertical = Input.GetAxisRaw("Vertical");
-        float horizontal = Input.GetAxisRaw("Horizontal");
+        Vector2 moveInput = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
+        float vertical = moveInput.y;
+        float horizontal = moveInput.x;
 
         Vector3 camFwd = mainCamera != null ? mainCamera.transform.forward : transform.forward;
         Vector3 camRight = mainCamera != null ? mainCamera.transform.right : transform.right;
@@ -1345,7 +1368,7 @@ public class PlayerController : MonoBehaviour
             currentWallRunSpeed += wallToWallBoost;
         }
 
-        if (currentWallRunSpeed < 2f && Input.GetAxisRaw("Vertical") > 0.1f)
+        if (currentWallRunSpeed < 2f && moveAction != null && moveAction.ReadValue<Vector2>().y > 0.1f)
         {
             currentWallRunSpeed = Mathf.Max(currentWallRunSpeed, 2f);
         }
@@ -1408,8 +1431,9 @@ public class PlayerController : MonoBehaviour
             verticalVelocity = -Mathf.Lerp(0f, maxSlipSpeed, slipProgress);
         }
 
-        float vertical = Input.GetAxisRaw("Vertical");
-        float horizontal = Input.GetAxisRaw("Horizontal");
+        Vector2 moveInput2 = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
+        float vertical = moveInput2.y;
+        float horizontal = moveInput2.x;
 
         Vector3 camFwd = mainCamera != null ? mainCamera.transform.forward : transform.forward;
         Vector3 camRight = mainCamera != null ? mainCamera.transform.right : transform.right;
@@ -1892,7 +1916,7 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        Vector2 input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+        Vector2 input = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         if (input.magnitude > 0.1f && mainCamera != null)
         {
             Vector3 inputDir = (mainCamera.transform.right * input.x + mainCamera.transform.forward * input.y);
@@ -2303,7 +2327,7 @@ public class PlayerController : MonoBehaviour
 
     private void HandleInteractionInput()
     {
-        if (Input.GetKeyDown(interactKey))
+        if (interactAction != null && interactAction.WasPressedThisFrame())
         {
             if (isLookingAtNPC)
             {

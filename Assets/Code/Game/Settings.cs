@@ -100,9 +100,9 @@ public class Settings : MonoBehaviour
     // TEMPORARILY DISABLED: public CameraController cameraController;
     // TEMPORARILY DISABLED: public CameraShake camShake;
     // TEMPORARILY DISABLED: public SpeedFOVEffect speedFovEffect;
-    // TEMPORARILY DISABLED: public KeyRebindManager keyRebindManager;
     public Camera mainCamera;
     public PlayerController playerController;
+    public KeyRebindManager keyRebindManager;
 
     [Header("Other References")]
     // TEMPORARILY DISABLED: [SerializeField] private PerkSelectorScript perkSelectorScript;
@@ -172,9 +172,7 @@ public class Settings : MonoBehaviour
                 playerController = UnityEngine.Object.FindFirstObjectByType<PlayerController>();
 
                 if (playerController == null)
-                {
-                    Debug.LogWarning("Settings: PlayerController script not found in the scene.");
-                }
+                    Debug.LogWarning($"[Settings] No PlayerController found in scene.");
             }
         }
 
@@ -234,6 +232,9 @@ public class Settings : MonoBehaviour
         SetupAntiAliasingDropdown();
         SetupLanguageDropdown();
         LoadSettings();
+
+        if (keyRebindManager != null)
+            keyRebindManager.LoadBindings();
 
         FindAllAudioSourcesInScene();
 
@@ -356,7 +357,7 @@ public class Settings : MonoBehaviour
         // ValidateReference("CameraController", cameraController);
         // ValidateReference("CameraShake", camShake);
         // ValidateReference("SpeedFOVEffect", speedFovEffect);
-        // ValidateReference("KeyRebindManager", keyRebindManager);
+        ValidateReference("KeyRebindManager", keyRebindManager);
         ValidateReference("Camera", mainCamera);
         // ValidateReference("PlayerController", playerController);
         // ValidateReference("PerkSelectorScript", perkSelectorScript);
@@ -535,8 +536,13 @@ public class Settings : MonoBehaviour
         if (brightnessSlider != null) brightnessSlider.SetValueWithoutNotify(brightness);
         SetBrightness(brightness);
 
-        float sensitivity = PlayerPrefs.GetFloat("Sensitivity", 1f);
-        if (sensitivitySlider != null) sensitivitySlider.SetValueWithoutNotify(sensitivity);
+        float sensitivity = PlayerPrefs.GetFloat("Sensitivity", 5f);
+        if (sensitivitySlider != null)
+        {
+            sensitivitySlider.minValue = 0f;
+            sensitivitySlider.maxValue = 10f;
+            sensitivitySlider.SetValueWithoutNotify(sensitivity);
+        }
         SetSensitivity(sensitivity);
 
         float masterVolume = PlayerPrefs.GetFloat("MasterVolume", 0.8f);
@@ -1011,11 +1017,10 @@ public class Settings : MonoBehaviour
 
     public void ResetKeybinds()
     {
-        // TEMPORARILY DISABLED: KeyRebindManager is currently unavailable.
-        // if (keyRebindManager != null)
-        // {
-        //     keyRebindManager.ResetToDefaults();
-        // }
+        if (keyRebindManager != null)
+        {
+            keyRebindManager.ResetToDefaults();
+        }
     }
 
     public void SetSettingsPage(int pageIndex)
@@ -1271,11 +1276,8 @@ public class Settings : MonoBehaviour
 
     public void SetSensitivity(float sensitivity)
     {
-        // TEMPORARILY DISABLED: CameraController is currently unavailable.
-        // if (cameraController != null)
-        // {
-        //     cameraController.SetSensitivity(sensitivity);
-        // }
+        if (playerController != null)
+            playerController.SetSensitivity(sensitivity);
 
         PlayerPrefs.SetFloat("Sensitivity", sensitivity);
     }

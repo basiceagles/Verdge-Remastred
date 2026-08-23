@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6476113035552790348}
   - component: {fileID: 1203374824951038189}
+  - component: {fileID: 2262771152722145254}
   m_Layer: 0
   m_Name: SettingsScripts
   m_TagString: Untagged
@@ -44,7 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da1cdc4a8df12ac45a7970b2a45a5def, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  inputActions: {fileID: 0}
+  inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   settingsUI: {fileID: 0}
   mainMenuUI: {fileID: 0}
   blackScreenBackground: {fileID: 0}
@@ -57,6 +58,8 @@ MonoBehaviour:
   toggleCameraSpeedZoom: {fileID: 0}
   toggleCameraTilt: {fileID: 0}
   toggleSubtitles: {fileID: 0}
+  fpsCounterToggle: {fileID: 0}
+  fpsCounterLabel: {fileID: 0}
   languageDropdown: {fileID: 0}
   antiAliasingDropdown: {fileID: 0}
   brightnessSlider: {fileID: 0}
@@ -82,6 +85,8 @@ MonoBehaviour:
   isMainMenu: 0
   postProcessVolume: {fileID: 0}
   mainCamera: {fileID: 0}
+  playerController: {fileID: 0}
+  keyRebindManager: {fileID: 2262771152722145254}
   masterMixerGroup: {fileID: 24300002, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
   sfxMixerGroup: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
   musicMixerGroup: {fileID: -4055091431742788741, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
@@ -90,4 +95,48 @@ MonoBehaviour:
   sfxSlider: {fileID: 0}
   musicSlider: {fileID: 0}
   uiSlider: {fileID: 0}
-  fpsCounterToggle: {fileID: 0}
+--- !u!114 &2262771152722145254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6658495588670515316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60e0741eaad88d54996b951ea11b0cd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  rebindEntries:
+  - actionName: Crouch
+    bindingIndex: 0
+    button: {fileID: 0}
+    label: {fileID: 0}
+    blockMouseButton: 1
+  - actionName: Sprint
+    bindingIndex: 0
+    button: {fileID: 0}
+    label: {fileID: 0}
+    blockMouseButton: 1
+  - actionName: Interact
+    bindingIndex: 0
+    button: {fileID: 0}
+    label: {fileID: 0}
+    blockMouseButton: 1
+  - actionName: Jump
+    bindingIndex: 0
+    button: {fileID: 0}
+    label: {fileID: 0}
+    blockMouseButton: 1
+  - actionName: LMB
+    bindingIndex: 0
+    button: {fileID: 0}
+    label: {fileID: 0}
+    blockMouseButton: 0
+  - actionName: MenuOpen
+    bindingIndex: 0
+    button: {fileID: 0}
+    label: {fileID: 0}
+    blockMouseButton: 1
+  timeoutSeconds: 5

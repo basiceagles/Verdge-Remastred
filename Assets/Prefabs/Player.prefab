@@ -326,7 +326,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e6fddc084b981b40ac288ce08105909, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fogStart: 20
+  fogStart: 10
   fogEnd: 50
   fogStrength: 1
   heightFog: 0
@@ -591,8 +591,8 @@ MonoBehaviour:
   slideJumpHeight: 1.2
   slideJumpGravity: -12
   isJumping: 0
-  coyoteTimeDuration: 0.15
-  jumpBufferDuration: 0.15
+  coyoteTimeDuration: 0.3
+  jumpBufferDuration: 0.2
   sprintHoldEnabled: 1
   sprintHoldDuration: 2
   sprintSpeedBonus: 2
