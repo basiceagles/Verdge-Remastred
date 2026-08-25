@@ -63,8 +63,9 @@ MonoBehaviour:
     volume: 1
     loop: 0
     bypassReverbZones: 0
-    mixer: {fileID: 0}
-    sounds: []
+    mixer: {fileID: -7044871555353025424, guid: a6506ec1e8bcaed4f992ff94c0720075, type: 2}
+    sounds:
+    - {fileID: 8300000, guid: cd91f573e67a5b24089858661330383c, type: 3}
   - name: UICLICK2
     volume: 1
     loop: 0

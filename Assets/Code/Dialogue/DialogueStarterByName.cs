@@ -22,7 +22,7 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
         
         if (dialogueSystem == null)
         {
-            dialogueSystem = FindObjectOfType<DialoguesSystem>();
+            dialogueSystem = FindFirstObjectByType<DialoguesSystem>();
             if (dialogueSystem == null)
                 Debug.LogWarning($"[{nameof(DialogueStarterByName)}] No DialoguesSystem found in scene on {gameObject.name}.");
         }

@@ -113,22 +113,22 @@ MonoBehaviour:
     bindingIndex: 0
     button: {fileID: 0}
     label: {fileID: 0}
-    blockMouseButton: 1
+    blockMouseButton: 0
   - actionName: Sprint
     bindingIndex: 0
     button: {fileID: 0}
     label: {fileID: 0}
-    blockMouseButton: 1
+    blockMouseButton: 0
   - actionName: Interact
     bindingIndex: 0
     button: {fileID: 0}
     label: {fileID: 0}
-    blockMouseButton: 1
+    blockMouseButton: 0
   - actionName: Jump
     bindingIndex: 0
     button: {fileID: 0}
     label: {fileID: 0}
-    blockMouseButton: 1
+    blockMouseButton: 0
   - actionName: LMB
     bindingIndex: 0
     button: {fileID: 0}

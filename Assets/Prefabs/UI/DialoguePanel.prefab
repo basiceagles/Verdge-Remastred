@@ -532,9 +532,10 @@ MonoBehaviour:
   dialogueText: {fileID: 2248160369817325569}
   npcNameText: {fileID: 4736483875260674911}
   dialogues:
-  - {fileID: 0}
+  - {fileID: 11400000, guid: c6cb8da6ca66f2a4392580f27b171442, type: 2}
   startDialogueIndex: 0
   dontHideOnClick: 0
+  playerController: {fileID: 0}
   enableTextShake: 0
   shakeIntensity: 1
   shakeSpeed: 0.1
