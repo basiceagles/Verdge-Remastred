@@ -12,13 +12,11 @@ public class HookTracker : MonoBehaviour
     private Transform player;
     private Transform cam;
     private Camera camComponent;
-    private Grappling grapplingScript;
-    // private Swinging swingingScript;
     private PlayerController pc;
     private bool isActive = false;
     private bool isPriority = false; 
     private bool wasGrapplingActive = false;
-    // private bool wasSwingingActive = false;
+    private bool wasSwingingActive = false;
     private static List<HookTracker> allTrackers = new List<HookTracker>();
     
     private void Awake()
@@ -42,8 +40,6 @@ public class HookTracker : MonoBehaviour
             player = playerObj.transform;
             camComponent = Camera.main;
             cam = camComponent?.transform;
-            grapplingScript = playerObj.GetComponentInChildren<Grappling>();
-            // swingingScript = playerObj.GetComponentInChildren<Swinging>();
             pc = playerObj.GetComponent<PlayerController>();
         }
         if (hookTarget != null)
@@ -104,16 +100,10 @@ public class HookTracker : MonoBehaviour
     
     private bool IsAnyHookActive()
     {
-        if (grapplingScript != null && grapplingScript.IsGrapplingActive())
+        if (pc != null)
         {
-            return true;
+            return pc.isGrappling || pc.isSwinging;
         }
-        
-        // if (swingingScript != null && swingingScript.IsSwinging())
-        // {
-        //     return true;
-        // }
-        
         return false;
     }
     
@@ -160,21 +150,6 @@ public class HookTracker : MonoBehaviour
     
     private void LateUpdate()
     {
-        bool anyMagnetActive = false;
-        foreach (var tracker in allTrackers)
-        {
-            if (tracker != null && tracker.isActive && tracker.hookTarget != null && tracker.hookTarget.activeInHierarchy)
-            {
-                anyMagnetActive = true;
-                break;
-            }
-        }
-        
-        // if (swingingScript != null)
-        // {
-        //     swingingScript.bypassLayerCheck = anyMagnetActive;
-        // }
-        
         if (isPriority && hookTarget != null)
         {
             OverrideHookPoints();
@@ -186,44 +161,39 @@ public class HookTracker : MonoBehaviour
     {
         Vector3 targetPosition = hookTarget.transform.position;
         
-        if (grapplingScript != null && grapplingScript.IsGrapplingActive())
+        if (pc != null)
         {
-            grapplingScript.SetGrapplePoint(targetPosition);
+            if (pc.isGrappling)
+            {
+                pc.SetGrapplePoint(targetPosition);
+            }
+            else if (pc.isSwinging)
+            {
+                pc.SetSwingPoint(targetPosition);
+            }
         }
-        
-        // if (swingingScript != null && swingingScript.IsSwinging())
-        // {
-        //     swingingScript.SetSwingPoint(targetPosition);
-        // }
     }
     
     private void ForceHookFunctionality()
     {
-        if (grapplingScript != null && pc != null)
+        if (pc != null)
         {
-            bool isGrappling = grapplingScript.IsGrapplingActive();
-            
+            bool isGrappling = pc.isGrappling;
             if (isGrappling && !wasGrapplingActive)
             {
-                grapplingScript.ForceActivatePulling();
+                pc.ForceActivatePulling();
                 pc.activeGrappling = true;
             }
-            
             wasGrapplingActive = isGrappling;
+
+            bool isSwinging = pc.isSwinging;
+            if (isSwinging && !wasSwingingActive)
+            {
+                pc.ForceActivateSwinging();
+                pc.activeGrappling = true;
+            }
+            wasSwingingActive = isSwinging;
         }
-        
-        // if (swingingScript != null && pc != null)
-        // {
-        //     bool isSwinging = swingingScript.IsSwinging();
-        //     
-        //     if (isSwinging && !wasSwingingActive)
-        //     {
-        //         swingingScript.ForceActivateSwinging();
-        //         pc.activeGrappling = true;
-        //     }
-        //     
-        //     wasSwingingActive = isSwinging;
-        // }
     }
     
     public static HookTracker GetPriorityTracker()

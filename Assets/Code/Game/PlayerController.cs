@@ -274,7 +274,6 @@ public class PlayerController : MonoBehaviour
     private static readonly Collider[] wallBuffer = new Collider[16];
     #endregion
 
-    /*
     #region 1.13 Grappling Hook Settings
     [Header("Grapple Settings")]
     [SerializeField] private Transform grappleGunTip;
@@ -365,9 +364,7 @@ public class PlayerController : MonoBehaviour
     private DialogueStarterByName currentDialogueStarterByName;
     private DialogueStarterByName previousDialogueStarterByName;
     #endregion
-    */
 
-    public bool activeGrappling;
     public Vector3 grappleForce;
 
     #region 1.16 Public Properties & Getters
@@ -410,6 +407,38 @@ public class PlayerController : MonoBehaviour
     public float maxSpeed => runSpeed;
     public bool IsMoving() => horizontalVelocity.sqrMagnitude > 0.01f && isGrounded && !isSliding;
     public bool IsRunning() => horizontalVelocity.sqrMagnitude > (runSpeed * 0.7f) * (runSpeed * 0.7f);
+
+    public bool isGrappling => grappling;
+    public bool isSwinging => swinging;
+    public bool IsGrapplingActive() => grappling;
+    public bool IsSwinging() => swinging;
+
+    public void SetGrapplePoint(Vector3 point)
+    {
+        grapplePoint = point;
+    }
+
+    public void ForceActivatePulling()
+    {
+        if (grappling)
+        {
+            pulling = true;
+            activeGrappling = true;
+        }
+    }
+
+    public void SetSwingPoint(Vector3 point)
+    {
+        swingPoint = point;
+    }
+
+    public void ForceActivateSwinging()
+    {
+        if (swinging)
+        {
+            activeGrappling = true;
+        }
+    }
     #endregion
 
     #endregion // 1. FIELDS & SETTINGS
@@ -1545,7 +1574,6 @@ public class PlayerController : MonoBehaviour
     #endregion // 3. CORE MOVEMENT SYSTEMS
 
 
-    /*
     // =================================================================================================================
     // 4. HOOK & ROPE SYSTEMS
     // =================================================================================================================
@@ -1859,21 +1887,6 @@ public class PlayerController : MonoBehaviour
     }
 
     public bool IsGrapplingEnabled() => grapplingEnabled;
-    public bool IsGrapplingActive() => grappling;
-
-    public void SetGrapplePoint(Vector3 point)
-    {
-        grapplePoint = point;
-    }
-
-    public void ForceActivatePulling()
-    {
-        if (grappling)
-        {
-            pulling = true;
-            activeGrappling = true;
-        }
-    }
 
     #endregion // 4.1 Grappling Hook System
 
@@ -2131,37 +2144,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    public bool IsSwinging() => swinging;
-
-    public void SetSwingKey(KeyCode newKey)
-    {
-        swingKey = newKey;
-    }
-
-    public void SetSwingingEnabled(bool enabled)
-    {
-        swingingEnabled = enabled;
-
-        if (!enabled && swinging)
-        {
-            StopSwing();
-        }
-    }
-
     public bool IsSwingingEnabled() => swingingEnabled;
-
-    public void SetSwingPoint(Vector3 point)
-    {
-        swingPoint = point;
-    }
-
-    public void ForceActivateSwinging()
-    {
-        if (swinging)
-        {
-            activeGrappling = true;
-        }
-    }
 
     #endregion // 4.2 Swinging Hook System
 
@@ -2449,7 +2432,6 @@ public class PlayerController : MonoBehaviour
     }
 
     #endregion // 5. INTERACTION & ITEM PICKUP SYSTEM
-    */
 
 
     // =================================================================================================================
