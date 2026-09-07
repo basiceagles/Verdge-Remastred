@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8814607130422922106}
+  - component: {fileID: 7897061422471691254}
   m_Layer: 5
   m_Name: Timer
   m_TagString: Untagged
@@ -36,6 +37,28 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 40}
   m_SizeDelta: {x: 200, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &7897061422471691254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 753445564711643005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c32bb206d77ee6e448071e9b23201786, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  minutes: 2
+  seconds: 0
+  milliseconds: 0
+  thresholdSeconds: 10
+  deadSceneName: TimerDead
+  timerText: {fileID: 7837119783054130968}
+  normalColor: {r: 0.9921569, g: 0.9921569, b: 0.9450981, a: 1}
+  thresholdColor: {r: 1, g: 0, b: 0, a: 1}
+  autoUpdateText: 1
+  currentTime: 0
 --- !u!1 &1663696970625416900
 GameObject:
   m_ObjectHideFlags: 0
