@@ -67,7 +67,8 @@ MonoBehaviour:
   - {fileID: 7833122117494664109}
   - {fileID: -5863349468840084162}
   - {fileID: 3809466738070736292}
-  m_RendererFeatureMap: ad6b866f10d7b46c3ebdcf33b932a1aea44d5f9ad0f1dd34
+  - {fileID: 3355189559358842313}
+  m_RendererFeatureMap: ad6b866f10d7b46c3ebdcf33b932a1aea44d5f9ad0f1dd34c9e5aeaf2007902e
   m_UseNativeRenderPass: 1
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
@@ -108,6 +109,26 @@ MonoBehaviour:
   m_Active: 1
   settings:
     fogMaterial: {fileID: 0}
+--- !u!114 &3355189559358842313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f83542a18a886943b1f8c203921fc01, type: 3}
+  m_Name: DatamoshRendererFeature
+  m_EditorClassIdentifier: 
+  m_Active: 1
+  settings:
+    renderPassEvent: 600
+    intensity: 0.5
+    blockSize: 16
+    noiseScale: 0.02
+    noiseSpeed: 1
+    smearThreshold: 0.1
 --- !u!114 &3809466738070736292
 MonoBehaviour:
   m_ObjectHideFlags: 0

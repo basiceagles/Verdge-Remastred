@@ -10,15 +10,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 15.625
+      value: 11.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.75
+      value: 2.25
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 13.25
+      value: 46.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
       propertyPath: m_LocalRotation.w
@@ -49,19 +49,80 @@ PrefabInstance:
       value: 90
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
+      propertyPath: m_DynamicOccludee
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
+      propertyPath: m_LightProbeUsage
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 264b7c41628e62a448240454a57d91b3, type: 2}
+      objectReference: {fileID: 2100000, guid: 7d3cad3cb8a378c458f153cc8f7f5e9f, type: 2}
     - target: {fileID: 919132149155446097, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
       propertyPath: m_Name
       value: Comp4
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 2147483647
+      value: 126
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4678428383066749025}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2517140680306766941}
   m_SourcePrefab: {fileID: 100100000, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
+--- !u!1 &7263903584790528540 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3be37783a3dc99e4ca698a025d510bf6, type: 3}
+  m_PrefabInstance: {fileID: 7498484596131856205}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4678428383066749025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7263903584790528540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 916cd46a25e9ad949afd879a5e195ad3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  groundData: {fileID: 11400000, guid: 5427be8929c619240ae7137b86f7656e, type: 2}
+--- !u!65 &2517140680306766941
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7263903584790528540}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.004375, y: 0.005625001, z: 0.0046875007}
+  m_Center: {x: -6.120104e-16, y: -6.984919e-11, z: 0.0023437499}

@@ -10,6 +10,8 @@ Shader "Distance Dither Fog/Lit"
 
         _BaseColor("Color", Color) = (1,1,1,1)
 
+        _Brightness("Brightness", Range(0,10)) = 1.0
+
         [Toggle(_ALPHATEST_ON)]
         _AlphaClip("Alpha Clipping", Float) = 0
 
@@ -30,6 +32,8 @@ Shader "Distance Dither Fog/Lit"
         _EmissionMap("Emission", 2D) = "black" {}
 
         [HDR] _EmissionColor("Emission Color", Color) = (0,0,0,0)
+
+        _EmissionStrength("Emission Strength", Range(0,10)) = 1.0
 
 
         // ================================================================
@@ -171,6 +175,8 @@ Shader "Distance Dither Fog/Lit"
 
                 float4 _BaseMap_ST;
 
+                float _Brightness;
+
                 float4 _BumpMap_ST;
 
                 float4 _OcclusionMap_ST;
@@ -188,6 +194,8 @@ Shader "Distance Dither Fog/Lit"
                 float _OcclusionStrength;
 
                 float4 _EmissionColor;
+
+                float _EmissionStrength;
 
                 float _DistanceFogEnabled;
 
@@ -352,7 +360,8 @@ Shader "Distance Dither Fog/Lit"
 
                 surfaceData.albedo =
                     albedoAlpha.rgb
-                    * _BaseColor.rgb;
+                    * _BaseColor.rgb
+                    * _Brightness;
 
 
                 surfaceData.alpha =
@@ -437,7 +446,8 @@ Shader "Distance Dither Fog/Lit"
                         sampler_EmissionMap,
                         uv
                     ).rgb
-                    * _EmissionColor.rgb;
+                    * _EmissionColor.rgb
+                    * _EmissionStrength;
 
 
                 surfaceData.specular =

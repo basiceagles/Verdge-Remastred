@@ -186,6 +186,7 @@ GameObject:
   - component: {fileID: 7791977447424639799}
   - component: {fileID: 1127725323921751394}
   - component: {fileID: 5498295218500006751}
+  - component: {fileID: 5343795084063285428}
   m_Layer: 9
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -202,9 +203,9 @@ Transform:
   m_GameObject: {fileID: 3995739408171395504}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.019, y: 1.15, z: -0.01}
-  m_LocalScale: {x: 1.25, y: 1.25, z: 1.25}
-  m_ConstrainProportionsScale: 0
+  m_LocalPosition: {x: 0, y: 1, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 7549573698005267280}
   - {fileID: 851124684589379899}
@@ -353,6 +354,23 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 2048
   playerController: {fileID: 4490355861409173958}
+--- !u!114 &5343795084063285428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3995739408171395504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 498310af1f902e94d8c7937abb41a457, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  shakeDuration: 0.5
+  shakeMagnitude: 0.1
+  dampingSpeed: 1
+  multiplier: 2
+  earthquakeAS: {fileID: 0}
 --- !u!1 &7271947992058994113
 GameObject:
   m_ObjectHideFlags: 0
