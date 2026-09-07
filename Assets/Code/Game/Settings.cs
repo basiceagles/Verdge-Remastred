@@ -97,15 +97,13 @@ public class Settings : MonoBehaviour
     [Header("Settings")]
     public bool isMainMenu;
     public Volume postProcessVolume;
-    // TEMPORARILY DISABLED: public CameraController cameraController;
-    // TEMPORARILY DISABLED: public CameraShake camShake;
-    // TEMPORARILY DISABLED: public SpeedFOVEffect speedFovEffect;
+    public CameraShake camShake;
     public Camera mainCamera;
     public PlayerController playerController;
     public KeyRebindManager keyRebindManager;
 
     [Header("Other References")]
-    // TEMPORARILY DISABLED: [SerializeField] private PerkSelectorScript perkSelectorScript;
+    [SerializeField] private PerkSelectorScript perkSelectorScript;
 
     #endregion
 
@@ -276,9 +274,7 @@ public class Settings : MonoBehaviour
     {
         if (!IsSettingsOpenEnabled) return;
 
-        // TEMPORARILY DISABLED: PerkSelectorScript is currently unavailable.
-        // bool isPerkMenuOpen = perkSelectorScript != null && perkSelectorScript.isPerkMenuOpen;
-        bool isPerkMenuOpen = false;
+        bool isPerkMenuOpen = perkSelectorScript != null && perkSelectorScript.isPerkMenuOpen;
 
         bool isPausePressed = false;
         if (m_MenuOpen != null)
@@ -1317,29 +1313,33 @@ public class Settings : MonoBehaviour
 
     public void SetCameraShake(bool enabled)
     {
-        // TEMPORARILY DISABLED: CameraShake is currently unavailable.
-        // if (camShake != null)
-        // {
-        //     camShake.enabled = enabled;
-        // }
+        if (camShake != null)
+        {
+            camShake.enabled = enabled;
+        }
+        else if (CameraShake.Instance != null)
+        {
+            CameraShake.Instance.enabled = enabled;
+        }
+
+        PlayerPrefs.SetInt("CameraShake", enabled ? 1 : 0);
     }
 
     public void SetCameraSpeedZoom(bool enabled)
     {
-        // TEMPORARILY DISABLED: SpeedFOVEffect is currently unavailable.
-        // if (speedFovEffect != null)
-        // {
-        //     speedFovEffect.shrinkMultiplier = enabled ? 3.5f : 0f;
-        // }
+        if (playerController != null)
+        {
+            playerController.shrinkMultiplier = enabled ? 0.5f : 0f;
+        }
 
         PlayerPrefs.SetInt("CameraSpeedZoom", enabled ? 1 : 0);
     }
 
     public void SetCameraTilt(bool enabled)
     {
-        // TEMPORARILY DISABLED: if (cameraController != null)
+        if (playerController != null)
         {
-            // TEMPORARILY DISABLED: cameraController.tiltAmount = enabled ? 10f : 0f;
+            playerController.tiltAmount = enabled ? 5f : 0f;
         }
 
         PlayerPrefs.SetInt("CameraTilt", enabled ? 1 : 0);
