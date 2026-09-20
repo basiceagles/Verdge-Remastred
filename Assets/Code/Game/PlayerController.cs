@@ -412,6 +412,27 @@ public class PlayerController : MonoBehaviour
     public bool IsRunning() => horizontalVelocity.sqrMagnitude > (runSpeed * 0.7f) * (runSpeed * 0.7f);
     #endregion
 
+    #region 1.17 Vaulting Settings
+    [Header("Vaulting Settings")]
+    [Tooltip("Включить/выключить перекат через препятствия.")]
+    [SerializeField] private bool vaultEnabled = true;
+    [Tooltip("Максимальная высота препятствия, через которое можно перелезть (метры).")]
+    [SerializeField] private float vaultHeightTrigger = 1.4f;
+    [Tooltip("Длительность переката через препятствие (секунды).")]
+    [SerializeField] private float vaultDuration = 0.35f;
+    [Tooltip("Дистанция перелёта вперёд через препятствие (метры).")]
+    [SerializeField] private float vaultForwardDistance = 1.6f;
+    [Tooltip("Дистанция обнаружения препятствия перед игроком (метры).")]
+    [SerializeField] private float vaultCheckDistance = 1.2f;
+    [Tooltip("Перезарядка переката (секунды).")]
+    [SerializeField] private float vaultCooldown = 0.25f;
+    [Tooltip("Слои, по которым работает перекат. Оставьте Nothing — будут использованы слои Wall и Ground.")]
+    [SerializeField] private LayerMask vaultLayers;
+
+    private bool isVaulting;
+    private float vaultCooldownTimer;
+    #endregion
+
     #endregion // 1. FIELDS & SETTINGS
 
     // =================================================================================================================
@@ -516,6 +537,11 @@ public class PlayerController : MonoBehaviour
             slideCooldownTimer -= Time.deltaTime;
         }
 
+        if (vaultCooldownTimer > 0f)
+        {
+            vaultCooldownTimer -= Time.deltaTime;
+        }
+
         if (wallRunning)
         {
             if (!inputBlocked)
@@ -597,6 +623,7 @@ public class PlayerController : MonoBehaviour
         {
             HandleSprintInput();
             HandleMovement();
+            HandleVault();
         }
 
         if (grappleForce.sqrMagnitude > 0.001f)
@@ -706,7 +733,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        if (isSliding || wallRunning || justWallJumped /*|| activeGrappling*/)
+        if (isSliding || wallRunning || justWallJumped || isVaulting /*|| activeGrappling*/)
         {
             return;
         }
@@ -798,6 +825,11 @@ public class PlayerController : MonoBehaviour
 
     private void ApplyMovement()
     {
+        if (isVaulting)
+        {
+            return;
+        }
+
         if (!wallRunning /*&& !activeGrappling*/)
         {
             velocity.y += gravity * Time.deltaTime;
@@ -969,6 +1001,8 @@ public class PlayerController : MonoBehaviour
 
     private void HandleJump()
     {
+        if (isVaulting) return;
+
         if (jumpAction != null && jumpAction.WasPressedThisFrame())
         {
             if (isGrounded || coyoteTimer > 0f)
@@ -1020,6 +1054,8 @@ public class PlayerController : MonoBehaviour
 
     private void HandleSlide()
     {
+        if (isVaulting) return;
+
         if (crouchAction != null && crouchAction.WasPressedThisFrame())
         {
             HandleSlideInput();
@@ -1541,6 +1577,248 @@ public class PlayerController : MonoBehaviour
     }
 
     #endregion // 3.4 Wall Running System
+
+
+    // -----------------------------------------------------------------------------------------------------------------
+    #region 3.5 Vaulting System
+    // -----------------------------------------------------------------------------------------------------------------
+
+    public void SetVaultEnabled(bool value)
+    {
+        vaultEnabled = value;
+    }
+
+    public void SetVaultHeightTrigger(float value)
+    {
+        vaultHeightTrigger = value;
+    }
+
+    public void SetVaultDuration(float value)
+    {
+        vaultDuration = value;
+    }
+
+    public bool IsVaulting => isVaulting;
+
+    private void HandleVault()
+    {
+        if (!vaultEnabled || isVaulting || vaultCooldownTimer > 0f) return;
+        if (wallRunning || isSliding) return;
+        if (mainCamera == null) return;
+
+        bool jumpPressedThisFrame = jumpAction != null && jumpAction.WasPressedThisFrame();
+        if (isGrounded && !jumpPressedThisFrame) return;
+
+        if (!TryFindVaultTarget(out Vector3 vaultEnd, out float obstacleTop))
+            return;
+
+        isSliding = false;
+        isCrouching = false;
+        currentSlideSpeed = 0f;
+        wantsToSlide = false;
+        wantsToStandUp = false;
+        transform.localScale = originalScale;
+        SoundManager.StopSound(slideSound);
+
+        vaultCooldownTimer = vaultCooldown;
+        StartCoroutine(VaultRoutine(vaultEnd, obstacleTop));
+    }
+
+    private bool TryFindVaultTarget(out Vector3 vaultEnd, out float obstacleTop)
+    {
+        vaultEnd = transform.position;
+        obstacleTop = 0f;
+
+        Vector3 inputDir = GetInputDirection();
+        if (inputDir.sqrMagnitude < 0.1f)
+        {
+            inputDir = mainCamera.transform.forward;
+            inputDir.y = 0f;
+        }
+        inputDir.Normalize();
+        if (inputDir.sqrMagnitude < 0.1f) return false;
+
+        float scaleMultiplier = originalScale.sqrMagnitude > 0f ? transform.localScale.y / originalScale.y : 1f;
+        float radius = controller != null ? controller.radius * scaleMultiplier : 0.5f * scaleMultiplier;
+        float halfHeight = controller != null ? controller.height * 0.5f * scaleMultiplier : scaleMultiplier;
+        if (radius <= 0f) radius = 0.5f;
+
+        Vector3 feet = transform.position;
+
+        float headHeight = Mathf.Max(halfHeight * 2f, 0.5f * scaleMultiplier);
+        float clearance = headHeight + radius * 0.6f;
+
+        Vector3 checkOrigin = feet + Vector3.up * halfHeight;
+        if (!Physics.SphereCast(checkOrigin, radius * 0.4f, inputDir, out RaycastHit lowHit, vaultCheckDistance, GetVaultMask()))
+            return false;
+
+        if (Vector3.Angle(lowHit.normal, Vector3.up) < 80f)
+            return false;
+
+        Vector3 highOrigin = feet + Vector3.up * clearance;
+        if (Physics.SphereCast(highOrigin, radius * 0.4f, inputDir, out _, vaultCheckDistance, GetVaultMask()))
+            return false;
+
+        float lastBlockedHeight = 0f;
+        bool foundObstacle = false;
+        for (float h = halfHeight; h <= clearance + 0.01f; h += 0.1f)
+        {
+            Vector3 scanOrigin = feet + Vector3.up * h;
+            if (Physics.SphereCast(scanOrigin, radius * 0.4f, inputDir, out _, vaultCheckDistance, GetVaultMask()))
+            {
+                lastBlockedHeight = h;
+                foundObstacle = true;
+            }
+        }
+
+        if (!foundObstacle)
+            return false;
+
+        float scanHeight = lastBlockedHeight;
+        float nearDist = lowHit.distance;
+
+        float trueObstacleTop = 0f;
+        for (float h = scanHeight + radius * 0.5f; h >= halfHeight * 0.5f; h -= 0.05f)
+        {
+            Vector3 probeOrigin = feet + inputDir * (nearDist + radius * 0.4f) + Vector3.up * h;
+            if (Physics.Raycast(probeOrigin, Vector3.down, out RaycastHit topProbe, clearance + 1f, GetVaultMask()))
+            {
+                if (Vector3.Angle(topProbe.normal, Vector3.up) < 30f)
+                {
+                    trueObstacleTop = topProbe.point.y;
+                    break;
+                }
+            }
+        }
+
+        if (trueObstacleTop <= feet.y)
+            trueObstacleTop = feet.y + lastBlockedHeight;
+
+        float topRel = trueObstacleTop - feet.y;
+        float headTolerance = headHeight * 0.35f;
+        if (topRel < headHeight - headTolerance || topRel > headHeight + headTolerance)
+            return false;
+
+        obstacleTop = trueObstacleTop;
+
+        float minTravel = Mathf.Max(vaultForwardDistance, radius * 2.5f);
+        float scanEnd = Mathf.Max(nearDist + Mathf.Max(vaultForwardDistance, radius * 3f), nearDist + minTravel + Mathf.Max(vaultForwardDistance, radius * 2f));
+
+        float topSurfaceY = -1f;
+        float farEdge = -1f;
+        float d = nearDist + 0.1f;
+        while (d <= scanEnd)
+        {
+            Vector3 probeOrigin = feet + inputDir * d + Vector3.up * (scanHeight + radius * 0.5f);
+            if (!Physics.Raycast(probeOrigin, Vector3.down, out RaycastHit probe, scanHeight + halfHeight + 1f, GetVaultMask()))
+                break;
+
+            if (Vector3.Angle(probe.normal, Vector3.up) < 30f && probe.point.y >= feet.y + 0.05f)
+            {
+                if (topSurfaceY < 0f) topSurfaceY = probe.point.y;
+                farEdge = d;
+            }
+            else if (probe.point.y < feet.y + 0.2f)
+            {
+                break;
+            }
+            d += 0.1f;
+        }
+
+        if (topSurfaceY > 0f && farEdge - nearDist >= radius * 2f)
+        {
+            float midDist = nearDist + Mathf.Max(farEdge - nearDist, radius) * 0.5f;
+            Vector3 p = feet + inputDir * midDist;
+            vaultEnd = new Vector3(p.x, topSurfaceY, p.z);
+            return true;
+        }
+
+        d = Mathf.Max(nearDist + radius, minTravel);
+        while (d <= scanEnd)
+        {
+            Vector3 probeOrigin = feet + inputDir * d + Vector3.up * (scanHeight + radius * 0.5f);
+            if (Physics.Raycast(probeOrigin, Vector3.down, out RaycastHit landHit, scanHeight + halfHeight + 1f, GetVaultMask()))
+            {
+                if (landHit.point.y < obstacleTop - 0.2f && landHit.point.y >= feet.y - 0.3f && Vector3.Angle(landHit.normal, Vector3.up) < 45f)
+                {
+                    vaultEnd = new Vector3(feet.x + inputDir.x * d, landHit.point.y, feet.z + inputDir.z * d);
+                    return true;
+                }
+            }
+            d += 0.1f;
+        }
+
+        return false;
+    }
+
+    private int GetVaultMask()
+    {
+        if (vaultLayers.value == 0)
+        {
+            return groundLayer.value | wallLayer.value | rampLayer.value | slideLayer.value;
+        }
+        return vaultLayers;
+    }
+
+    private System.Collections.IEnumerator VaultRoutine(Vector3 vaultEnd, float obstacleTop)
+    {
+        isVaulting = true;
+        justWallJumped = false;
+
+        if (controller != null)
+        {
+            controller.enabled = false;
+        }
+
+        Vector3 start = transform.position;
+        float feetY = start.y;
+        float horizontalDist = Vector3.Distance(new Vector3(start.x, 0f, start.z), new Vector3(vaultEnd.x, 0f, vaultEnd.z));
+        float duration = Mathf.Clamp(horizontalDist * 0.35f, 0.35f, 0.6f);
+        float peakY = Mathf.Max(feetY + 0.3f, obstacleTop + 0.3f);
+
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+
+            float riseFraction = 0.4f;
+
+            float x = Mathf.Lerp(start.x, vaultEnd.x, t);
+            float z = Mathf.Lerp(start.z, vaultEnd.z, t);
+
+            float y;
+            if (t < riseFraction)
+            {
+                y = Mathf.Lerp(feetY, peakY, EaseOutQuad(t / riseFraction));
+            }
+            else
+            {
+                y = Mathf.Lerp(peakY, vaultEnd.y, Mathf.SmoothStep(0f, 1f, (t - riseFraction) / (1f - riseFraction)));
+            }
+
+            transform.position = new Vector3(x, y, z);
+
+            yield return null;
+        }
+
+        transform.position = new Vector3(vaultEnd.x, vaultEnd.y, vaultEnd.z);
+        velocity.y = -2f;
+        horizontalVelocity = Vector3.zero;
+        isVaulting = false;
+
+        if (controller != null)
+        {
+            controller.enabled = true;
+        }
+    }
+
+    private float EaseOutQuad(float t)
+    {
+        return 1f - (1f - t) * (1f - t);
+    }
+
+    #endregion // 3.5 Vaulting System
 
     #endregion // 3. CORE MOVEMENT SYSTEMS
 
