@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public class PlayerController : MonoBehaviour
+public partial class PlayerController : MonoBehaviour
 {
     // =================================================================================================================
     // 1. FIELDS & SETTINGS
@@ -149,6 +149,17 @@ public class PlayerController : MonoBehaviour
     private float coyoteTimer;
     private float jumpBufferTimer;
     #endregion
+
+    [Header("Vaulting")]
+    [SerializeField] private bool vaultEnabled = true;
+    [SerializeField] private LayerMask vaultLayers = Physics.DefaultRaycastLayers;
+    [SerializeField, Min(0.1f)] private float vaultReach = 1f;
+    [SerializeField, Min(0.1f)] private float vaultDuration = 0.3f;
+    private bool isVaulting;
+    private float vaultTime;
+    private Vector3 vaultStart, vaultEnd, vaultVelocity;
+    private Collider vaultSurface;
+    private Matrix4x4 vaultSurfaceMatrix;
 
     #region 1.8 Keybinds
     [Header("Keybinds")]
@@ -439,6 +450,7 @@ public class PlayerController : MonoBehaviour
 
     private void OnDisable()
     {
+        isVaulting = false;
         moveAction?.Disable();
         jumpAction?.Disable();
         crouchAction?.Disable();
@@ -491,7 +503,7 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (usePlayerController)
+        if (usePlayerController && !isVaulting)
         {
             CheckForWalls();
         }
@@ -499,6 +511,13 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (isVaulting)
+        {
+            HandleCameraLook();
+            UpdateVault();
+            return;
+        }
+
         bool inputBlocked = !usePlayerController;
 
         if (wallJumpTimer > 0f)
@@ -608,6 +627,10 @@ public class PlayerController : MonoBehaviour
         if (!inputBlocked)
         {
             HandleJump();
+            if (isVaulting)
+            {
+                return;
+            }
 
             if (isSprintActive && isGrounded && !isTryingToMove && !isSliding)
             {
@@ -971,6 +994,10 @@ public class PlayerController : MonoBehaviour
     {
         if (jumpAction != null && jumpAction.WasPressedThisFrame())
         {
+            if (TryStartVault())
+            {
+                return;
+            }
             if (isGrounded || coyoteTimer > 0f)
             {
                 ExecuteJump();
@@ -987,6 +1014,160 @@ public class PlayerController : MonoBehaviour
             jumpBufferTimer = 0f;
             ExecuteJump();
         }
+    }
+
+    private bool TryStartVault()
+    {
+        if (!vaultEnabled || controller == null || !controller.enabled || controller.isGrounded ||
+            wallRunning || justWallJumped || activeGrappling || isSliding || isCrouching)
+        {
+            return false;
+        }
+
+        GetVaultCapsule(transform.position, out Vector3 bottom, out Vector3 top, out float radius);
+        float feet = bottom.y - radius;
+        float bodyMiddle = (bottom.y + top.y) * 0.5f;
+        Vector3 direction = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+        Vector3 probe = new Vector3(bottom.x, feet + 0.1f, bottom.z);
+        // Use the capsule's feet: the existing ground probe can report ground too early.
+        if (VaultRaycast(probe, Vector3.down, 0.13f, out _) ||
+            !VaultRaycast(probe, direction, radius + vaultReach, out RaycastHit wall) ||
+            Mathf.Abs(wall.normal.y) > 0.3f)
+        {
+            return false;
+        }
+
+        Vector3 inset = Vector3.ProjectOnPlane(-wall.normal, Vector3.up).normalized;
+        probe = wall.point + inset * (radius + 0.08f);
+        probe.y = bodyMiddle + 0.05f;
+        if (!VaultRaycast(probe, Vector3.down, bodyMiddle - feet + 0.05f, out RaycastHit ledge) ||
+            ledge.point.y - feet < 0.15f || ledge.point.y > bodyMiddle ||
+            ledge.normal.y < Mathf.Cos(controller.slopeLimit * Mathf.Deg2Rad))
+        {
+            return false;
+        }
+
+        Vector3 end = ledge.point + Vector3.up * (transform.position.y - feet + 0.03f);
+        Vector3 raised = new Vector3(transform.position.x, end.y, transform.position.z);
+        if (!VaultPathClear(transform.position, raised) || !VaultPathClear(raised, end))
+        {
+            return false;
+        }
+
+        vaultStart = transform.position;
+        vaultEnd = end;
+        vaultVelocity = horizontalVelocity;
+        vaultSurface = ledge.collider;
+        vaultSurfaceMatrix = vaultSurface.transform.localToWorldMatrix;
+        vaultTime = coyoteTimer = jumpBufferTimer = 0f;
+        velocity = Vector3.zero;
+        isGrounded = isJumping = false;
+        isVaulting = true;
+        return true;
+    }
+
+    private void UpdateVault()
+    {
+        if (!vaultEnabled || !usePlayerController || !controller.enabled || activeGrappling ||
+            vaultSurface == null || !vaultSurface.enabled || !vaultSurface.gameObject.activeInHierarchy ||
+            vaultSurface.transform.localToWorldMatrix != vaultSurfaceMatrix)
+        {
+            FinishVault();
+            return;
+        }
+
+        vaultTime += Time.deltaTime;
+        float t = Mathf.Clamp01(vaultTime / Mathf.Max(0.1f, vaultDuration));
+        Vector3 raised = new Vector3(vaultStart.x, vaultEnd.y, vaultStart.z);
+        // Lift first, then move over the edge; even a slow frame checks both segments.
+        Vector3 next = t < 0.5f ? Vector3.Lerp(vaultStart, raised, t * 2f)
+            : Vector3.Lerp(raised, vaultEnd, (t - 0.5f) * 2f);
+        if (t >= 0.5f && transform.position.y < raised.y - 0.001f)
+        {
+            if (!MoveVault(raised))
+            {
+                FinishVault();
+                return;
+            }
+        }
+        if (!MoveVault(next) || t >= 1f)
+        {
+            FinishVault();
+        }
+    }
+
+    private bool MoveVault(Vector3 target)
+    {
+        if (!VaultPathClear(transform.position, target))
+        {
+            return false;
+        }
+        controller.Move(target - transform.position);
+        return (transform.position - target).sqrMagnitude < 0.0004f;
+    }
+
+    private void FinishVault()
+    {
+        isVaulting = false;
+        velocity = vaultVelocity + Vector3.down * 2f;
+        airVelocity = vaultVelocity;
+    }
+
+    private void GetVaultCapsule(Vector3 position, out Vector3 bottom, out Vector3 top, out float radius)
+    {
+        Vector3 scale = controller.transform.lossyScale;
+        radius = controller.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+        float halfSegment = Mathf.Max(0f, controller.height * Mathf.Abs(scale.y) * 0.5f - radius);
+        Vector3 center = controller.transform.TransformPoint(controller.center) + position - transform.position;
+        bottom = center - Vector3.up * halfSegment;
+        top = center + Vector3.up * halfSegment;
+    }
+
+    private bool VaultRaycast(Vector3 origin, Vector3 direction, float distance, out RaycastHit hit)
+    {
+        hit = default;
+        float nearest = float.PositiveInfinity;
+        foreach (RaycastHit candidate in Physics.RaycastAll(origin, direction, distance, vaultLayers,
+            QueryTriggerInteraction.Ignore))
+        {
+            if (candidate.transform.IsChildOf(transform) || candidate.distance >= nearest)
+            {
+                continue;
+            }
+            hit = candidate;
+            nearest = candidate.distance;
+        }
+        return hit.collider != null;
+    }
+
+    private bool VaultPathClear(Vector3 from, Vector3 to)
+    {
+        GetVaultCapsule(from, out Vector3 bottom, out Vector3 top, out float radius);
+        Vector3 scale = controller.transform.lossyScale;
+        radius = Mathf.Max(0.01f, radius - controller.skinWidth *
+            Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z)) - 0.005f);
+        Vector3 delta = to - from;
+        foreach (Collider other in Physics.OverlapCapsule(bottom + delta, top + delta, radius,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (!other.transform.IsChildOf(transform))
+            {
+                return false;
+            }
+        }
+        if (delta.sqrMagnitude < 0.000001f)
+        {
+            return true;
+        }
+        foreach (RaycastHit hit in Physics.CapsuleCastAll(bottom, top, radius, delta.normalized,
+            delta.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (!hit.transform.IsChildOf(transform))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void ExecuteJump()
