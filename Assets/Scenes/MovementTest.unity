@@ -41222,6 +41222,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 105291839}
     - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
+      propertyPath: vaultEnabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
       propertyPath: vaultDuration
       value: 0.5
       objectReference: {fileID: 0}

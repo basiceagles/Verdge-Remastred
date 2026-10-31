@@ -1471,8 +1471,37 @@ public class PlayerController : MonoBehaviour
         float vertical = moveInput2.y;
         float horizontal = moveInput2.x;
 
-        Vector3 camFwd = mainCamera != null ? mainCamera.transform.forward : transform.forward;
+        float releaseThreshold = 0.1f;
+        bool wReleased = vertical < releaseThreshold;
+        bool sPressed = vertical < -releaseThreshold;
+        bool dPressed = horizontal > releaseThreshold;
+        bool aPressed = horizontal < -releaseThreshold;
+
         Vector3 camRight = mainCamera != null ? mainCamera.transform.right : transform.right;
+        camRight.y = 0f;
+        camRight.Normalize();
+
+        Vector3 toWall = -wallNormal;
+        toWall.y = 0f;
+        float toWallMag = toWall.magnitude;
+        float sideDot = toWallMag > 0.001f ? Vector3.Dot(toWall / toWallMag, camRight) : 0f;
+
+        if (sideDot < -0.3f && (wReleased || sPressed || dPressed))
+        {
+            lastWall = currentWall;
+            slideDetachTimer = 0.2f;
+            StopWallRun();
+            return;
+        }
+        else if (sideDot > 0.3f && (wReleased || sPressed || aPressed))
+        {
+            lastWall = currentWall;
+            slideDetachTimer = 0.2f;
+            StopWallRun();
+            return;
+        }
+
+        Vector3 camFwd = mainCamera != null ? mainCamera.transform.forward : transform.forward;
         Vector3 inputDir = (camFwd * vertical + camRight * horizontal);
         inputDir.y = 0f;
 
