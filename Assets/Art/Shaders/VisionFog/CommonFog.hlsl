@@ -137,6 +137,21 @@ void ApplyDistanceFogDither(
         return;
 
 
+    // No valid fog range has been applied yet.
+    //
+    // This happens in the editor when a material is previewed (material
+    // thumbnails, material inspector, Project window) before any
+    // DistanceFogController has set the global start/end values. Both
+    // globals are then 0, which would make every fragment fail the clip
+    // test and render the preview sphere completely invisible.
+    //
+    // Treat a degenerate range as "fog disabled" so previews stay
+    // visible. In-game the controller always applies end > start.
+
+    if (_DistanceFogEnd <= _DistanceFogStart)
+        return;
+
+
     float3 cameraPositionWS =
         GetCameraPositionWS();
 
