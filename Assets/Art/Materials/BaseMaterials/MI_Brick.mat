@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: MI_MaterialPlates
+  m_Name: MI_Brick
   m_Shader: {fileID: 4800000, guid: 3bb067ac344a2f14c8a01b3ad24639d4, type: 3}
   m_Parent: {fileID: 2100000, guid: 1d68fddc67f782340b3134b812de45ab, type: 2}
   m_ModifiedSerializedProperties: 0
@@ -25,11 +25,12 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 704b09b580b338443b2777bd8ca21c27, type: 3}
+        m_Texture: {fileID: 2800000, guid: 60da203936dc8dc4682fb68a3ad02d69, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _TextureResolution: 124
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

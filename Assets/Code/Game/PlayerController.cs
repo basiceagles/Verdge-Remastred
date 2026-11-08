@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using SmallHedge.SoundManager;
 using TMPro;
 using UnityEngine;
@@ -36,6 +37,17 @@ public partial class PlayerController : MonoBehaviour
     [SerializeField] private float tiltSmoothTime = 0.1f;
     [SerializeField] private bool canMoveCamera = true;
 
+    [Header("Landing Camera Shake")]
+    [SerializeField] private bool enableLandingShake = true;
+    [SerializeField, Min(0f)] private float landingShakeMagnitude = 2f;
+    [SerializeField, Min(0.01f)] private float landingShakeDuration = 0.3f;
+    [SerializeField, Min(0f)] private float landingShakeMinFallSpeed = 3f;
+    [SerializeField, Min(0.01f)] private float landingShakeMaxFallSpeed = 16f;
+    [SerializeField, Min(1f)] private float landingShakeFrequency = 16f;
+
+    private float landingShakeTimer;
+    private float landingShakeStrength;
+    private float landingShakeSeed;
     private float currentTilt;
     private float tiltVelocity;
     private float rotationX;
@@ -134,6 +146,14 @@ public partial class PlayerController : MonoBehaviour
     private bool wasOnRamp;
     private Vector3 airVelocity;
     private float smoothMoveSpeed;
+
+    [Header("Object Pushing")]
+    [SerializeField] private bool canPushObjects = true;
+    [SerializeField, Min(0f), Tooltip("Push force at walking speed. Scales up with player speed, capped at running speed.")] private float pushForce = 15f;
+    [SerializeField, Min(0f), Tooltip("One-shot impulse applied to rigidbodies when running into them.")] private float bumpForce = 10f;
+    [SerializeField, Min(0f), Tooltip("Minimum seconds between bumps on the same rigidbody.")] private float bumpCooldown = 0.5f;
+
+    private readonly Dictionary<Rigidbody, float> lastBumpTimes = new Dictionary<Rigidbody, float>();
     #endregion
 
     #region 1.7 Jump Settings
@@ -152,9 +172,18 @@ public partial class PlayerController : MonoBehaviour
 
     [Header("Vaulting")]
     [SerializeField] private bool vaultEnabled = true;
+    [SerializeField, Tooltip("Automatically vault ledges while airborne and moving forward.")] private bool autoVault = true;
+    [SerializeField, Min(0f), Tooltip("Minimum horizontal speed required to trigger an automatic vault.")] private float autoVaultMinSpeed = 2f;
     [SerializeField] private LayerMask vaultLayers = Physics.DefaultRaycastLayers;
     [SerializeField, Min(0.1f)] private float vaultReach = 1f;
     [SerializeField, Min(0.1f)] private float vaultDuration = 0.3f;
+
+    [Header("Vault Camera Animation")]
+    [SerializeField, Min(0f)] private float vaultCameraPitch = 4f;
+    [SerializeField, Min(0f)] private float vaultCameraRoll = 2.5f;
+    [SerializeField, Min(0.01f), Tooltip("How quickly the vault camera effect blends in and out.")] private float vaultCameraSmoothTime = 0.06f;
+    private float vaultCameraCurve;
+    private float vaultCameraCurveVelocity;
     private bool isVaulting;
     private float vaultTime;
     private Vector3 vaultStart, vaultEnd, vaultVelocity;
@@ -515,6 +544,7 @@ public partial class PlayerController : MonoBehaviour
         {
             HandleCameraLook();
             UpdateVault();
+            HandleVaultCamera();
             return;
         }
 
@@ -563,6 +593,7 @@ public partial class PlayerController : MonoBehaviour
         }
 
         HandleCameraLook();
+        HandleVaultCamera();
         HandleSpeedFovAndVfx();
         HandleHeadBob();
 
@@ -601,6 +632,8 @@ public partial class PlayerController : MonoBehaviour
 
             if (isSliding)
                 SoundManager.PlaySound(slideSound);
+
+            TriggerLandingShake(-velocity.y);
         }
 
         if (justWallJumped && isGrounded)
@@ -626,6 +659,11 @@ public partial class PlayerController : MonoBehaviour
 
         if (!inputBlocked)
         {
+            if (TryAutoVault())
+            {
+                return;
+            }
+
             HandleJump();
             if (isVaulting)
             {
@@ -679,6 +717,7 @@ public partial class PlayerController : MonoBehaviour
         }
         */
 
+        HandleLandingShake();
         SyncAdditionalCamera();
     }
 
@@ -870,6 +909,65 @@ public partial class PlayerController : MonoBehaviour
         }
     }
 
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (!canPushObjects)
+            return;
+
+        Rigidbody body = hit.collider.attachedRigidbody;
+        if (body == null || body.isKinematic)
+            return;
+
+        if (hit.collider.transform.IsChildOf(transform))
+            return;
+
+        // Don't push objects we're standing on.
+        if (hit.moveDirection.y < -0.3f)
+            return;
+
+        Vector3 pushDir = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z);
+        if (pushDir.sqrMagnitude < 0.001f)
+            return;
+
+        pushDir = pushDir.normalized;
+
+        // Running into an object gives it a single bump instead of a continuous push.
+        if (IsRunning())
+        {
+            if (!lastBumpTimes.TryGetValue(body, out float lastBumpTime) ||
+                Time.time - lastBumpTime >= bumpCooldown)
+            {
+                body.AddForce(pushDir * bumpForce, ForceMode.Impulse);
+                lastBumpTimes[body] = Time.time;
+                CleanupBumpTimestamps();
+            }
+            return;
+        }
+
+        // Walking applies the base force; speed scales it up below the running threshold.
+        float speedFactor = currentSpeed / Mathf.Max(walkSpeed, 0.01f);
+        float maxSpeedFactor = Mathf.Max(1f, runSpeed / Mathf.Max(walkSpeed, 0.01f));
+        speedFactor = Mathf.Clamp(speedFactor, 0f, maxSpeedFactor);
+
+        body.AddForce(pushDir * (pushForce * speedFactor), ForceMode.Force);
+    }
+
+    private void CleanupBumpTimestamps()
+    {
+        if (lastBumpTimes.Count < 64)
+            return;
+
+        List<Rigidbody> expired = new List<Rigidbody>();
+        foreach (KeyValuePair<Rigidbody, float> entry in lastBumpTimes)
+        {
+            if (entry.Key == null || Time.time - entry.Value >= bumpCooldown)
+                expired.Add(entry.Key);
+        }
+
+        foreach (Rigidbody body in expired)
+            lastBumpTimes.Remove(body);
+    }
+
     #endregion // 3.1 Ground & Air Locomotion
 
 
@@ -994,10 +1092,6 @@ public partial class PlayerController : MonoBehaviour
     {
         if (jumpAction != null && jumpAction.WasPressedThisFrame())
         {
-            if (TryStartVault())
-            {
-                return;
-            }
             if (isGrounded || coyoteTimer > 0f)
             {
                 ExecuteJump();
@@ -1014,6 +1108,26 @@ public partial class PlayerController : MonoBehaviour
             jumpBufferTimer = 0f;
             ExecuteJump();
         }
+    }
+
+    private bool TryAutoVault()
+    {
+        if (!autoVault || isVaulting || controller == null || !controller.enabled)
+            return false;
+
+        if (controller.isGrounded || currentSpeed < autoVaultMinSpeed)
+            return false;
+
+        Vector3 moveDir = Vector3.ProjectOnPlane(horizontalVelocity, Vector3.up);
+        if (moveDir.sqrMagnitude < 0.01f)
+            return false;
+
+        moveDir.Normalize();
+        Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+        if (Vector3.Dot(moveDir, forward) < 0.3f)
+            return false;
+
+        return TryStartVault();
     }
 
     private bool TryStartVault()
@@ -1093,6 +1207,51 @@ public partial class PlayerController : MonoBehaviour
         if (!MoveVault(next) || t >= 1f)
         {
             FinishVault();
+        }
+    }
+
+    private void HandleVaultCamera()
+    {
+        if (mainCamera == null)
+            return;
+
+        float targetCurve = 0f;
+        if (isVaulting)
+        {
+            float t = Mathf.Clamp01(vaultTime / Mathf.Max(0.1f, vaultDuration));
+            targetCurve = Mathf.Sin(t * Mathf.PI);
+        }
+
+        vaultCameraCurve = Mathf.SmoothDamp(
+            vaultCameraCurve,
+            targetCurve,
+            ref vaultCameraCurveVelocity,
+            Mathf.Max(0.01f, vaultCameraSmoothTime));
+
+        if (Mathf.Abs(vaultCameraCurve) < 0.0001f && Mathf.Abs(vaultCameraCurveVelocity) < 0.0001f)
+        {
+            vaultCameraCurve = 0f;
+            vaultCameraCurveVelocity = 0f;
+            return;
+        }
+
+        Vector3 flatVelocity = Vector3.ProjectOnPlane(vaultVelocity, Vector3.up);
+        float rollDirection = 1f;
+        if (flatVelocity.sqrMagnitude > 0.0001f)
+        {
+            float side = Vector3.Dot(flatVelocity.normalized, transform.right);
+            if (Mathf.Abs(side) > 0.05f)
+                rollDirection = Mathf.Sign(side);
+        }
+
+        Vector3 vaultRotation = new Vector3(
+            rotationX + vaultCameraPitch * vaultCameraCurve,
+            0f,
+            currentTilt + rollDirection * vaultCameraRoll * vaultCameraCurve);
+
+        if (IsValidRotation(vaultRotation))
+        {
+            mainCamera.transform.localRotation = Quaternion.Euler(vaultRotation);
         }
     }
 
@@ -2727,6 +2886,46 @@ public partial class PlayerController : MonoBehaviour
                 mainCamera.transform.localRotation = Quaternion.Euler(cameraStartRotation);
             }
         }
+    }
+
+    private void TriggerLandingShake(float fallSpeed)
+    {
+        if (!enableLandingShake || fallSpeed < landingShakeMinFallSpeed)
+            return;
+
+        float impact = Mathf.InverseLerp(landingShakeMinFallSpeed, landingShakeMaxFallSpeed, fallSpeed);
+        landingShakeStrength = Mathf.Lerp(0.4f, 1f, impact);
+        landingShakeTimer = landingShakeDuration;
+        landingShakeSeed = Random.value * 100f;
+    }
+
+    private void HandleLandingShake()
+    {
+        if (landingShakeTimer <= 0f)
+            return;
+
+        landingShakeTimer = Mathf.Max(0f, landingShakeTimer - Time.deltaTime);
+
+        if (mainCamera == null)
+            return;
+
+        float duration = Mathf.Max(0.01f, landingShakeDuration);
+        float elapsed = duration - landingShakeTimer;
+        float normalized = Mathf.Clamp01(elapsed / duration);
+
+        float attack = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(normalized / 0.3f));
+        float decay = 1f - Mathf.SmoothStep(0f, 1f, normalized);
+        float envelope = attack * decay;
+
+        if (envelope <= 0f)
+            return;
+
+        float shakeTime = Time.time * landingShakeFrequency;
+        float pitch = (Mathf.PerlinNoise(landingShakeSeed, shakeTime) * 2f - 1f) * landingShakeMagnitude * landingShakeStrength * envelope;
+        float yaw = (Mathf.PerlinNoise(landingShakeSeed + 17.3f, shakeTime) * 2f - 1f) * landingShakeMagnitude * 0.5f * landingShakeStrength * envelope;
+        float roll = (Mathf.PerlinNoise(landingShakeSeed + 41.9f, shakeTime) * 2f - 1f) * landingShakeMagnitude * 0.7f * landingShakeStrength * envelope;
+
+        mainCamera.transform.localRotation *= Quaternion.Euler(pitch, yaw, roll);
     }
 
     private float NormalizeAngle(float angle)

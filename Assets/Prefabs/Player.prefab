@@ -61,6 +61,7 @@ MonoBehaviour:
   grapplingCd: 0.5
   canPickupNode: 0
   grapplingEnabled: 1
+  crosshairSwitcher: {fileID: 0}
   ropeSegments: 25
   ropeWaveSpeed: 20
   ropeWaveHeight: 0.5
@@ -250,7 +251,7 @@ Camera:
   m_Depth: 1
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 3543
+    m_Bits: 7639
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
@@ -533,7 +534,7 @@ Rigidbody:
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 0
-  m_IsKinematic: 0
+  m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 126
   m_CollisionDetection: 2
@@ -593,7 +594,7 @@ MonoBehaviour:
   speedFillMax: 40
   walkSpeed: 6
   runSpeed: 12
-  gravity: -12
+  gravity: -20
   airControlStrength: 20
   airControlMultiplier: 1.2
   initialAirVelocity: -5
@@ -604,18 +605,33 @@ MonoBehaviour:
   isGrounded: 0
   isOnAir: 0
   isSafeFromRunner: 0
+  canPushObjects: 1
+  pushForce: 20
+  bumpForce: 20
+  bumpCooldown: 0.1
   jumpHeight: 1.2
   slideJumpHeight: 1.2
-  slideJumpGravity: -12
+  slideJumpGravity: -20
   isJumping: 0
   coyoteTimeDuration: 0.3
   jumpBufferDuration: 0.2
+  vaultEnabled: 1
+  autoVault: 1
+  autoVaultMinSpeed: 2
+  vaultLayers:
+    serializedVersion: 2
+    m_Bits: 448
+  vaultReach: 1
+  vaultDuration: 0.8
+  vaultCameraPitch: 4
+  vaultCameraRoll: 2.5
+  vaultCameraSmoothTime: 0.06
   inputActions: {fileID: 0}
   sprintHoldEnabled: 1
   sprintHoldDuration: 2
   sprintSpeedBonus: 2
   sprintSlideBonus: 2
-  sprintFovIncrease: 10
+  sprintFovIncrease: 20
   sprintFovSmoothTime: 1
   speedBuffer: 2
   sprintFillImage: {fileID: 0}
@@ -630,27 +646,27 @@ MonoBehaviour:
   slideDecayRate: 2
   currentSlideSpeed: 0
   isSliding: 0
-  groundCheckDistance: 0.7
+  groundCheckDistance: 0.4
   groundCheckRadius: 0.9
   groundLayer:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 4160
   slideLayer:
     serializedVersion: 2
     m_Bits: 256
   rampLayer:
     serializedVersion: 2
     m_Bits: 0
-  enableSurfaceAlignment: 0
+  enableSurfaceAlignment: 1
   alignmentSmoothness: 8
   maxSlopeAngle: 60
   alignmentLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4096
   wallLayer:
     serializedVersion: 2
     m_Bits: 128
-  wallSphereRadius: 1
+  wallSphereRadius: 0.6
   wallRunSpeed: 12
   wallRunAcceleration: 15
   wallRunDeceleration: 10
@@ -659,17 +675,21 @@ MonoBehaviour:
   idealGripDuration: 2
   slipDuration: 2
   maxSlipSpeed: 12
-  wallJumpHeight: 5
+  wallJumpHeight: 6
   wallJumpForce: 15
   wallJumpCooldown: 0.3
   wallToWallBoost: 0.5
-  wallToWallWindow: 0.7
+  wallToWallWindow: 0.8
   slideDetachCooldown: 0.5
   wallTiltAngle: 15
   wallTiltSpeed: 5
   wallRunning: 0
   activeGrappling: 0
   grappleForce: {x: 0, y: 0, z: 0}
+  drawCollisionGizmos: 1
+  drawGroundGizmos: 1
+  drawWallGizmos: 1
+  drawVaultGizmos: 1
 --- !u!1 &8150113784636039201
 GameObject:
   m_ObjectHideFlags: 0

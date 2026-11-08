@@ -8,6 +8,17 @@ Shader "Distance Dither Fog/Lit"
 
         _BaseMap("Albedo", 2D) = "white" {}
 
+        // Resolution of the assigned texture maps.
+        //
+        // UVs are scaled by (512 / resolution) so that textures authored at
+        // different pixel sizes keep the same texel density. 512 is the
+        // project default, so ×1 leaves every existing material unchanged.
+        [Enum(64,64,128,128,256,256,512,512,1024,1024,2048,2048)]
+        _TextureResolution(
+            "Texture Resolution",
+            Float
+        ) = 512
+
         _BaseColor("Color", Color) = (1,1,1,1)
 
         _Brightness("Brightness", Range(0,10)) = 1.0
@@ -175,6 +186,8 @@ Shader "Distance Dither Fog/Lit"
 
                 float4 _BaseMap_ST;
 
+                float _TextureResolution;
+
                 float _Brightness;
 
                 float4 _BumpMap_ST;
@@ -305,11 +318,13 @@ Shader "Distance Dither Fog/Lit"
                     );
 
 
+                // Keep texel density consistent with a 512px texture.
                 output.uv =
                     TRANSFORM_TEX(
                         input.texcoord,
                         _BaseMap
-                    );
+                    )
+                    * (512.0 / max(_TextureResolution, 1.0));
 
 
                 output.viewDirWS =
@@ -680,6 +695,8 @@ Shader "Distance Dither Fog/Lit"
                 // Required by TRANSFORM_TEX().
                 float4 _BaseMap_ST;
 
+                float _TextureResolution;
+
                 float _Cutoff;
 
                 float _DistanceFogEnabled;
@@ -747,11 +764,13 @@ Shader "Distance Dither Fog/Lit"
                     positionInputs.positionWS;
 
 
+                // Keep texel density consistent with a 512px texture.
                 output.uv =
                     TRANSFORM_TEX(
                         input.texcoord,
                         _BaseMap
-                    );
+                    )
+                    * (512.0 / max(_TextureResolution, 1.0));
 
 
                 return output;
@@ -845,6 +864,8 @@ Shader "Distance Dither Fog/Lit"
                 // Required by TRANSFORM_TEX().
                 float4 _BaseMap_ST;
 
+                float _TextureResolution;
+
                 float _Cutoff;
 
                 float _DistanceFogEnabled;
@@ -910,11 +931,13 @@ Shader "Distance Dither Fog/Lit"
                     positionInputs.positionWS;
 
 
+                // Keep texel density consistent with a 512px texture.
                 output.uv =
                     TRANSFORM_TEX(
                         input.texcoord,
                         _BaseMap
-                    );
+                    )
+                    * (512.0 / max(_TextureResolution, 1.0));
 
 
                 return output;
@@ -1009,6 +1032,8 @@ Shader "Distance Dither Fog/Lit"
 
                 // Required by TRANSFORM_TEX().
                 float4 _BaseMap_ST;
+
+                float _TextureResolution;
 
                 float _Cutoff;
 
@@ -1105,11 +1130,13 @@ Shader "Distance Dither Fog/Lit"
                     );
 
 
+                // Keep texel density consistent with a 512px texture.
                 output.uv =
                     TRANSFORM_TEX(
                         input.texcoord,
                         _BaseMap
-                    );
+                    )
+                    * (512.0 / max(_TextureResolution, 1.0));
 
 
                 return output;

@@ -43,6 +43,12 @@ public sealed class DecalAtlasPlacer : MonoBehaviour
     private static readonly int TintColorID =
         Shader.PropertyToID("_TintColor");
 
+    private static readonly int DecalCenterID =
+        Shader.PropertyToID("_DecalCenter");
+
+    private static readonly int DecalSizeID =
+        Shader.PropertyToID("_DecalSize");
+
 
     // ========================================================================
     // SPRITE (Unity SpriteAtlas)
@@ -132,6 +138,10 @@ public sealed class DecalAtlasPlacer : MonoBehaviour
     private Vector4 appliedRect;
 
     private Color appliedTint;
+
+    private Vector4 appliedCenter;
+
+    private Vector4 appliedSize;
 
     private bool applied;
 
@@ -236,6 +246,34 @@ public sealed class DecalAtlasPlacer : MonoBehaviour
             : GridRect();
 
 
+        // ----------------------------------------------------------------
+        // Local mesh bounds.
+        //
+        // The shader projects the sprite across these bounds instead of
+        // assuming a unit cube centred on the pivot, so the decal stays
+        // centred when the mesh or pivot is off-centre.
+        // ----------------------------------------------------------------
+
+        Bounds localBounds =
+            targetRenderer.localBounds;
+
+        Vector4 decalCenter =
+            new Vector4(
+                localBounds.center.x,
+                localBounds.center.y,
+                localBounds.center.z,
+                0f
+            );
+
+        Vector4 decalSize =
+            new Vector4(
+                Mathf.Max(localBounds.size.x, 0.0001f),
+                Mathf.Max(localBounds.size.y, 0.0001f),
+                Mathf.Max(localBounds.size.z, 0.0001f),
+                0f
+            );
+
+
         // Skip identical writes (also avoids editor churn while the
         // shared material is being imported).
 
@@ -244,6 +282,8 @@ public sealed class DecalAtlasPlacer : MonoBehaviour
             && appliedTexture == atlasTexture
             && appliedRect == atlasRect
             && appliedTint == tint
+            && appliedCenter == decalCenter
+            && appliedSize == decalSize
         )
         {
             return;
@@ -283,6 +323,18 @@ public sealed class DecalAtlasPlacer : MonoBehaviour
         );
 
 
+        propertyBlock.SetVector(
+            DecalCenterID,
+            decalCenter
+        );
+
+
+        propertyBlock.SetVector(
+            DecalSizeID,
+            decalSize
+        );
+
+
         targetRenderer.SetPropertyBlock(
             propertyBlock
         );
@@ -293,6 +345,10 @@ public sealed class DecalAtlasPlacer : MonoBehaviour
         appliedRect = atlasRect;
 
         appliedTint = tint;
+
+        appliedCenter = decalCenter;
+
+        appliedSize = decalSize;
 
         applied = true;
     }
@@ -480,6 +536,20 @@ public sealed class DecalAtlasPlacer : MonoBehaviour
     // ========================================================================
 
 #if UNITY_EDITOR
+
+    /// <summary>
+    /// Re-reads the renderer's local mesh bounds and writes them into the
+    /// shader, keeping the projected sprite centred on the decal. Use this
+    /// after changing the decal's mesh or pivot in the editor.
+    /// </summary>
+    [ContextMenu("Recenter Decal")]
+    public void RecenterDecal()
+    {
+        AcquireTarget();
+
+        Apply();
+    }
+
 
     /// <summary>
     /// Writes the atlas texture into the shared material so the material

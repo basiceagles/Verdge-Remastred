@@ -11,6 +11,19 @@ Shader "Distance Dither Fog/Decal Projection"
             2D
         ) = "white" {}
 
+        // Resolution of the decal sprites.
+        //
+        // The sprite is displayed at (resolution / 512) of the decal
+        // footprint by magnifying its UVs around the centre by
+        // (512 / resolution), so sprites authored at different pixel
+        // sizes keep the same texel density. 512 is the project
+        // default, so ×1 leaves every existing decal unchanged.
+        [Enum(64,64,128,128,256,256,512,512,1024,1024,2048,2048)]
+        _TextureResolution(
+            "Texture Resolution",
+            Float
+        ) = 512
+
         _TintColor(
             "Color",
             Color
@@ -22,6 +35,23 @@ Shader "Distance Dither Fog/Decal Projection"
             "Atlas Rect (x, y, w, h)",
             Vector
         ) = (0, 0, 1, 1)
+
+
+        // Local-space bounds of the decal mesh, written by
+        // DecalAtlasPlacer. The sprite is projected across these bounds
+        // instead of assuming a unit cube centred on the pivot, so an
+        // off-centre pivot no longer shifts the decal.
+        [HideInInspector]
+        _DecalCenter(
+            "Decal Bounds Center",
+            Vector
+        ) = (0, 0, 0, 0)
+
+        [HideInInspector]
+        _DecalSize(
+            "Decal Bounds Size",
+            Vector
+        ) = (1, 1, 1, 0)
 
 
         // ============================================================
@@ -187,6 +217,12 @@ Shader "Distance Dither Fog/Decal Projection"
 
                 float4 _AtlasRect;
 
+                float4 _DecalCenter;
+
+                float4 _DecalSize;
+
+                float _TextureResolution;
+
                 float _ProjectionFade;
 
                 float _DistanceFogEnabled;
@@ -319,10 +355,11 @@ Shader "Distance Dither Fog/Decal Projection"
                 // Convert the scene point into the decal volume's
                 // local space.
                 //
-                // Unit cube (1x1x1, centered at the origin):
+                // The point is normalized against the mesh's local
+                // bounds (written by DecalAtlasPlacer):
                 //
-                //     xz in -0.5..0.5 -> sprite UV 0..1
-                //     y  is the projection depth
+                //     xz bounds -> sprite UV 0..1
+                //     y         -> projection depth
                 // ----------------------------------------------------
 
                 float3 decalOS =
@@ -331,12 +368,46 @@ Shader "Distance Dither Fog/Decal Projection"
                     );
 
 
+                // Normalize against the mesh's local bounds rather than
+                // assuming a unit cube centred on the pivot. This keeps
+                // the sprite centred on the decal even when the pivot or
+                // mesh origin is off-centre.
+
+                float3 decalSize =
+                    max(
+                        _DecalSize.xyz,
+                        0.0001
+                    );
+
+
+                float3 decalNorm =
+                    (decalOS - _DecalCenter.xyz)
+                    / decalSize
+                    + 0.5;
+
+
                 float2 decalXY =
-                    decalOS.xz + 0.5;
+                    decalNorm.xz;
 
 
-                // Discard pixels outside the cube's XZ footprint.
-                // Keeps the projected decal edge crisp.
+                // Magnify the sprite UVs around the decal centre so a
+                // lower-resolution sprite covers less of the footprint
+                // (and a higher-resolution one covers more), keeping the
+                // same texel density. 512px is ×1.
+
+                float resolutionScale =
+                    512.0 / max(_TextureResolution, 1.0);
+
+
+                decalXY =
+                    (decalXY - 0.5)
+                    * resolutionScale
+                    + 0.5;
+
+
+                // Discard pixels outside the sprite / cube footprint.
+                // Keeps the projected decal edge crisp and prevents the
+                // sprite from wrapping into neighbouring atlas tiles.
 
                 if (
                     any(decalXY < 0.0)
@@ -360,8 +431,7 @@ Shader "Distance Dither Fog/Decal Projection"
 
                 float projectedDepth =
                     1.0
-                    -
-                    (decalOS.y + 0.5);
+                    - decalNorm.y;
 
 
                 float projectionFade =

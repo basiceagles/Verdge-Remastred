@@ -15,6 +15,7 @@ public class Grappling : MonoBehaviour
     [SerializeField] private float grapplingCd;
     public bool canPickupNode;
     [SerializeField] private bool grapplingEnabled = false;
+    [SerializeField] private CrosshairSwitcher crosshairSwitcher;
     
     [Header("Rope Animation")]
     [SerializeField] private int ropeSegments;
@@ -30,6 +31,7 @@ public class Grappling : MonoBehaviour
     private PlayerController pc;
     private bool hookFlying;
     private float hookFlyProgress;
+    private bool wasLookingAtGrappleable;
     // private Swinging swinging;
     // private Lever targetLever;
     private Transform carriedNode;
@@ -44,6 +46,11 @@ public class Grappling : MonoBehaviour
         
         pc = player.GetComponent<PlayerController>();
         player = pc.transform;
+
+        if (crosshairSwitcher == null)
+        {
+            crosshairSwitcher = FindFirstObjectByType<CrosshairSwitcher>();
+        }
         // swinging = FindObjectOfType<Swinging>();
         // itemPickup = FindObjectOfType<ItemPickup>();
     }
@@ -80,6 +87,68 @@ public class Grappling : MonoBehaviour
         if (carriedNode != null)
         {
             UpdateCarriedNode();
+        }
+
+        UpdateCrosshair();
+    }
+
+    private bool TryGetGrappleHit(out RaycastHit hitInfo)
+    {
+        hitInfo = default;
+        if (cam == null)
+        {
+            return false;
+        }
+
+        if (!Physics.Raycast(cam.position, cam.forward, out hitInfo, maxGrappleDistance))
+        {
+            return false;
+        }
+
+        return ((1 << hitInfo.collider.gameObject.layer) & whatIsGrappleable) != 0;
+    }
+
+    private bool CanGrappleNow()
+    {
+        return grapplingEnabled
+            && !grappling
+            && grapplingCdTimer <= 0
+            && pc != null
+            && TryGetGrappleHit(out _);
+    }
+
+    private void UpdateCrosshair()
+    {
+        bool canGrapple = CanGrappleNow();
+        if (canGrapple == wasLookingAtGrappleable)
+        {
+            return;
+        }
+
+        if (crosshairSwitcher != null)
+        {
+            if (canGrapple)
+            {
+                crosshairSwitcher.ShowSwitchCrosshair();
+            }
+            else
+            {
+                crosshairSwitcher.HideSwitchCrosshair();
+            }
+        }
+
+        wasLookingAtGrappleable = canGrapple;
+    }
+
+    private void OnDisable()
+    {
+        if (wasLookingAtGrappleable)
+        {
+            if (crosshairSwitcher != null)
+            {
+                crosshairSwitcher.HideSwitchCrosshair();
+            }
+            wasLookingAtGrappleable = false;
         }
     }
 
@@ -119,6 +188,12 @@ public class Grappling : MonoBehaviour
         {
             return;
         }
+
+        if (!TryGetGrappleHit(out RaycastHit hitInfo))
+        {
+            return;
+        }
+
         // if (swinging != null)
         // {
         //     swinging.enabled = false;
@@ -139,8 +214,7 @@ public class Grappling : MonoBehaviour
             return;
         }
         
-        bool hit = Physics.Raycast(cam.position, cam.forward, out RaycastHit hitInfo, maxGrappleDistance);
-        grapplePoint = hit ? hitInfo.point : cam.position + cam.forward * maxGrappleDistance;
+        grapplePoint = hitInfo.point;
 
         // targetLever = null;
         // if (hit)
@@ -161,11 +235,11 @@ public class Grappling : MonoBehaviour
         // {
         //     Invoke(nameof(StopGrapple), 0.5f);
         // }
-        if (hit && canPickupNode && ((1 << hitInfo.collider.gameObject.layer) & nodeLayer) != 0)
+        if (canPickupNode && ((1 << hitInfo.collider.gameObject.layer) & nodeLayer) != 0)
         {
             StartCarryNode(hitInfo.collider.transform);
         }
-        else if (hit && ((1 << hitInfo.collider.gameObject.layer) & whatIsGrappleable) != 0)
+        else if (((1 << hitInfo.collider.gameObject.layer) & whatIsGrappleable) != 0)
         {
             pc.activeGrappling = true; pulling = true;
         }
@@ -350,9 +424,21 @@ public class Grappling : MonoBehaviour
     {
         grapplingEnabled = enabled;
 
-        if (!enabled && grappling)
+        if (!enabled)
         {
-            StopGrapple();
+            if (wasLookingAtGrappleable)
+            {
+                if (crosshairSwitcher != null)
+                {
+                    crosshairSwitcher.HideSwitchCrosshair();
+                }
+                wasLookingAtGrappleable = false;
+            }
+
+            if (grappling)
+            {
+                StopGrapple();
+            }
         }
     }
 
