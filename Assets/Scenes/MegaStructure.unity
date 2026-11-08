@@ -29037,7 +29037,7 @@ Light:
   m_Type: 0
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 40.11
-  m_Range: 11.999999
+  m_Range: 9.999999
   m_SpotAngle: 179
   m_InnerSpotAngle: 102.83972
   m_CookieSize: 10
