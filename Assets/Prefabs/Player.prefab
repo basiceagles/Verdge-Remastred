@@ -563,6 +563,12 @@ MonoBehaviour:
   tiltSpeedThreshold: 1
   tiltSmoothTime: 0.1
   canMoveCamera: 1
+  enableLandingShake: 1
+  landingShakeMagnitude: 2
+  landingShakeDuration: 0.3
+  landingShakeMinFallSpeed: 3
+  landingShakeMaxFallSpeed: 16
+  landingShakeFrequency: 16
   enableHeadBob: 1
   walkBobSpeed: 12
   walkBobAmount: 0.05
@@ -596,7 +602,7 @@ MonoBehaviour:
   runSpeed: 12
   gravity: -20
   airControlStrength: 20
-  airControlMultiplier: 1.2
+  airControlMultiplier: 2
   initialAirVelocity: -5
   idleToWalkAccel: 30
   walkToRunAccel: 30
@@ -669,17 +675,14 @@ MonoBehaviour:
   wallSphereRadius: 0.6
   wallRunSpeed: 12
   wallRunAcceleration: 15
-  wallRunDeceleration: 10
-  wallRunBrakeDeceleration: 20
-  wallRunEntryDeceleration: 3
-  idealGripDuration: 2
-  slipDuration: 2
-  maxSlipSpeed: 12
-  wallJumpHeight: 6
-  wallJumpForce: 15
-  wallJumpCooldown: 0.3
-  wallToWallBoost: 0.5
-  wallToWallWindow: 0.8
+  wallRunGravityScale: 0.25
+  wallRunMaxFallSpeed: 6
+  wallRunMinSpeed: 1.5
+  wallJumpHeight: 8
+  wallJumpForce: 10
+  wallJumpCooldown: 0.2
+  wallToWallBoost: 2
+  wallToWallWindow: 0.9
   slideDetachCooldown: 0.5
   wallTiltAngle: 15
   wallTiltSpeed: 5

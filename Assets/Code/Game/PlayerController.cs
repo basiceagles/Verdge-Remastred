@@ -272,24 +272,24 @@ public partial class PlayerController : MonoBehaviour
     [SerializeField] private float wallSphereRadius = 0.4f;
     [SerializeField] private float wallRunSpeed = 12f;
     [SerializeField] private float wallRunAcceleration = 15f;
-    [SerializeField] private float wallRunDeceleration = 10f;
-    [SerializeField] private float wallRunBrakeDeceleration = 20f;
-    [SerializeField] private float wallRunEntryDeceleration = 5f;
-    
-    [Header("Wall Run Durations & Slip")]
-    [Tooltip("Длительность идеального зацепа на стене (секунды).")]
-    [SerializeField] private float idealGripDuration = 2f;
-    [Tooltip("Длительность окна соскальзывания перед полным падением (секунды).")]
-    [SerializeField] private float slipDuration = 2f;
-    [Tooltip("Максимальная скорость соскальзывания вниз.")]
-    [SerializeField] private float maxSlipSpeed = 12f;
-    
+
+    [Header("Wall Run Motion")]
+    [Tooltip("Доля обычной гравитации, действующая на стене. Меньше — свободнее бег по стене.")]
+    [SerializeField, Range(0f, 1f)] private float wallRunGravityScale = 0.25f;
+    [Tooltip("Максимальная скорость соскальзывания вниз по стене.")]
+    [SerializeField] private float wallRunMaxFallSpeed = 6f;
+    [Tooltip("Минимальная скорость вдоль стены, ниже которой игрок отлипает.")]
+    [SerializeField] private float wallRunMinSpeed = 1.5f;
+
     [Header("Wall Jump Settings")]
-    [SerializeField] private float wallJumpHeight = 7f;
-    [SerializeField] private float wallJumpForce = 15f;
-    [SerializeField] private float wallJumpCooldown = 0.3f;
-    [SerializeField] private float wallToWallBoost = 3f;
-    [SerializeField] private float wallToWallWindow = 1f;
+    [Tooltip("Вертикальная скорость прыжка от стены.")]
+    [SerializeField] private float wallJumpHeight = 6f;
+    [Tooltip("Скорость отталкивания от стены (в сторону от неё).")]
+    [SerializeField] private float wallJumpForce = 5f;
+    [Tooltip("Минимальная пауза перед повторным зацепом после прыжка.")]
+    [SerializeField] private float wallJumpCooldown = 0.2f;
+    [SerializeField] private float wallToWallBoost = 2f;
+    [SerializeField] private float wallToWallWindow = 0.9f;
 
     [Header("Wall Slide Detach")]
     [SerializeField] private float slideDetachCooldown = 0.5f;
@@ -300,13 +300,13 @@ public partial class PlayerController : MonoBehaviour
 
     public bool wallRunning;
     private bool justWallJumped;
+    private bool wallJumpedThisFrame;
     private Vector3 wallNormal;
     private Vector3 wallFaceNormal;
     private Vector3 wallForward;
     private bool isActivelyWallRunning;
     private float wallJumpTimer;
     private float slideDetachTimer;
-    private float wallTimer;
     private float currentWallRunSpeed;
     private Collider lastWall;
     private Collider currentWall;
@@ -699,6 +699,7 @@ public partial class PlayerController : MonoBehaviour
 
         HandleFootsteps();
 
+        wallJumpedThisFrame = false;
         wasGroundedPrevFrame = isGrounded;
     }
 
@@ -768,7 +769,7 @@ public partial class PlayerController : MonoBehaviour
             return;
         }
 
-        if (isSliding || wallRunning || justWallJumped /*|| activeGrappling*/)
+        if (isSliding || wallRunning /*|| activeGrappling*/)
         {
             return;
         }
@@ -860,7 +861,14 @@ public partial class PlayerController : MonoBehaviour
 
     private void ApplyMovement()
     {
-        if (!wallRunning /*&& !activeGrappling*/)
+        if (wallRunning /*&& !activeGrappling*/)
+        {
+            // Wall running should feel like a guide, not glue: keep some gravity and
+            // only cap the downward slide so the player can drop off naturally.
+            velocity.y += gravity * wallRunGravityScale * Time.deltaTime;
+            velocity.y = Mathf.Max(velocity.y, -wallRunMaxFallSpeed);
+        }
+        else
         {
             velocity.y += gravity * Time.deltaTime;
             velocity.y = Mathf.Max(velocity.y, gravity);
@@ -1090,6 +1098,10 @@ public partial class PlayerController : MonoBehaviour
 
     private void HandleJump()
     {
+        // WallJump already consumed the jump press this frame; do not buffer it
+        // as a ground jump as well.
+        if (wallJumpedThisFrame) return;
+
         if (jumpAction != null && jumpAction.WasPressedThisFrame())
         {
             if (isGrounded || coyoteTimer > 0f)
@@ -1585,7 +1597,6 @@ public partial class PlayerController : MonoBehaviour
             }
 
             lastWall = null;
-            wallTimer = 0f;
             return;
         }
 
@@ -1621,7 +1632,6 @@ public partial class PlayerController : MonoBehaviour
         {
             Collider wallCollider = wallBuffer[i];
             if (wallCollider == null) continue;
-            if (wallCollider == lastWall) continue;
 
             Vector3 pt = wallCollider.ClosestPoint(origin);
             Vector3 dir = pt - origin;
@@ -1696,11 +1706,12 @@ public partial class PlayerController : MonoBehaviour
     private void StartWallRun()
     {
         wallRunning = true;
-        wallTimer = 0f;
+        isActivelyWallRunning = true;
 
         wallForward = GetWallForward();
-        float speedInWallDirection = Vector3.Dot(horizontalVelocity, wallForward);
-        float fullSpeed = horizontalVelocity.magnitude;
+        Vector3 tangentVelocity = Vector3.ProjectOnPlane(horizontalVelocity, wallNormal);
+        float speedInWallDirection = Vector3.Dot(tangentVelocity, wallForward);
+        float fullSpeed = tangentVelocity.magnitude;
         currentWallRunSpeed = Mathf.Max(fullSpeed, speedInWallDirection);
 
         if (lastWall != null && lastWall != currentWall && Time.time - lastWallJumpTime < wallToWallWindow)
@@ -1712,6 +1723,10 @@ public partial class PlayerController : MonoBehaviour
         {
             currentWallRunSpeed = Mathf.Max(currentWallRunSpeed, 2f);
         }
+
+        // Catch the wall without floating: cancel upward momentum and cap the
+        // downward slide so the player keeps moving instead of being glued.
+        velocity.y = Mathf.Clamp(velocity.y, -wallRunMaxFallSpeed, 0f);
     }
 
     public void StopWallRun()
@@ -1724,14 +1739,18 @@ public partial class PlayerController : MonoBehaviour
 
         wallRunning = false;
         isActivelyWallRunning = false;
-        wallTimer = 0f;
         currentWallRunSpeed = 0f;
     }
 
     private void DetachWithSlide()
     {
-        slideDetachTimer = slideDetachCooldown;
+        DetachWallRun(slideDetachCooldown);
+    }
+
+    private void DetachWallRun(float cooldown = 0.2f)
+    {
         lastWall = currentWall;
+        slideDetachTimer = Mathf.Max(slideDetachTimer, cooldown);
         StopWallRun();
     }
 
@@ -1751,29 +1770,9 @@ public partial class PlayerController : MonoBehaviour
 
     private void HandleWallRun()
     {
-        wallTimer += Time.deltaTime;
-
-        float totalWallTime = idealGripDuration + slipDuration;
-        if (wallTimer > totalWallTime)
-        {
-            lastWall = currentWall;
-            StopWallRun();
-            return;
-        }
-
-        if (wallTimer <= idealGripDuration)
-        {
-            verticalVelocity = 0f;
-        }
-        else
-        {
-            float slipProgress = (wallTimer - idealGripDuration) / slipDuration;
-            verticalVelocity = -Mathf.Lerp(0f, maxSlipSpeed, slipProgress);
-        }
-
-        Vector2 moveInput2 = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
-        float vertical = moveInput2.y;
-        float horizontal = moveInput2.x;
+        Vector2 moveInput = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
+        float vertical = moveInput.y;
+        float horizontal = moveInput.x;
 
         Vector3 camFwd = mainCamera != null ? mainCamera.transform.forward : transform.forward;
         Vector3 camRight = mainCamera != null ? mainCamera.transform.right : transform.right;
@@ -1790,56 +1789,37 @@ public partial class PlayerController : MonoBehaviour
         {
             if (Vector3.Dot(forwardHit.normal, wallForward) < -0.2f)
             {
-                lastWall = currentWall;
-                slideDetachTimer = 0.2f;
-                currentWallRunSpeed = 0f;
-                StopWallRun();
+                DetachWallRun();
                 return;
             }
         }
 
-        if (inputDir.sqrMagnitude > 0.01f)
+        bool hasInput = inputDir.sqrMagnitude > 0.01f;
+        float forwardInput = 0f;
+        if (hasInput)
         {
             inputDir.Normalize();
-            float forwardInput = Vector3.Dot(inputDir, wallForward);
-
-            if (forwardInput > 0.1f)
-            {
-                float targetSpeed = Mathf.Max(wallRunSpeed, currentWallRunSpeed) * Mathf.Clamp01(forwardInput);
-                float rate = currentWallRunSpeed > targetSpeed ? wallRunEntryDeceleration : wallRunAcceleration;
-                currentWallRunSpeed = Mathf.MoveTowards(currentWallRunSpeed, targetSpeed, rate * Time.deltaTime);
-            }
-            else if (forwardInput < -0.1f)
-            {
-                currentWallRunSpeed = Mathf.MoveTowards(currentWallRunSpeed, 0f, wallRunBrakeDeceleration * Time.deltaTime);
-                if (currentWallRunSpeed <= 0.1f)
-                {
-                    currentWallRunSpeed = 0f;
-                    lastWall = currentWall;
-                    slideDetachTimer = 0.2f;
-                    StopWallRun();
-                    return;
-                }
-            }
-            else
-            {
-                currentWallRunSpeed = Mathf.MoveTowards(currentWallRunSpeed, 0f, wallRunDeceleration * Time.deltaTime);
-            }
+            forwardInput = Vector3.Dot(inputDir, wallForward);
         }
-        else
+
+        // Let go immediately when the player stops, turns back, or stops moving
+        // along the wall. Wall running should never keep the player glued there.
+        if (!hasInput || forwardInput <= 0.05f)
         {
-            currentWallRunSpeed = Mathf.MoveTowards(currentWallRunSpeed, 0f, wallRunDeceleration * Time.deltaTime);
-            if (currentWallRunSpeed <= 0.1f)
-            {
-                currentWallRunSpeed = 0f;
-                lastWall = currentWall;
-                slideDetachTimer = 0.2f;
-                StopWallRun();
-                return;
-            }
+            DetachWallRun();
+            return;
         }
 
+        float targetSpeed = Mathf.Max(wallRunSpeed, currentWallRunSpeed);
+        currentWallRunSpeed = Mathf.MoveTowards(currentWallRunSpeed, targetSpeed, wallRunAcceleration * Time.deltaTime);
         currentWallRunSpeed = Mathf.Max(currentWallRunSpeed, 0f);
+
+        if (currentWallRunSpeed < wallRunMinSpeed)
+        {
+            DetachWallRun();
+            return;
+        }
+
         isActivelyWallRunning = currentWallRunSpeed > 0.5f;
 
         Vector3 forwardVelocity = wallForward * currentWallRunSpeed;
@@ -1848,15 +1828,33 @@ public partial class PlayerController : MonoBehaviour
 
     private void WallJump()
     {
-        Vector3 lookDir = mainCamera != null ? mainCamera.transform.forward : transform.forward;
-        lookDir.y = 0f;
-        lookDir.Normalize();
+        // Jump away from the wall, not in the camera direction. A wall on the
+        // player's left therefore throws them to the right.
+        Vector3 awayDir = wallNormal;
+        awayDir.y = 0f;
+        if (awayDir.sqrMagnitude < 0.001f)
+        {
+            awayDir = transform.forward;
+        }
+        awayDir.Normalize();
 
-        float speed = Mathf.Max(horizontalVelocity.magnitude, wallJumpForce);
-        horizontalVelocity = lookDir * speed;
+        Vector3 alongDir = wallForward;
+        alongDir.y = 0f;
+        if (alongDir.sqrMagnitude < 0.001f)
+        {
+            alongDir = Vector3.Cross(awayDir, Vector3.up).normalized;
+        }
+        alongDir.Normalize();
+
+        // Keep the momentum along the wall and add a small outward push, so
+        // chaining jumps gives a little speed and height every time.
+        float alongSpeed = Mathf.Max(currentWallRunSpeed, wallRunSpeed);
+        horizontalVelocity = alongDir * alongSpeed + awayDir * wallJumpForce;
         verticalVelocity = wallJumpHeight;
+        isJumping = true;
 
         wallJumpTimer = wallJumpCooldown;
+        wallJumpedThisFrame = true;
         lastWall = currentWall;
         lastWallJumpTime = Time.time;
 
@@ -1864,7 +1862,6 @@ public partial class PlayerController : MonoBehaviour
 
         wallRunning = false;
         isActivelyWallRunning = false;
-        wallTimer = 0f;
         currentWallRunSpeed = 0f;
 
         /*

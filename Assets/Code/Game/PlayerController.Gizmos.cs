@@ -133,7 +133,7 @@ public partial class PlayerController
             foreach (Collider wall in Physics.OverlapSphere(origin, wallSphereRadius, wallLayer))
             {
                 Vector3 toWall = wall.ClosestPoint(origin) - origin;
-                if (wall == lastWall || Mathf.Abs(Vector3.Dot(toWall.normalized, Vector3.up)) >= 0.3f)
+                if (Mathf.Abs(Vector3.Dot(toWall.normalized, Vector3.up)) >= 0.3f)
                 {
                     continue;
                 }

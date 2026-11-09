@@ -10,10 +10,10 @@ using UnityEngine.SceneManagement;
 /// Gives every newly created or spawned ProBuilder mesh a default Auto UV
 /// scale of 0.125 on both axes (the "8" preset in the ProBuilder UV editor).
 ///
-/// Objects that already exist when this script loads are left untouched.
-/// The scale is re-applied whenever ProBuilder rebuilds a tracked shape
-/// (resize, change shape, reset shape, ...) and when new faces appear, so the
-/// mesh keeps the default without breaking the ProBuilder shape editor.
+/// Objects that already exist when this script loads are not changed until
+/// they are edited. Once a shape is resized or rebuilt (inspector size field,
+/// Edit Shape tool, shape change, reset shape, undo/redo, ...) the scale is
+/// re-applied, so pre-existing shapes also return to the default.
 ///
 /// Use Tools > ProBuilder > Default New Mesh UV Scale to toggle it.
 /// </summary>
@@ -26,17 +26,21 @@ static class ProBuilderDefaultUvScale
     const string k_EnabledPrefKey = "ProBuilderDefaultUvScale.Enabled";
     const string k_TrackedSessionKey = "ProBuilderDefaultUvScale.Tracked";
     const string k_MenuPath = "Tools/ProBuilder/Default New Mesh UV Scale (0.125)";
+    const string k_SelectedMenuPath = "Tools/ProBuilder/Apply Default UV Scale To Selected (0.125)";
 
     static bool s_Enabled;
     static bool s_PendingSweep;
     static bool s_PendingBaseline;
     static bool s_Sweeping;
 
-    // Meshes that existed when the script loaded, or that we have already seen.
-    static readonly HashSet<int> s_Known = new HashSet<int>();
+    // Instance ID -> ProBuilderMesh.m_VersionIndex last seen. A mesh that is
+    // missing here existed before the script loaded and is left alone.
+    static readonly Dictionary<int, int> s_KnownVersions = new Dictionary<int, int>();
     // Meshes created while the feature was enabled; these keep the 0.125 scale.
     static readonly HashSet<int> s_Tracked = new HashSet<int>();
     static readonly List<ProBuilderMesh> s_Meshes = new List<ProBuilderMesh>();
+    static readonly HashSet<int> s_CurrentIds = new HashSet<int>();
+    static readonly List<int> s_StaleIds = new List<int>();
     static string s_LastPersistedTrackedIds = string.Empty;
 
     static ProBuilderDefaultUvScale()
@@ -89,6 +93,36 @@ static class ProBuilderDefaultUvScale
         return true;
     }
 
+    [MenuItem(k_SelectedMenuPath, false, 101)]
+    static void ApplyToSelected()
+    {
+        var selection = Selection.gameObjects;
+        bool changed = false;
+
+        for (int i = 0; i < selection.Length; i++)
+        {
+            var mesh = selection[i] != null ? selection[i].GetComponent<ProBuilderMesh>() : null;
+            if (mesh != null)
+                changed |= ApplyDefaultScale(mesh);
+        }
+
+        if (changed)
+            SceneView.RepaintAll();
+    }
+
+    [MenuItem(k_SelectedMenuPath, true)]
+    static bool ApplyToSelectedValidate()
+    {
+        var selection = Selection.gameObjects;
+        for (int i = 0; i < selection.Length; i++)
+        {
+            if (selection[i] != null && selection[i].GetComponent<ProBuilderMesh>() != null)
+                return true;
+        }
+
+        return false;
+    }
+
     #endregion
 
     #region Sweep
@@ -124,15 +158,11 @@ static class ProBuilderDefaultUvScale
         {
             CollectMeshes(s_Meshes);
 
-            if (s_PendingBaseline)
-            {
-                s_PendingBaseline = false;
-                for (int i = 0; i < s_Meshes.Count; i++)
-                    s_Known.Add(s_Meshes[i].GetInstanceID());
-            }
+            bool baseline = s_PendingBaseline;
+            s_PendingBaseline = false;
 
             bool changed = false;
-            var currentIds = new HashSet<int>();
+            s_CurrentIds.Clear();
 
             for (int i = 0; i < s_Meshes.Count; i++)
             {
@@ -141,25 +171,58 @@ static class ProBuilderDefaultUvScale
                     continue;
 
                 int id = mesh.GetInstanceID();
-                currentIds.Add(id);
+                s_CurrentIds.Add(id);
 
-                bool isNew = !s_Known.Contains(id);
-                s_Known.Add(id);
+                int version = GetMeshVersion(mesh);
 
-                if (!s_Enabled)
-                    continue;
+                if (!s_KnownVersions.TryGetValue(id, out int lastVersion))
+                {
+                    s_KnownVersions[id] = version;
 
-                if (isNew)
+                    // Objects that existed before the script loaded are left
+                    // alone. They are picked up if they are later modified.
+                    if (baseline || !s_Enabled)
+                        continue;
+
                     s_Tracked.Add(id);
 
-                if (s_Tracked.Contains(id))
-                    changed |= ApplyDefaultScale(mesh);
+                    if (ApplyDefaultScale(mesh))
+                        changed = true;
+
+                    // RefreshUV bumps the version, don't treat it as a change.
+                    s_KnownVersions[id] = GetMeshVersion(mesh);
+                    continue;
+                }
+
+                if (!s_Enabled)
+                {
+                    s_KnownVersions[id] = version;
+                    continue;
+                }
+
+                if (version == lastVersion)
+                    continue;
+
+                // The mesh was rebuilt. For new objects that always means the
+                // default scale, and for shapes an edit (resize, shape change,
+                // reset, ...) re-applies it too. Objects that already existed
+                // only respond while their shape is still editable, so manual
+                // mesh edits keep their custom UVs.
+                bool tracked = s_Tracked.Contains(id);
+                bool shapeEdited = FindShapeComponent(mesh) != null && IsShapeInSync(mesh, version);
+
+                s_KnownVersions[id] = version;
+
+                if ((tracked || shapeEdited) && ApplyDefaultScale(mesh))
+                    changed = true;
+
+                // RefreshUV bumps the version, don't treat it as a change.
+                s_KnownVersions[id] = GetMeshVersion(mesh);
             }
 
             // Forget meshes that no longer exist. This also makes sure an
             // instance ID that gets reused later is treated as a new object.
-            s_Known.IntersectWith(currentIds);
-            s_Tracked.IntersectWith(currentIds);
+            RemoveStaleMeshes();
 
             PersistTrackedIds();
 
@@ -170,6 +233,21 @@ static class ProBuilderDefaultUvScale
         {
             s_Sweeping = false;
         }
+    }
+
+    static void RemoveStaleMeshes()
+    {
+        s_StaleIds.Clear();
+        foreach (var pair in s_KnownVersions)
+        {
+            if (!s_CurrentIds.Contains(pair.Key))
+                s_StaleIds.Add(pair.Key);
+        }
+
+        for (int i = 0; i < s_StaleIds.Count; i++)
+            s_KnownVersions.Remove(s_StaleIds[i]);
+
+        s_Tracked.IntersectWith(s_CurrentIds);
     }
 
     static void CollectMeshes(List<ProBuilderMesh> results)
@@ -281,6 +359,17 @@ static class ProBuilderDefaultUvScale
     static bool IsTargetScale(Vector2 scale)
     {
         return Mathf.Approximately(scale.x, k_UvScaleX) && Mathf.Approximately(scale.y, k_UvScaleY);
+    }
+
+    static int GetMeshVersion(ProBuilderMesh mesh)
+    {
+        return GetSerializedInt(mesh, "m_VersionIndex");
+    }
+
+    static bool IsShapeInSync(ProBuilderMesh mesh, int meshVersion)
+    {
+        var shape = FindShapeComponent(mesh);
+        return shape != null && GetSerializedInt(shape, "m_UnmodifiedMeshVersion") == meshVersion;
     }
 
     static Component FindShapeComponent(ProBuilderMesh mesh)

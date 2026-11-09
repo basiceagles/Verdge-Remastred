@@ -24,12 +24,25 @@ public class MusicManager : MonoBehaviour
     [SerializeField] private float fadeOutDuration = 2.0f;
     [SerializeField] private float reverbTailDuration = 1.5f;
 
+    [Header("Playback Effects")]
+    [SerializeField] private bool usePlaybackReverb = true;
+    [SerializeField] private float playbackReverbDryLevel = 0f;
+    [SerializeField] private float playbackReverbLevel = 198f;
+    [SerializeField] private bool usePlaybackEcho = false;
+    [SerializeField] private float playbackEchoWetMix = 0.1f;
+
     private int lastPlayedIndex = -1;
     private List<int> availableIndices = new List<int>();
     private List<int> playedIndices = new List<int>();
     private Coroutine fadeCoroutine;
     private AudioReverbFilter reverbFilter;
     private AudioEchoFilter echoFilter;
+
+    private float stopReverbDryLevel;
+    private float stopReverbLevel;
+    private float stopEchoWetMix;
+    private float stopEchoDryMix;
+    private bool stopSettingsCaptured;
 
     private GameObject musicPlayingUI;
     private GameObject musicPlayingUITextTarget;
@@ -54,8 +67,8 @@ public class MusicManager : MonoBehaviour
         reverbFilter = GetComponent<AudioReverbFilter>();
         echoFilter = GetComponent<AudioEchoFilter>();
 
-        if (reverbFilter != null) reverbFilter.enabled = false;
-        if (echoFilter != null) echoFilter.enabled = false;
+        CaptureStopSettings();
+        ApplyPlaybackEffects();
 
         musicPlayingUI = GameObject.Find("MusicPlayingUI");
         if (musicPlayingUI != null)
@@ -109,6 +122,8 @@ public class MusicManager : MonoBehaviour
 
         if (audioSource != null)
         {
+            ApplyPlaybackEffects();
+
             audioSource.clip = audioClips[randomIndex];
             audioSource.volume = 0f;
             audioSource.Play();
@@ -167,8 +182,7 @@ public class MusicManager : MonoBehaviour
 
     private IEnumerator StopWithEffects()
     {
-        if (reverbFilter != null) reverbFilter.enabled = true;
-        if (echoFilter != null) echoFilter.enabled = true;
+        ApplyStopEffects();
 
         float startVolume = audioSource != null ? audioSource.volume : maxVolume;
         float timer = 0f;
@@ -196,10 +210,73 @@ public class MusicManager : MonoBehaviour
             audioSource.volume = maxVolume;
         }
 
-        if (reverbFilter != null) reverbFilter.enabled = false;
-        if (echoFilter != null) echoFilter.enabled = false;
+        ApplyPlaybackEffects();
 
         Debug.Log("Music stopped with effects");
+    }
+
+    private void CaptureStopSettings()
+    {
+        if (reverbFilter != null)
+        {
+            stopReverbDryLevel = reverbFilter.dryLevel;
+            stopReverbLevel = reverbFilter.reverbLevel;
+        }
+
+        if (echoFilter != null)
+        {
+            stopEchoWetMix = echoFilter.wetMix;
+            stopEchoDryMix = echoFilter.dryMix;
+        }
+
+        stopSettingsCaptured = true;
+    }
+
+    private void ApplyPlaybackEffects()
+    {
+        if (reverbFilter != null)
+        {
+            reverbFilter.enabled = usePlaybackReverb;
+
+            if (usePlaybackReverb)
+            {
+                reverbFilter.dryLevel = playbackReverbDryLevel;
+                reverbFilter.reverbLevel = playbackReverbLevel;
+            }
+        }
+
+        if (echoFilter != null)
+        {
+            echoFilter.enabled = usePlaybackEcho;
+
+            if (usePlaybackEcho)
+            {
+                echoFilter.wetMix = playbackEchoWetMix;
+                echoFilter.dryMix = 1f;
+            }
+        }
+    }
+
+    private void ApplyStopEffects()
+    {
+        if (!stopSettingsCaptured)
+        {
+            CaptureStopSettings();
+        }
+
+        if (reverbFilter != null)
+        {
+            reverbFilter.enabled = true;
+            reverbFilter.dryLevel = stopReverbDryLevel;
+            reverbFilter.reverbLevel = stopReverbLevel;
+        }
+
+        if (echoFilter != null)
+        {
+            echoFilter.enabled = true;
+            echoFilter.wetMix = stopEchoWetMix;
+            echoFilter.dryMix = stopEchoDryMix;
+        }
     }
 
     private int GetRandomClipIndex()

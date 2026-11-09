@@ -249,7 +249,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 3140
+  m_VersionIndex: 3160
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -1350,7 +1350,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 7425
+  m_VersionIndex: 7445
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -1704,7 +1704,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 8772
+  m_VersionIndex: 8787
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -2070,7 +2070,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 2060
+  m_VersionIndex: 2080
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -2487,7 +2487,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 3787
+  m_VersionIndex: 3807
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -2784,7 +2784,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 13814
+  m_VersionIndex: 13834
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -3137,7 +3137,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 22858
+  m_VersionIndex: 22873
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -4283,7 +4283,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 4430
+  m_VersionIndex: 4450
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -4581,7 +4581,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 3348
+  m_VersionIndex: 3368
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -4717,7 +4717,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1797627442190964256}
-  - {fileID: 1821255385849618080}
   m_Father: {fileID: 5575392569945445803}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4076290420096842781
@@ -4916,43 +4915,43 @@ MonoBehaviour:
   m_Positions:
   - {x: -7.5, y: -1.25, z: 0.25}
   - {x: 7.5, y: -1.25, z: 0.25}
-  - {x: -7.5, y: 4.25, z: 0.25}
-  - {x: 7.5, y: 4.25, z: 0.25}
+  - {x: -7.5, y: 7.75, z: 0.25}
+  - {x: 7.5, y: 7.75, z: 0.25}
   - {x: 7.5, y: -1.25, z: 0.25}
   - {x: 7.5, y: -1.25, z: -0.25}
-  - {x: 7.5, y: 4.25, z: 0.25}
-  - {x: 7.5, y: 4.25, z: -0.25}
+  - {x: 7.5, y: 7.75, z: 0.25}
+  - {x: 7.5, y: 7.75, z: -0.25}
   - {x: 7.5, y: -1.25, z: -0.25}
   - {x: -7.5, y: -1.25, z: -0.25}
-  - {x: 7.5, y: 4.25, z: -0.25}
-  - {x: -7.5, y: 4.25, z: -0.25}
+  - {x: 7.5, y: 7.75, z: -0.25}
+  - {x: -7.5, y: 7.75, z: -0.25}
   - {x: -7.5, y: -1.25, z: -0.25}
   - {x: -7.5, y: -1.25, z: 0.25}
-  - {x: -7.5, y: 4.25, z: -0.25}
-  - {x: -7.5, y: 4.25, z: 0.25}
-  - {x: -7.5, y: 4.25, z: 0.25}
-  - {x: 7.5, y: 4.25, z: 0.25}
-  - {x: -7.5, y: 4.25, z: -0.25}
-  - {x: 7.5, y: 4.25, z: -0.25}
+  - {x: -7.5, y: 7.75, z: -0.25}
+  - {x: -7.5, y: 7.75, z: 0.25}
+  - {x: -7.5, y: 7.75, z: 0.25}
+  - {x: 7.5, y: 7.75, z: 0.25}
+  - {x: -7.5, y: 7.75, z: -0.25}
+  - {x: 7.5, y: 7.75, z: -0.25}
   - {x: -7.5, y: -1.25, z: -0.25}
   - {x: 7.5, y: -1.25, z: -0.25}
   - {x: -7.5, y: -1.25, z: 0.25}
   - {x: 7.5, y: -1.25, z: 0.25}
   m_Textures0:
-  - {x: 1.875, y: 0.3125}
-  - {x: 0, y: 0.3125}
+  - {x: 1.875, y: -0.125}
+  - {x: 0, y: -0.125}
   - {x: 1.875, y: 1}
   - {x: 0, y: 1}
-  - {x: 0.0625, y: 0.3125}
-  - {x: 0, y: 0.3125}
+  - {x: 0.0625, y: -0.125}
+  - {x: 0, y: -0.125}
   - {x: 0.0625, y: 1}
   - {x: 0, y: 1}
-  - {x: 1.875, y: 0.3125}
-  - {x: 0, y: 0.3125}
+  - {x: 1.875, y: -0.125}
+  - {x: 0, y: -0.125}
   - {x: 1.875, y: 1}
   - {x: 0, y: 1}
-  - {x: 0.0625, y: 0.3125}
-  - {x: 0, y: 0.3125}
+  - {x: 0.0625, y: -0.125}
+  - {x: 0, y: -0.125}
   - {x: 0.0625, y: 1}
   - {x: 0, y: 1}
   - {x: 0, y: 1}
@@ -4999,7 +4998,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 4744
+  m_VersionIndex: 6288
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -5019,9 +5018,9 @@ MonoBehaviour:
   m_Shape:
     rid: 4388108223443632264
   m_ShapeRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_UnmodifiedMeshVersion: 4732
-  m_Size: {x: 15, y: 5.5, z: 0.5}
-  m_LocalCenter: {x: 0, y: 1.5, z: 0}
+  m_UnmodifiedMeshVersion: 6288
+  m_Size: {x: 15, y: 9, z: 0.5}
+  m_LocalCenter: {x: 0, y: 3.25, z: 0}
   references:
     version: 2
     RefIds:
@@ -5352,7 +5351,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 12953
+  m_VersionIndex: 12973
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -6522,7 +6521,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 4429
+  m_VersionIndex: 4449
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -6798,7 +6797,7 @@ Light:
   m_Intensity: 30
   m_Range: 10
   m_SpotAngle: 179
-  m_InnerSpotAngle: 179
+  m_InnerSpotAngle: 138.03465
   m_CookieSize: 10
   m_Shadows:
     m_Type: 0
@@ -7936,7 +7935,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 4428
+  m_VersionIndex: 4448
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -8798,7 +8797,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 7382
+  m_VersionIndex: 7402
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -9119,7 +9118,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 3347
+  m_VersionIndex: 3367
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -10384,7 +10383,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 4420
+  m_VersionIndex: 4440
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -10689,43 +10688,43 @@ MonoBehaviour:
   m_Positions:
   - {x: -7.4999847, y: -1, z: 0.5}
   - {x: 7.5000153, y: -1, z: 0.5}
-  - {x: -7.4999847, y: 5, z: 0.5}
-  - {x: 7.5000153, y: 5, z: 0.5}
+  - {x: -7.4999847, y: 8, z: 0.5}
+  - {x: 7.5000153, y: 8, z: 0.5}
   - {x: 7.5000153, y: -1, z: 0.5}
   - {x: 7.5000153, y: -1, z: 0}
-  - {x: 7.5000153, y: 5, z: 0.5}
-  - {x: 7.5000153, y: 5, z: 0}
+  - {x: 7.5000153, y: 8, z: 0.5}
+  - {x: 7.5000153, y: 8, z: 0}
   - {x: 7.5000153, y: -1, z: 0}
   - {x: -7.4999847, y: -1, z: 0}
-  - {x: 7.5000153, y: 5, z: 0}
-  - {x: -7.4999847, y: 5, z: 0}
+  - {x: 7.5000153, y: 8, z: 0}
+  - {x: -7.4999847, y: 8, z: 0}
   - {x: -7.4999847, y: -1, z: 0}
   - {x: -7.4999847, y: -1, z: 0.5}
-  - {x: -7.4999847, y: 5, z: 0}
-  - {x: -7.4999847, y: 5, z: 0.5}
-  - {x: -7.4999847, y: 5, z: 0.5}
-  - {x: 7.5000153, y: 5, z: 0.5}
-  - {x: -7.4999847, y: 5, z: 0}
-  - {x: 7.5000153, y: 5, z: 0}
+  - {x: -7.4999847, y: 8, z: 0}
+  - {x: -7.4999847, y: 8, z: 0.5}
+  - {x: -7.4999847, y: 8, z: 0.5}
+  - {x: 7.5000153, y: 8, z: 0.5}
+  - {x: -7.4999847, y: 8, z: 0}
+  - {x: 7.5000153, y: 8, z: 0}
   - {x: -7.4999847, y: -1, z: 0}
   - {x: 7.5000153, y: -1, z: 0}
   - {x: -7.4999847, y: -1, z: 0.5}
   - {x: 7.5000153, y: -1, z: 0.5}
   m_Textures0:
-  - {x: 1.875, y: 0.25}
-  - {x: 0, y: 0.25}
+  - {x: 1.875, y: -0.125}
+  - {x: 0, y: -0.125}
   - {x: 1.875, y: 1}
   - {x: 0, y: 1}
-  - {x: 0.0625, y: 0.25}
-  - {x: 0, y: 0.25}
+  - {x: 0.0625, y: -0.125}
+  - {x: 0, y: -0.125}
   - {x: 0.0625, y: 1}
   - {x: 0, y: 1}
-  - {x: 1.875, y: 0.25}
-  - {x: 0, y: 0.25}
+  - {x: 1.875, y: -0.125}
+  - {x: 0, y: -0.125}
   - {x: 1.875, y: 1}
   - {x: 0, y: 1}
-  - {x: 0.0625, y: 0.25}
-  - {x: 0, y: 0.25}
+  - {x: 0.0625, y: -0.125}
+  - {x: 0, y: -0.125}
   - {x: 0.0625, y: 1}
   - {x: 0, y: 1}
   - {x: 0, y: 1}
@@ -10772,7 +10771,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 4013
+  m_VersionIndex: 4710
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -10792,9 +10791,9 @@ MonoBehaviour:
   m_Shape:
     rid: 8355580868036395100
   m_ShapeRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_UnmodifiedMeshVersion: 6614
-  m_Size: {x: 15, y: 6, z: -0.5}
-  m_LocalCenter: {x: 0.000015258789, y: 2, z: 0.25}
+  m_UnmodifiedMeshVersion: 4710
+  m_Size: {x: 15, y: 9, z: -0.5}
+  m_LocalCenter: {x: 0.000015258789, y: 3.5, z: 0.25}
   references:
     version: 2
     RefIds:
@@ -11389,7 +11388,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 5036
+  m_VersionIndex: 5056
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -11832,7 +11831,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 3392
+  m_VersionIndex: 3412
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -12140,7 +12139,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 3097
+  m_VersionIndex: 3117
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -13031,7 +13030,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 6502
+  m_VersionIndex: 6522
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -13554,7 +13553,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 24442
+  m_VersionIndex: 24457
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -14265,127 +14264,6 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &8296802444220475953
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1821255385849618080}
-  - component: {fileID: 7849178654942222056}
-  - component: {fileID: 5202838601263498716}
-  m_Layer: 0
-  m_Name: Point Light (1)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!4 &1821255385849618080
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8296802444220475953}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.49999827, y: 0.5000011, z: 0.5000017, w: 0.499999}
-  m_LocalPosition: {x: 16.25, y: -0.25, z: 9.999999}
-  m_LocalScale: {x: 200.00009, y: 200.00009, z: 200.00009}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1380571023997028468}
-  m_LocalEulerAnglesHint: {x: 270, y: 360, z: 90}
---- !u!108 &7849178654942222056
-Light:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8296802444220475953}
-  m_Enabled: 1
-  serializedVersion: 11
-  m_Type: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 40
-  m_Range: 10
-  m_SpotAngle: 179
-  m_InnerSpotAngle: 179
-  m_CookieSize: 10
-  m_Shadows:
-    m_Type: 0
-    m_Resolution: 128
-    m_CustomResolution: -1
-    m_Strength: 1
-    m_Bias: 0.05
-    m_NormalBias: 0.4
-    m_NearPlane: 0.2
-    m_CullingMatrixOverride:
-      e00: 1
-      e01: 0
-      e02: 0
-      e03: 0
-      e10: 0
-      e11: 1
-      e12: 0
-      e13: 0
-      e20: 0
-      e21: 0
-      e22: 1
-      e23: 0
-      e30: 0
-      e31: 0
-      e32: 0
-      e33: 1
-    m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
-  m_DrawHalo: 0
-  m_Flare: {fileID: 0}
-  m_RenderMode: 0
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingLayerMask: 1
-  m_Lightmapping: 4
-  m_LightShadowCasterMode: 0
-  m_AreaSize: {x: 1, y: 1}
-  m_BounceIntensity: 1
-  m_ColorTemperature: 6570
-  m_UseColorTemperature: 0
-  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_UseBoundingSphereOverride: 0
-  m_UseViewFrustumForShadowCasterCull: 1
-  m_ForceVisible: 0
-  m_ShadowRadius: 0
-  m_ShadowAngle: 0
-  m_LightUnit: 1
-  m_LuxAtDistance: 1
-  m_EnableSpotReflector: 1
---- !u!114 &5202838601263498716
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8296802444220475953}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Version: 3
-  m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 0
-  m_LightLayerMask: 1
-  m_RenderingLayers: 1
-  m_CustomShadowLayers: 0
-  m_ShadowLayerMask: 1
-  m_ShadowRenderingLayers: 1
-  m_LightCookieSize: {x: 1, y: 1}
-  m_LightCookieOffset: {x: 0, y: 0}
-  m_SoftShadowQuality: 0
 --- !u!1 &8422315567827298043
 GameObject:
   m_ObjectHideFlags: 0
@@ -14788,7 +14666,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 5028
+  m_VersionIndex: 5048
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -15102,7 +14980,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 4351
+  m_VersionIndex: 4371
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -15592,7 +15470,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 4554
+  m_VersionIndex: 4574
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -15972,7 +15850,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 11120
+  m_VersionIndex: 11140
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -16339,7 +16217,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 1433
+  m_VersionIndex: 1453
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -16691,7 +16569,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 1087
+  m_VersionIndex: 1107
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []

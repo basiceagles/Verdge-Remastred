@@ -40,6 +40,8 @@ public class LevelGenerator : MonoBehaviour
 
     [Header("Level Prefabs")]
     public GameObject startRoomPrefab; 
+    public GameObject afterStartRoom;
+    public GameObject beforeStartRoom;
     public GameObject endRoomPrefab;
 
     [Header("Level Arrays")]
@@ -233,6 +235,12 @@ public class LevelGenerator : MonoBehaviour
         Transform previousEndPoint = FindEndPoint(startRoom);
         Vector3 currentEndPosition = previousEndPoint.position;
 
+        GameObject afterStartRoomInstance = SpawnExtraRoom(afterStartRoom, "AfterStartRoom", currentEndPosition);
+        if (afterStartRoomInstance != null)
+        {
+            currentEndPosition = FindEndPoint(afterStartRoomInstance).position;
+        }
+
         for (int i = 0; i < numberOfLevels; i++)
         {
             currentLevelIndex = i;
@@ -272,6 +280,12 @@ public class LevelGenerator : MonoBehaviour
             SpawnEndClosedRoom(ref currentEndPosition);
         }
 
+        GameObject beforeStartRoomInstance = SpawnExtraRoom(beforeStartRoom, "BeforeStartRoom", currentEndPosition);
+        if (beforeStartRoomInstance != null)
+        {
+            currentEndPosition = FindEndPoint(beforeStartRoomInstance).position;
+        }
+
         GameObject endRoomPrefabInstance = Instantiate(endRoomPrefab, currentEndPosition, Quaternion.identity);
         endRoomPrefabInstance.name = "EndRoom";
 
@@ -291,6 +305,30 @@ public class LevelGenerator : MonoBehaviour
         {
             LogBatchingStatistics();
         }
+    }
+
+    private GameObject SpawnExtraRoom(GameObject prefab, string roomName, Vector3 spawnPosition)
+    {
+        if (prefab == null)
+        {
+            return null;
+        }
+
+        GameObject room = Instantiate(prefab, spawnPosition, Quaternion.identity);
+        room.name = roomName;
+
+        Transform roomStart = FindStartPoint(room);
+        Vector3 offset = spawnPosition - roomStart.position;
+        room.transform.position += offset;
+
+        if (enableDynamicBatching)
+        {
+            OptimizeForBatching(room);
+        }
+
+        generatedLevels.Add(room);
+
+        return room;
     }
 
     private void OptimizeForBatching(GameObject level)
@@ -743,6 +781,13 @@ public class LevelGenerator : MonoBehaviour
             generatedLevels.Add(currentLevel);
         }
 
+        Transform afterStartEnd = FindEndPoint(currentLevel);
+        GameObject afterStartRoomInstance = SpawnExtraRoom(afterStartRoom, "AfterStartRoom", afterStartEnd.position);
+        if (afterStartRoomInstance != null)
+        {
+            currentLevel = afterStartRoomInstance;
+        }
+
         for (int i = 0; i < numberOfLevels; i++)
         {
             currentLevelIndex = i;
@@ -818,6 +863,13 @@ public class LevelGenerator : MonoBehaviour
                 generatedLevels.Add(runnerEnd);
                 currentLevel = runnerEnd;
             }
+        }
+
+        Transform beforeStartEnd = FindEndPoint(currentLevel);
+        GameObject beforeStartRoomInstance = SpawnExtraRoom(beforeStartRoom, "BeforeStartRoom", beforeStartEnd.position);
+        if (beforeStartRoomInstance != null)
+        {
+            currentLevel = beforeStartRoomInstance;
         }
 
         Transform finalEnd = FindEndPoint(currentLevel);
