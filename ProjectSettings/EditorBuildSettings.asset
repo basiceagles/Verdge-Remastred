@@ -17,12 +17,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/LoadingScreen.unity
     guid: 2ada7d6443acf0244b8887cd63708506
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/TestingRoom.unity
     guid: 7f421082f61c03a459edfc499973a90a
   - enabled: 1
     path: Assets/Scenes/MovementTest.unity
-    guid: 012bff7fbd8cc3449a6ca5e86a47611a
+    guid: 31afb97d1fb851141bb05ce841a9ce3f
   - enabled: 1
     path: Assets/Scenes/Game/FirstLevel.Unity
     guid: 62dd19c0aed52084e8f8e07b08030954
