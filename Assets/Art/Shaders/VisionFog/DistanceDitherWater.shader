@@ -304,25 +304,17 @@ Shader "Distance Dither Fog/Water"
 
             // ============================================================
             // UNITY KEYWORDS
+            //
+            // Only instancing is declared.
+            //
+            // The water fragment uses plain GetMainLight() (no shadow
+            // coordinate, no additional light loop) and never calls
+            // MixFog(), so the shadow / additional light / fog keywords
+            // were never referenced by any code path. They compiled
+            // hundreds of byte-identical variants.
             // ============================================================
 
-            #pragma multi_compile_fog
-
             #pragma multi_compile_instancing
-
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
-
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS
-
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE
-
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS_SCREEN
-
-            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-
-            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
-
-            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 
 
             // ============================================================

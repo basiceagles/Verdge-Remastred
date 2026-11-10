@@ -1636,132 +1636,32 @@ MonoBehaviour:
     m_ManualUV: 0
     elementGroup: -1
     m_TextureGroup: -1
-  - m_Indexes: 08000000090000000a000000090000000b0000000a000000
-    m_SmoothingGroup: 0
-    m_Uv:
-      m_UseWorldSpace: 0
-      m_FlipU: 0
-      m_FlipV: 0
-      m_SwapUV: 0
-      m_Fill: 1
-      m_Scale: {x: 0.125, y: 0.125}
-      m_Offset: {x: 0, y: 0}
-      m_Rotation: 0
-      m_Anchor: 0
-    m_Material: {fileID: 0}
-    m_SubmeshIndex: 0
-    m_ManualUV: 0
-    elementGroup: -1
-    m_TextureGroup: -1
-  - m_Indexes: 0c0000000d0000000e0000000d0000000f0000000e000000
-    m_SmoothingGroup: 0
-    m_Uv:
-      m_UseWorldSpace: 0
-      m_FlipU: 0
-      m_FlipV: 0
-      m_SwapUV: 0
-      m_Fill: 1
-      m_Scale: {x: 0.125, y: 0.125}
-      m_Offset: {x: 0, y: 0}
-      m_Rotation: 0
-      m_Anchor: 0
-    m_Material: {fileID: 0}
-    m_SubmeshIndex: 0
-    m_ManualUV: 0
-    elementGroup: -1
-    m_TextureGroup: -1
-  - m_Indexes: 100000001100000012000000110000001300000012000000
-    m_SmoothingGroup: 0
-    m_Uv:
-      m_UseWorldSpace: 0
-      m_FlipU: 0
-      m_FlipV: 0
-      m_SwapUV: 0
-      m_Fill: 1
-      m_Scale: {x: 0.125, y: 0.125}
-      m_Offset: {x: 0, y: 0}
-      m_Rotation: 0
-      m_Anchor: 0
-    m_Material: {fileID: 0}
-    m_SubmeshIndex: 0
-    m_ManualUV: 0
-    elementGroup: -1
-    m_TextureGroup: -1
-  - m_Indexes: 140000001500000016000000150000001700000016000000
-    m_SmoothingGroup: 0
-    m_Uv:
-      m_UseWorldSpace: 0
-      m_FlipU: 0
-      m_FlipV: 0
-      m_SwapUV: 0
-      m_Fill: 1
-      m_Scale: {x: 0.125, y: 0.125}
-      m_Offset: {x: 0, y: 0}
-      m_Rotation: 0
-      m_Anchor: 0
-    m_Material: {fileID: 0}
-    m_SubmeshIndex: 0
-    m_ManualUV: 0
-    elementGroup: -1
-    m_TextureGroup: -1
   m_SharedVertices:
-  - m_Vertices: 000000000d00000016000000
-  - m_Vertices: 010000000400000017000000
-  - m_Vertices: 020000000f00000010000000
-  - m_Vertices: 030000000600000011000000
-  - m_Vertices: 050000000800000015000000
-  - m_Vertices: 070000000a00000013000000
-  - m_Vertices: 090000000c00000014000000
-  - m_Vertices: 0b0000000e00000012000000
+  - m_Vertices: 00000000
+  - m_Vertices: 01000000
+  - m_Vertices: 02000000
+  - m_Vertices: 03000000
+  - m_Vertices: 04000000
+  - m_Vertices: 06000000
+  - m_Vertices: 05000000
+  - m_Vertices: 07000000
   m_SharedTextures: []
   m_Positions:
   - {x: -8, y: -1, z: 0.5}
   - {x: 8, y: -1, z: 0.5}
   - {x: -8, y: 8, z: 0.5}
   - {x: 8, y: 8, z: 0.5}
-  - {x: 8, y: -1, z: 0.5}
-  - {x: 8, y: -1, z: 0}
-  - {x: 8, y: 8, z: 0.5}
-  - {x: 8, y: 8, z: 0}
   - {x: 8, y: -1, z: 0}
   - {x: -8, y: -1, z: 0}
   - {x: 8, y: 8, z: 0}
   - {x: -8, y: 8, z: 0}
-  - {x: -8, y: -1, z: 0}
-  - {x: -8, y: -1, z: 0.5}
-  - {x: -8, y: 8, z: 0}
-  - {x: -8, y: 8, z: 0.5}
-  - {x: -8, y: 8, z: 0.5}
-  - {x: 8, y: 8, z: 0.5}
-  - {x: -8, y: 8, z: 0}
-  - {x: 8, y: 8, z: 0}
-  - {x: -8, y: -1, z: 0}
-  - {x: 8, y: -1, z: 0}
-  - {x: -8, y: -1, z: 0.5}
-  - {x: 8, y: -1, z: 0.5}
   m_Textures0:
   - {x: 2, y: -0.125}
   - {x: 0, y: -0.125}
   - {x: 2, y: 1}
   - {x: 0, y: 1}
-  - {x: 0.0625, y: -0.125}
-  - {x: 0, y: -0.125}
-  - {x: 0.0625, y: 1}
-  - {x: 0, y: 1}
   - {x: 2, y: -0.125}
   - {x: 0, y: -0.125}
-  - {x: 2, y: 1}
-  - {x: 0, y: 1}
-  - {x: 0.0625, y: -0.125}
-  - {x: 0, y: -0.125}
-  - {x: 0.0625, y: 1}
-  - {x: 0, y: 1}
-  - {x: 0, y: 1}
-  - {x: 2, y: 1}
-  - {x: 0, y: 0.9375}
-  - {x: 2, y: 0.9375}
-  - {x: 2, y: 0.9375}
-  - {x: 0, y: 0.9375}
   - {x: 2, y: 1}
   - {x: 0, y: 1}
   m_Textures2: []
@@ -1771,26 +1671,10 @@ MonoBehaviour:
   - {x: -1, y: 0, z: 0, w: -1}
   - {x: -1, y: 0, z: 0, w: -1}
   - {x: -1, y: 0, z: 0, w: -1}
-  - {x: 0, y: 0, z: 1, w: -1}
-  - {x: 0, y: 0, z: 1, w: -1}
-  - {x: 0, y: 0, z: 1, w: -1}
-  - {x: 0, y: 0, z: 1, w: -1}
   - {x: 1, y: 0, z: 0, w: -1}
   - {x: 1, y: 0, z: 0, w: -1}
   - {x: 1, y: 0, z: 0, w: -1}
   - {x: 1, y: 0, z: 0, w: -1}
-  - {x: 0, y: 0, z: -1, w: -1}
-  - {x: 0, y: 0, z: -1, w: -1}
-  - {x: 0, y: 0, z: -1, w: -1}
-  - {x: 0, y: 0, z: -1, w: -1}
-  - {x: 1, y: 0, z: 0, w: -1}
-  - {x: 1, y: 0, z: 0, w: -1}
-  - {x: 1, y: 0, z: 0, w: -1}
-  - {x: 1, y: 0, z: 0, w: -1}
-  - {x: -1, y: 0, z: 0, w: -1}
-  - {x: -1, y: 0, z: 0, w: -1}
-  - {x: -1, y: 0, z: 0, w: -1}
-  - {x: -1, y: 0, z: 0, w: -1}
   m_Colors: []
   m_UnwrapParameters:
     m_HardAngle: 88
@@ -1800,7 +1684,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 4572
+  m_VersionIndex: 4576
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -7304,132 +7188,32 @@ MonoBehaviour:
     m_ManualUV: 0
     elementGroup: -1
     m_TextureGroup: -1
-  - m_Indexes: 08000000090000000a000000090000000b0000000a000000
-    m_SmoothingGroup: 0
-    m_Uv:
-      m_UseWorldSpace: 0
-      m_FlipU: 0
-      m_FlipV: 0
-      m_SwapUV: 0
-      m_Fill: 1
-      m_Scale: {x: 0.125, y: 0.125}
-      m_Offset: {x: 0, y: 0}
-      m_Rotation: 0
-      m_Anchor: 0
-    m_Material: {fileID: 0}
-    m_SubmeshIndex: 0
-    m_ManualUV: 0
-    elementGroup: -1
-    m_TextureGroup: -1
-  - m_Indexes: 0c0000000d0000000e0000000d0000000f0000000e000000
-    m_SmoothingGroup: 0
-    m_Uv:
-      m_UseWorldSpace: 0
-      m_FlipU: 0
-      m_FlipV: 0
-      m_SwapUV: 0
-      m_Fill: 1
-      m_Scale: {x: 0.125, y: 0.125}
-      m_Offset: {x: 0, y: 0}
-      m_Rotation: 0
-      m_Anchor: 0
-    m_Material: {fileID: 0}
-    m_SubmeshIndex: 0
-    m_ManualUV: 0
-    elementGroup: -1
-    m_TextureGroup: -1
-  - m_Indexes: 100000001100000012000000110000001300000012000000
-    m_SmoothingGroup: 0
-    m_Uv:
-      m_UseWorldSpace: 0
-      m_FlipU: 0
-      m_FlipV: 0
-      m_SwapUV: 0
-      m_Fill: 1
-      m_Scale: {x: 0.125, y: 0.125}
-      m_Offset: {x: 0, y: 0}
-      m_Rotation: 0
-      m_Anchor: 0
-    m_Material: {fileID: 0}
-    m_SubmeshIndex: 0
-    m_ManualUV: 0
-    elementGroup: -1
-    m_TextureGroup: -1
-  - m_Indexes: 140000001500000016000000150000001700000016000000
-    m_SmoothingGroup: 0
-    m_Uv:
-      m_UseWorldSpace: 0
-      m_FlipU: 0
-      m_FlipV: 0
-      m_SwapUV: 0
-      m_Fill: 1
-      m_Scale: {x: 0.125, y: 0.125}
-      m_Offset: {x: 0, y: 0}
-      m_Rotation: 0
-      m_Anchor: 0
-    m_Material: {fileID: 0}
-    m_SubmeshIndex: 0
-    m_ManualUV: 0
-    elementGroup: -1
-    m_TextureGroup: -1
   m_SharedVertices:
-  - m_Vertices: 000000000d00000016000000
-  - m_Vertices: 010000000400000017000000
-  - m_Vertices: 020000000f00000010000000
-  - m_Vertices: 030000000600000011000000
-  - m_Vertices: 050000000800000015000000
-  - m_Vertices: 070000000a00000013000000
-  - m_Vertices: 090000000c00000014000000
-  - m_Vertices: 0b0000000e00000012000000
+  - m_Vertices: 00000000
+  - m_Vertices: 01000000
+  - m_Vertices: 02000000
+  - m_Vertices: 03000000
+  - m_Vertices: 04000000
+  - m_Vertices: 06000000
+  - m_Vertices: 05000000
+  - m_Vertices: 07000000
   m_SharedTextures: []
   m_Positions:
   - {x: -7.5, y: -1.25, z: 0.25}
   - {x: 7.5, y: -1.25, z: 0.25}
   - {x: -7.5, y: 7.75, z: 0.25}
   - {x: 7.5, y: 7.75, z: 0.25}
-  - {x: 7.5, y: -1.25, z: 0.25}
-  - {x: 7.5, y: -1.25, z: -0.25}
-  - {x: 7.5, y: 7.75, z: 0.25}
-  - {x: 7.5, y: 7.75, z: -0.25}
   - {x: 7.5, y: -1.25, z: -0.25}
   - {x: -7.5, y: -1.25, z: -0.25}
   - {x: 7.5, y: 7.75, z: -0.25}
   - {x: -7.5, y: 7.75, z: -0.25}
-  - {x: -7.5, y: -1.25, z: -0.25}
-  - {x: -7.5, y: -1.25, z: 0.25}
-  - {x: -7.5, y: 7.75, z: -0.25}
-  - {x: -7.5, y: 7.75, z: 0.25}
-  - {x: -7.5, y: 7.75, z: 0.25}
-  - {x: 7.5, y: 7.75, z: 0.25}
-  - {x: -7.5, y: 7.75, z: -0.25}
-  - {x: 7.5, y: 7.75, z: -0.25}
-  - {x: -7.5, y: -1.25, z: -0.25}
-  - {x: 7.5, y: -1.25, z: -0.25}
-  - {x: -7.5, y: -1.25, z: 0.25}
-  - {x: 7.5, y: -1.25, z: 0.25}
   m_Textures0:
   - {x: 1.875, y: -0.125}
   - {x: 0, y: -0.125}
   - {x: 1.875, y: 1}
   - {x: 0, y: 1}
-  - {x: 0.0625, y: -0.125}
-  - {x: 0, y: -0.125}
-  - {x: 0.0625, y: 1}
-  - {x: 0, y: 1}
   - {x: 1.875, y: -0.125}
   - {x: 0, y: -0.125}
-  - {x: 1.875, y: 1}
-  - {x: 0, y: 1}
-  - {x: 0.0625, y: -0.125}
-  - {x: 0, y: -0.125}
-  - {x: 0.0625, y: 1}
-  - {x: 0, y: 1}
-  - {x: 0, y: 1}
-  - {x: 1.875, y: 1}
-  - {x: 0, y: 0.9375}
-  - {x: 1.875, y: 0.9375}
-  - {x: 1.875, y: 0.9375}
-  - {x: 0, y: 0.9375}
   - {x: 1.875, y: 1}
   - {x: 0, y: 1}
   m_Textures2: []
@@ -7439,26 +7223,10 @@ MonoBehaviour:
   - {x: -1, y: 0, z: 0, w: -1}
   - {x: -1, y: 0, z: 0, w: -1}
   - {x: -1, y: 0, z: 0, w: -1}
-  - {x: 0, y: 0, z: 1, w: -1}
-  - {x: 0, y: 0, z: 1, w: -1}
-  - {x: 0, y: 0, z: 1, w: -1}
-  - {x: 0, y: 0, z: 1, w: -1}
   - {x: 1, y: 0, z: 0, w: -1}
   - {x: 1, y: 0, z: 0, w: -1}
   - {x: 1, y: 0, z: 0, w: -1}
   - {x: 1, y: 0, z: 0, w: -1}
-  - {x: 0, y: 0, z: -1, w: -1}
-  - {x: 0, y: 0, z: -1, w: -1}
-  - {x: 0, y: 0, z: -1, w: -1}
-  - {x: 0, y: 0, z: -1, w: -1}
-  - {x: 1, y: 0, z: 0, w: -1}
-  - {x: 1, y: 0, z: 0, w: -1}
-  - {x: 1, y: 0, z: 0, w: -1}
-  - {x: 1, y: 0, z: 0, w: -1}
-  - {x: -1, y: 0, z: 0, w: -1}
-  - {x: -1, y: 0, z: 0, w: -1}
-  - {x: -1, y: 0, z: 0, w: -1}
-  - {x: -1, y: 0, z: 0, w: -1}
   m_Colors: []
   m_UnwrapParameters:
     m_HardAngle: 88
@@ -7468,7 +7236,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 5264
+  m_VersionIndex: 5268
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []

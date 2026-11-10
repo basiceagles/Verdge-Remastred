@@ -137,9 +137,10 @@ Shader "Distance Dither Fog/Animated"
             // URP keywords
             // ------------------------------------------------------------
 
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS_SCREEN
+            // One 4-option directive instead of three separate binary
+            // directives. This is how URP's own Lit shader declares
+            // main light shadows: 4 combinations instead of 8.
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
 
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
 
@@ -157,7 +158,11 @@ Shader "Distance Dither Fog/Animated"
             // Unity 6 URP Forward+ / clustered lighting.
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 
-            #pragma multi_compile_fog
+            // multi_compile_fog is intentionally NOT declared.
+            //
+            // This shader never applies Unity fog: inputData.fogCoord
+            // is always 0 and MixFog() is never called. The fog
+            // keywords only compiled extra identical variants.
 
             #pragma multi_compile_instancing
 
@@ -166,12 +171,15 @@ Shader "Distance Dither Fog/Animated"
             // Material keywords
             // ------------------------------------------------------------
 
+            // Only keywords actually #ifdef'd in this pass are
+            // declared. _METALLICSPECGLOSSMAP, _SPECULARHIGHLIGHTS_OFF
+            // and _ENVIRONMENTREFLECTIONS_OFF were declared but never
+            // referenced anywhere in the code, multiplying the
+            // variant count by 8 for no visual change.
+
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma shader_feature_local_fragment _NORMALMAP
-            #pragma shader_feature_local_fragment _METALLICSPECGLOSSMAP
             #pragma shader_feature_local_fragment _OCCLUSIONMAP
-            #pragma shader_feature_local_fragment _SPECULARHIGHLIGHTS_OFF
-            #pragma shader_feature_local_fragment _ENVIRONMENTREFLECTIONS_OFF
 
 
             // ------------------------------------------------------------

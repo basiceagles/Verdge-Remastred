@@ -18,7 +18,9 @@ public class LevelGenerator : MonoBehaviour
         RedEye,
         RedWalls,
         Platforms,
-        NodeExchanger
+        NodeExchanger,
+        CornerLeft,
+        CornerRight
     }
 
     public enum DifficultyType
@@ -107,6 +109,10 @@ public class LevelGenerator : MonoBehaviour
     public int platformsChance = 25;
     [Range(0, 100)]
     public int nodeExchangerChance = 25;
+    [Range(0, 100)]
+    public int cornerLeftChance = 25;
+    [Range(0, 100)]
+    public int cornerRightChance = 25;
 
     [Header("Generation Settings")]
     public int numberOfLevels = 4;
@@ -128,9 +134,18 @@ public class LevelGenerator : MonoBehaviour
     [Header("Generated Levels")]
     public List<GameObject> generatedLevels = new List<GameObject>();
 
+    private enum CornerDirection
+    {
+        None,
+        Left,
+        Right
+    }
+
     private bool isInClosedSection = false;
     private int closedRoomsSpawned = 0;
     private int currentLevelIndex = 0;
+    private CornerDirection lastCornerDirection = CornerDirection.None;
+    private LevelData lastSelectedLevelData;
 
     private bool isInRunnerSection = false;
     private int runnerRoomsSpawned = 0;
@@ -218,6 +233,8 @@ public class LevelGenerator : MonoBehaviour
         runnerRoomsRequired = 0;
         hasSpawnedStartClosedRoom = false;
         currentLevelIndex = 0;
+        lastCornerDirection = CornerDirection.None;
+        lastSelectedLevelData = null;
 
         GameObject startRoom = startRoomPrefab;
         startRoom.name = "StartRoom";
@@ -232,13 +249,12 @@ public class LevelGenerator : MonoBehaviour
             generatedLevels.Add(startRoom);
         }
 
-        Transform previousEndPoint = FindEndPoint(startRoom);
-        Vector3 currentEndPosition = previousEndPoint.position;
+        Transform currentEnd = FindEndPoint(startRoom);
 
-        GameObject afterStartRoomInstance = SpawnExtraRoom(afterStartRoom, "AfterStartRoom", currentEndPosition);
+        GameObject afterStartRoomInstance = SpawnLevelAligned(afterStartRoom, "AfterStartRoom", currentEnd);
         if (afterStartRoomInstance != null)
         {
-            currentEndPosition = FindEndPoint(afterStartRoomInstance).position;
+            currentEnd = FindEndPoint(afterStartRoomInstance);
         }
 
         for (int i = 0; i < numberOfLevels; i++)
@@ -252,54 +268,36 @@ public class LevelGenerator : MonoBehaviour
                 break;
             }
 
-            GameObject level = Instantiate(randomLevelPrefab, currentEndPosition, Quaternion.identity);
-            level.name = $"Level_{i + 1}";
+            LevelType spawnedType = lastSelectedLevelData != null ? lastSelectedLevelData.levelType : LevelType.Standard;
 
-            Transform levelStartPoint = FindStartPoint(level);
-            
-            Vector3 moveOffset = currentEndPosition - levelStartPoint.position;
-            level.transform.position += moveOffset;
-
-            if (enableDynamicBatching)
+            GameObject level = SpawnLevelAligned(randomLevelPrefab, $"Level_{i + 1}", currentEnd);
+            if (level == null)
             {
-                OptimizeForBatching(level);
+                break;
             }
 
-            generatedLevels.Add(level);
+            TrackCornerDirection(spawnedType);
 
-            currentEndPosition = FindEndPoint(level).position;
+            currentEnd = FindEndPoint(level);
         }
 
         if (isInRunnerSection)
         {
-            SpawnRunnerEndRoom(ref currentEndPosition);
+            SpawnRunnerEndRoom(ref currentEnd);
         }
 
         if (isInClosedSection)
         {
-            SpawnEndClosedRoom(ref currentEndPosition);
+            SpawnEndClosedRoom(ref currentEnd);
         }
 
-        GameObject beforeStartRoomInstance = SpawnExtraRoom(beforeStartRoom, "BeforeStartRoom", currentEndPosition);
+        GameObject beforeStartRoomInstance = SpawnLevelAligned(beforeStartRoom, "BeforeStartRoom", currentEnd);
         if (beforeStartRoomInstance != null)
         {
-            currentEndPosition = FindEndPoint(beforeStartRoomInstance).position;
+            currentEnd = FindEndPoint(beforeStartRoomInstance);
         }
 
-        GameObject endRoomPrefabInstance = Instantiate(endRoomPrefab, currentEndPosition, Quaternion.identity);
-        endRoomPrefabInstance.name = "EndRoom";
-
-        Transform endRoomStart = FindStartPoint(endRoomPrefabInstance);
-        
-        Vector3 endRoomOffset = currentEndPosition - endRoomStart.position;
-        endRoomPrefabInstance.transform.position += endRoomOffset;
-
-        if (enableDynamicBatching)
-        {
-            OptimizeForBatching(endRoomPrefabInstance);
-        }
-
-        generatedLevels.Add(endRoomPrefabInstance);
+        SpawnLevelAligned(endRoomPrefab, "EndRoom", currentEnd);
 
         if (enableDynamicBatching)
         {
@@ -307,28 +305,58 @@ public class LevelGenerator : MonoBehaviour
         }
     }
 
-    private GameObject SpawnExtraRoom(GameObject prefab, string roomName, Vector3 spawnPosition)
+    private GameObject SpawnLevelAligned(GameObject prefab, string levelName, Transform connectTo)
     {
-        if (prefab == null)
+        if (prefab == null || connectTo == null)
         {
             return null;
         }
 
-        GameObject room = Instantiate(prefab, spawnPosition, Quaternion.identity);
-        room.name = roomName;
+        GameObject level = Instantiate(prefab, connectTo.position, Quaternion.identity);
+        level.name = levelName;
 
-        Transform roomStart = FindStartPoint(room);
-        Vector3 offset = spawnPosition - roomStart.position;
-        room.transform.position += offset;
+        Transform levelStart = FindStartPoint(level);
+
+        // The Start point's rotation relative to the level root. A corner
+        // prefab rotates its End point, so the next level must inherit that
+        // rotation instead of always spawning with identity rotation.
+        Quaternion startRelativeRotation = Quaternion.Inverse(level.transform.rotation) * levelStart.rotation;
+
+        level.transform.rotation = connectTo.rotation * Quaternion.Inverse(startRelativeRotation);
+
+        // Recalculate the Start position after rotating, then move the level
+        // so its Start point sits exactly on the previous End point.
+        levelStart = FindStartPoint(level);
+        Vector3 positionOffset = connectTo.position - levelStart.position;
+        level.transform.position += positionOffset;
 
         if (enableDynamicBatching)
         {
-            OptimizeForBatching(room);
+            OptimizeForBatching(level);
         }
 
-        generatedLevels.Add(room);
+        generatedLevels.Add(level);
 
-        return room;
+        return level;
+    }
+
+    private static CornerDirection GetCornerDirection(LevelType levelType)
+    {
+        switch (levelType)
+        {
+            case LevelType.CornerLeft: return CornerDirection.Left;
+            case LevelType.CornerRight: return CornerDirection.Right;
+            default: return CornerDirection.None;
+        }
+    }
+
+    private void TrackCornerDirection(LevelType levelType)
+    {
+        CornerDirection direction = GetCornerDirection(levelType);
+        if (direction != CornerDirection.None)
+        {
+            lastCornerDirection = direction;
+        }
     }
 
     private void OptimizeForBatching(GameObject level)
@@ -374,6 +402,8 @@ public class LevelGenerator : MonoBehaviour
 
     private GameObject GetRandomLevelPrefab()
     {
+        lastSelectedLevelData = null;
+
         if (isInRunnerSection)
         {
             return GetRunnerRoomPrefab();
@@ -500,25 +530,41 @@ public class LevelGenerator : MonoBehaviour
             return null;
         }
 
-        List<GameObject> weightedPrefabs = new List<GameObject>();
+        List<LevelData> weightedPrefabs = new List<LevelData>();
         foreach (LevelData levelData in levelList)
         {
+            if (levelData == null || levelData.levelPrefab == null)
+            {
+                continue;
+            }
+
+            CornerDirection cornerDirection = GetCornerDirection(levelData.levelType);
+            if (cornerDirection != CornerDirection.None && cornerDirection == lastCornerDirection)
+            {
+                // The next corner must turn the opposite way, otherwise the
+                // path can double back and intersect itself.
+                continue;
+            }
+
             int spawnChance = GetSpawnChanceForLevelType(levelData.levelType);
             if (spawnChance > 0)
             {
                 for (int i = 0; i < spawnChance; i++)
                 {
-                    weightedPrefabs.Add(levelData.levelPrefab);
+                    weightedPrefabs.Add(levelData);
                 }
             }
         }
 
         if (weightedPrefabs.Count == 0)
         {
+            Debug.LogWarning($"LevelGenerator: no available prefabs for '{type}'. Check spawn chances and make sure both CornerLeft and CornerRight prefabs are present if you use corners.");
             return null;
         }
 
-        return weightedPrefabs[Random.Range(0, weightedPrefabs.Count)];
+        LevelData selectedLevel = weightedPrefabs[Random.Range(0, weightedPrefabs.Count)];
+        lastSelectedLevelData = selectedLevel;
+        return selectedLevel.levelPrefab;
     }
 
     private int GetSpawnChanceForLevelType(LevelType levelType)
@@ -537,6 +583,8 @@ public class LevelGenerator : MonoBehaviour
             case LevelType.RedWalls: return redWallsChance;
             case LevelType.Platforms: return platformsChance;
             case LevelType.NodeExchanger: return nodeExchangerChance;
+            case LevelType.CornerLeft: return cornerLeftChance;
+            case LevelType.CornerRight: return cornerRightChance;
             default: return 25;
         }
     }
@@ -661,53 +709,31 @@ public class LevelGenerator : MonoBehaviour
         return runnerEndPrefabs[Random.Range(0, runnerEndPrefabs.Length)];
     }
 
-    private void SpawnEndClosedRoom(ref Vector3 currentEndPosition)
+    private void SpawnEndClosedRoom(ref Transform currentEnd)
     {
         if (endClosedRoom != null)
         {
-            GameObject level = Instantiate(endClosedRoom, currentEndPosition, Quaternion.identity);
-            level.name = $"Level_ClosedEnd_{currentLevelIndex}";
-
-            Transform endRoomStart = FindStartPoint(level);
-            
-            Vector3 offset = currentEndPosition - endRoomStart.position;
-            level.transform.position += offset;
-
-            if (enableDynamicBatching)
+            GameObject level = SpawnLevelAligned(endClosedRoom, $"Level_ClosedEnd_{currentLevelIndex}", currentEnd);
+            if (level != null)
             {
-                OptimizeForBatching(level);
+                currentEnd = FindEndPoint(level);
             }
-
-            generatedLevels.Add(level);
-
-            currentEndPosition = FindEndPoint(level).position;
         }
 
         isInClosedSection = false;
         hasSpawnedStartClosedRoom = false;
     }
 
-    private void SpawnRunnerEndRoom(ref Vector3 currentEndPosition)
+    private void SpawnRunnerEndRoom(ref Transform currentEnd)
     {
         GameObject runnerEndPrefab = GetRandomRunnerEndPrefab();
         if (runnerEndPrefab != null)
         {
-            GameObject level = Instantiate(runnerEndPrefab, currentEndPosition, Quaternion.identity);
-            level.name = $"Level_RunnerEnd_{currentLevelIndex}";
-
-            Transform endRoomStart = FindStartPoint(level);
-            
-            Vector3 offset = currentEndPosition - endRoomStart.position;
-            level.transform.position += offset;
-
-            if (enableDynamicBatching)
+            GameObject level = SpawnLevelAligned(runnerEndPrefab, $"Level_RunnerEnd_{currentLevelIndex}", currentEnd);
+            if (level != null)
             {
-                OptimizeForBatching(level);
+                currentEnd = FindEndPoint(level);
             }
-
-            generatedLevels.Add(level);
-
-            currentEndPosition = FindEndPoint(level).position;
         }
 
         isInRunnerSection = false;
@@ -767,25 +793,28 @@ public class LevelGenerator : MonoBehaviour
         runnerRoomsRequired = 0;
         hasSpawnedStartClosedRoom = false;
         currentLevelIndex = 0;
+        lastCornerDirection = CornerDirection.None;
+        lastSelectedLevelData = null;
 
-        GameObject currentLevel = startRoomPrefab;
-        currentLevel.name = "StartRoom";
+        GameObject startRoom = startRoomPrefab;
+        startRoom.name = "StartRoom";
 
         if (enableDynamicBatching)
         {
-            OptimizeForBatching(currentLevel);
+            OptimizeForBatching(startRoom);
         }
 
-        if (!generatedLevels.Contains(currentLevel))
+        if (!generatedLevels.Contains(startRoom))
         {
-            generatedLevels.Add(currentLevel);
+            generatedLevels.Add(startRoom);
         }
 
-        Transform afterStartEnd = FindEndPoint(currentLevel);
-        GameObject afterStartRoomInstance = SpawnExtraRoom(afterStartRoom, "AfterStartRoom", afterStartEnd.position);
+        Transform currentEnd = FindEndPoint(startRoom);
+
+        GameObject afterStartRoomInstance = SpawnLevelAligned(afterStartRoom, "AfterStartRoom", currentEnd);
         if (afterStartRoomInstance != null)
         {
-            currentLevel = afterStartRoomInstance;
+            currentEnd = FindEndPoint(afterStartRoomInstance);
         }
 
         for (int i = 0; i < numberOfLevels; i++)
@@ -798,95 +827,45 @@ public class LevelGenerator : MonoBehaviour
                 break;
             }
 
-            Transform currentEnd = FindEndPoint(currentLevel);
+            LevelType spawnedType = lastSelectedLevelData != null ? lastSelectedLevelData.levelType : LevelType.Standard;
 
-            GameObject newLevel = Instantiate(randomPrefab, currentEnd.position, Quaternion.identity);
-            newLevel.name = $"Level_{i + 1}";
-
-            Transform newLevelStart = FindStartPoint(newLevel);
-            
-            Vector3 offset = currentEnd.position - newLevelStart.position;
-            newLevel.transform.position += offset;
-
-            if (enableDynamicBatching)
+            GameObject newLevel = SpawnLevelAligned(randomPrefab, $"Level_{i + 1}", currentEnd);
+            if (newLevel == null)
             {
-                OptimizeForBatching(newLevel);
+                break;
             }
 
-            generatedLevels.Add(newLevel);
+            TrackCornerDirection(spawnedType);
 
-            currentLevel = newLevel;
+            currentEnd = FindEndPoint(newLevel);
         }
 
         if (isInClosedSection)
         {
-            Transform lastEnd = FindEndPoint(currentLevel);
-            if (endClosedRoom != null)
+            GameObject closedEnd = SpawnLevelAligned(endClosedRoom, "Level_ClosedEnd_Final", currentEnd);
+            if (closedEnd != null)
             {
-                GameObject closedEnd = Instantiate(endClosedRoom, lastEnd.position, Quaternion.identity);
-                closedEnd.name = "Level_ClosedEnd_Final";
-
-                Transform endRoomStart = FindStartPoint(closedEnd);
-                
-                Vector3 offset = lastEnd.position - endRoomStart.position;
-                closedEnd.transform.position += offset;
-
-                if (enableDynamicBatching)
-                {
-                    OptimizeForBatching(closedEnd);
-                }
-
-                generatedLevels.Add(closedEnd);
-                currentLevel = closedEnd;
+                currentEnd = FindEndPoint(closedEnd);
             }
         }
 
         if (isInRunnerSection)
         {
-            Transform lastEnd = FindEndPoint(currentLevel);
             GameObject runnerEndPrefab = GetRandomRunnerEndPrefab();
-            if (runnerEndPrefab != null)
+            GameObject runnerEnd = SpawnLevelAligned(runnerEndPrefab, "Level_RunnerEnd_Final", currentEnd);
+            if (runnerEnd != null)
             {
-                GameObject runnerEnd = Instantiate(runnerEndPrefab, lastEnd.position, Quaternion.identity);
-                runnerEnd.name = "Level_RunnerEnd_Final";
-
-                Transform runnerEndStart = FindStartPoint(runnerEnd);
-                
-                Vector3 offset = lastEnd.position - runnerEndStart.position;
-                runnerEnd.transform.position += offset;
-
-                if (enableDynamicBatching)
-                {
-                    OptimizeForBatching(runnerEnd);
-                }
-
-                generatedLevels.Add(runnerEnd);
-                currentLevel = runnerEnd;
+                currentEnd = FindEndPoint(runnerEnd);
             }
         }
 
-        Transform beforeStartEnd = FindEndPoint(currentLevel);
-        GameObject beforeStartRoomInstance = SpawnExtraRoom(beforeStartRoom, "BeforeStartRoom", beforeStartEnd.position);
+        GameObject beforeStartRoomInstance = SpawnLevelAligned(beforeStartRoom, "BeforeStartRoom", currentEnd);
         if (beforeStartRoomInstance != null)
         {
-            currentLevel = beforeStartRoomInstance;
+            currentEnd = FindEndPoint(beforeStartRoomInstance);
         }
 
-        Transform finalEnd = FindEndPoint(currentLevel);
-        GameObject finalEndRoom = Instantiate(endRoomPrefab, finalEnd.position, Quaternion.identity);
-        finalEndRoom.name = "EndRoom";
-
-        Transform endRoomStartPoint = FindStartPoint(finalEndRoom);
-        
-        Vector3 endRoomOffset = finalEnd.position - endRoomStartPoint.position;
-        finalEndRoom.transform.position += endRoomOffset;
-
-        if (enableDynamicBatching)
-        {
-            OptimizeForBatching(finalEndRoom);
-        }
-
-        generatedLevels.Add(finalEndRoom);
+        SpawnLevelAligned(endRoomPrefab, "EndRoom", currentEnd);
     }
 
     private Transform FindStartPoint(GameObject levelObject)
