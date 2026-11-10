@@ -11,6 +11,10 @@ public class MusicManager : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip[] audioClips;
 
+    [Header("Reverb Zones")]
+    [Tooltip("When enabled, music reacts to Audio Reverb Zones. The fixed AudioReverbFilter is disabled so it cannot mask the zone reverb.")]
+    [SerializeField] private bool reactToReverbZones = false;
+
     [Header("Volume Settings")]
     [SerializeField] private float maxVolume = 1.0f;
     [SerializeField] private float fadeInDuration = 2.0f;
@@ -68,6 +72,7 @@ public class MusicManager : MonoBehaviour
         echoFilter = GetComponent<AudioEchoFilter>();
 
         CaptureStopSettings();
+        ApplyReverbZoneMode();
         ApplyPlaybackEffects();
 
         musicPlayingUI = GameObject.Find("MusicPlayingUI");
@@ -122,6 +127,7 @@ public class MusicManager : MonoBehaviour
 
         if (audioSource != null)
         {
+            ApplyReverbZoneMode();
             ApplyPlaybackEffects();
 
             audioSource.clip = audioClips[randomIndex];
@@ -236,9 +242,10 @@ public class MusicManager : MonoBehaviour
     {
         if (reverbFilter != null)
         {
-            reverbFilter.enabled = usePlaybackReverb;
+            // A fixed reverb filter overrides reverb zones, so keep it off when zones are used.
+            reverbFilter.enabled = usePlaybackReverb && !reactToReverbZones;
 
-            if (usePlaybackReverb)
+            if (reverbFilter.enabled)
             {
                 reverbFilter.dryLevel = playbackReverbDryLevel;
                 reverbFilter.reverbLevel = playbackReverbLevel;
@@ -266,9 +273,14 @@ public class MusicManager : MonoBehaviour
 
         if (reverbFilter != null)
         {
-            reverbFilter.enabled = true;
-            reverbFilter.dryLevel = stopReverbDryLevel;
-            reverbFilter.reverbLevel = stopReverbLevel;
+            // Let the reverb zone supply the tail when zone reverb is enabled.
+            reverbFilter.enabled = !reactToReverbZones;
+
+            if (reverbFilter.enabled)
+            {
+                reverbFilter.dryLevel = stopReverbDryLevel;
+                reverbFilter.reverbLevel = stopReverbLevel;
+            }
         }
 
         if (echoFilter != null)
@@ -277,6 +289,16 @@ public class MusicManager : MonoBehaviour
             echoFilter.wetMix = stopEchoWetMix;
             echoFilter.dryMix = stopEchoDryMix;
         }
+    }
+
+    private void ApplyReverbZoneMode()
+    {
+        if (audioSource == null) return;
+
+        // Reverb zones affect 2D and 3D sources alike; the source just needs to be
+        // allowed to receive them. The fixed AudioReverbFilter is disabled separately
+        // in ApplyPlaybackEffects/ApplyStopEffects so it cannot mask the zone reverb.
+        audioSource.bypassReverbZones = !reactToReverbZones;
     }
 
     private int GetRandomClipIndex()
@@ -349,5 +371,18 @@ public class MusicManager : MonoBehaviour
     public bool IsPlaying()
     {
         return audioSource != null && audioSource.isPlaying;
+    }
+
+    public bool ReactToReverbZones
+    {
+        get { return reactToReverbZones; }
+        set
+        {
+            if (reactToReverbZones == value) return;
+
+            reactToReverbZones = value;
+            ApplyReverbZoneMode();
+            ApplyPlaybackEffects();
+        }
     }
 }

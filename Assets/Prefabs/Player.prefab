@@ -188,6 +188,7 @@ GameObject:
   - component: {fileID: 1127725323921751394}
   - component: {fileID: 5498295218500006751}
   - component: {fileID: 5343795084063285428}
+  - component: {fileID: 8654705756293914284}
   m_Layer: 9
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -372,6 +373,29 @@ MonoBehaviour:
   dampingSpeed: 1
   multiplier: 2
   earthquakeAS: {fileID: 0}
+--- !u!164 &8654705756293914284
+AudioReverbFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3995739408171395504}
+  m_Enabled: 1
+  m_DryLevel: 0
+  m_Room: -10000
+  m_RoomHF: -10000
+  m_DecayTime: 1
+  m_DecayHFRatio: 1
+  m_ReflectionsLevel: -2602
+  m_ReverbLevel: 200
+  m_ReverbDelay: 0.011
+  m_Diffusion: 0
+  m_Density: 0
+  m_HFReference: 5000
+  m_RoomLF: 0
+  m_LFReference: 250
+  m_ReflectionsDelay: 0
+  m_ReverbPreset: 0
 --- !u!1 &7271947992058994113
 GameObject:
   m_ObjectHideFlags: 0
