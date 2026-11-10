@@ -189,6 +189,7 @@ GameObject:
   - component: {fileID: 5498295218500006751}
   - component: {fileID: 5343795084063285428}
   - component: {fileID: 8654705756293914284}
+  - component: {fileID: 6512297083758934294}
   m_Layer: 9
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -396,6 +397,22 @@ AudioReverbFilter:
   m_LFReference: 250
   m_ReflectionsDelay: 0
   m_ReverbPreset: 0
+--- !u!114 &6512297083758934294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3995739408171395504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93b93c2be4e7d1d4e82a8b0558cc3967, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  occlusionLayers:
+    serializedVersion: 2
+    m_Bits: 8192
+  maxDistance: 180
 --- !u!1 &7271947992058994113
 GameObject:
   m_ObjectHideFlags: 0
