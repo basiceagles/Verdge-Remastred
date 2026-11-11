@@ -2274,6 +2274,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 649058147}
     - target: {fileID: 1203374824951038189, guid: ee40c0729d4bbfc4d8863f9f8ca5be32, type: 3}
+      propertyPath: speedTextToggle
+      value: 
+      objectReference: {fileID: 1553759201}
+    - target: {fileID: 1203374824951038189, guid: ee40c0729d4bbfc4d8863f9f8ca5be32, type: 3}
       propertyPath: toggleSubtitles
       value: 
       objectReference: {fileID: 246854871}
@@ -3085,25 +3089,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 625903143}
     m_Modifications:
-    - target: {fileID: 909673252844642892, guid: 6f6e891a411e9da40bea0afcf70b5c1a, type: 3}
-      propertyPath: usePlaybackEcho
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 909673252844642892, guid: 6f6e891a411e9da40bea0afcf70b5c1a, type: 3}
-      propertyPath: reactToReverbZones
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 909673252844642892, guid: 6f6e891a411e9da40bea0afcf70b5c1a, type: 3}
-      propertyPath: audioClips.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 909673252844642892, guid: 6f6e891a411e9da40bea0afcf70b5c1a, type: 3}
-      propertyPath: 'audioClips.Array.data[0]'
-      value: 
-      objectReference: {fileID: 8300000, guid: cb3246a9458665c48abe66f6bbcaecd0, type: 3}
     - target: {fileID: 1168347863072719463, guid: 6f6e891a411e9da40bea0afcf70b5c1a, type: 3}
-      propertyPath: reverbZoneMixCustomCurve.m_Curve.Array.data[0].value
+      propertyPath: MaxDistance
+      value: 1.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 1168347863072719463, guid: 6f6e891a411e9da40bea0afcf70b5c1a, type: 3}
+      propertyPath: rolloffMode
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1168347863072719463, guid: 6f6e891a411e9da40bea0afcf70b5c1a, type: 3}
+      propertyPath: DopplerLevel
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1168347863072719463, guid: 6f6e891a411e9da40bea0afcf70b5c1a, type: 3}
+      propertyPath: spreadCustomCurve.m_Curve.Array.data[0].value
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1168347863072719463, guid: 6f6e891a411e9da40bea0afcf70b5c1a, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4815893938976033048, guid: 6f6e891a411e9da40bea0afcf70b5c1a, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5586,6 +5590,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 4988897171771829068, guid: 3c92ae09bd9564e42b827ec9a73df8e2, type: 3}
   m_PrefabInstance: {fileID: 7397253549248610090}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1553759201 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7463381213514164497, guid: 3c92ae09bd9564e42b827ec9a73df8e2, type: 3}
+  m_PrefabInstance: {fileID: 7397253549248610090}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!224 &1583977182 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 665731358309574421, guid: 88a232df093709a46ab1e031eb0da615, type: 3}
@@ -7214,6 +7229,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BlackBackScreen
       objectReference: {fileID: 0}
+    - target: {fileID: 3088355691250204105, guid: 436f018c1d8cb55428f63eec9a424cf2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8159671632801250300, guid: 436f018c1d8cb55428f63eec9a424cf2, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -7608,6 +7627,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 88a232df093709a46ab1e031eb0da615, type: 3}
+--- !u!114 &3722455680069344038 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3600880074126788516, guid: 88a232df093709a46ab1e031eb0da615, type: 3}
+  m_PrefabInstance: {fileID: 3722455680069344037}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &3845690544236967182
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7786,7 +7816,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145485509528650296, guid: f8b6b54f65c00f04088ba7d675625dd6, type: 3}
       propertyPath: easyLevels.Array.size
-      value: 4
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 7145485509528650296, guid: f8b6b54f65c00f04088ba7d675625dd6, type: 3}
       propertyPath: closedLevels.Array.size
@@ -7810,7 +7840,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7145485509528650296, guid: f8b6b54f65c00f04088ba7d675625dd6, type: 3}
       propertyPath: easyLevels.Array.data[4].levelType
-      value: 12
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7145485509528650296, guid: f8b6b54f65c00f04088ba7d675625dd6, type: 3}
+      propertyPath: easyLevels.Array.data[5].levelType
+      value: 13
       objectReference: {fileID: 0}
     - target: {fileID: 7145485509528650296, guid: f8b6b54f65c00f04088ba7d675625dd6, type: 3}
       propertyPath: easyLevels.Array.data[0].levelPrefab
@@ -7827,11 +7861,15 @@ PrefabInstance:
     - target: {fileID: 7145485509528650296, guid: f8b6b54f65c00f04088ba7d675625dd6, type: 3}
       propertyPath: easyLevels.Array.data[3].levelPrefab
       value: 
-      objectReference: {fileID: 6969569272398446975, guid: 79ddef704dd5df84987aaadaea43385a, type: 3}
+      objectReference: {fileID: 6969569272398446975, guid: 7d3620481215daf438c58f88347ef519, type: 3}
     - target: {fileID: 7145485509528650296, guid: f8b6b54f65c00f04088ba7d675625dd6, type: 3}
       propertyPath: easyLevels.Array.data[4].levelPrefab
       value: 
-      objectReference: {fileID: 353896480241178801, guid: 2b917d4be490f354d84c497949915d7e, type: 3}
+      objectReference: {fileID: 6969569272398446975, guid: b97215c2205aa6d4d891b5836895387a, type: 3}
+    - target: {fileID: 7145485509528650296, guid: f8b6b54f65c00f04088ba7d675625dd6, type: 3}
+      propertyPath: easyLevels.Array.data[5].levelPrefab
+      value: 
+      objectReference: {fileID: 6969569272398446975, guid: 7d3620481215daf438c58f88347ef519, type: 3}
     - target: {fileID: 8057010321532092635, guid: f8b6b54f65c00f04088ba7d675625dd6, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -8135,6 +8173,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
       propertyPath: speedText
+      value: 
+      objectReference: {fileID: 3722455680069344038}
+    - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
+      propertyPath: speedTextUI
       value: 
       objectReference: {fileID: 415036909}
     - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}

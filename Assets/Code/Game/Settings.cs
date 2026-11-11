@@ -58,6 +58,7 @@ public class Settings : MonoBehaviour
     public Toggle toggleSubtitles;
     public Toggle fpsCounterToggle;
     public GameObject fpsCounterLabel;
+    public Toggle speedTextToggle;
     public TMPro.TMP_Dropdown languageDropdown;
     public TMPro.TMP_Dropdown antiAliasingDropdown;
     public Slider brightnessSlider;
@@ -123,6 +124,8 @@ public class Settings : MonoBehaviour
 
     [Header("Other Settings")]
     private GameObject fpsCounterTarget;
+    private TMPro.TMP_Text speedTextTarget;
+    private TMPro.TMP_Text speedTextUITarget;
     private UniversalAdditionalCameraData cameraData;
 
     #endregion
@@ -181,6 +184,19 @@ public class Settings : MonoBehaviour
         if (fpsCounterTarget == null)
         {
             Debug.LogWarning("Settings: FpsCounterUI not found in the scene.");
+        }
+
+        ResolveSpeedTextTarget();
+        ResolveSpeedTextUITarget();
+
+        if (speedTextTarget == null && !isMainMenu)
+        {
+            Debug.LogWarning("Settings: SpeedText not found in the scene.");
+        }
+
+        if (speedTextUITarget == null && !isMainMenu)
+        {
+            Debug.LogWarning("Settings: SpeedTextUI not found in the scene.");
         }
 
         if (mainCamera != null)
@@ -311,6 +327,11 @@ public class Settings : MonoBehaviour
         {
             nextDisplayCheckTime = Time.unscaledTime + 1f;
             CheckForDisplayChanges();
+
+            // Settings persists via DontDestroyOnLoad, so re-resolve the
+            // scene-local speed labels and re-apply the saved state.
+            ResolveSpeedTextTarget();
+            ResolveSpeedTextUITarget();
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -565,6 +586,10 @@ public class Settings : MonoBehaviour
         if (fpsCounterToggle != null) fpsCounterToggle.SetIsOnWithoutNotify(fpsEnabled);
         SetFpsCounter(fpsEnabled);
 
+        bool speedTextEnabled = PlayerPrefs.GetInt("SpeedText", 1) == 1;
+        if (speedTextToggle != null) speedTextToggle.SetIsOnWithoutNotify(speedTextEnabled);
+        SetSpeedText(speedTextEnabled);
+
         bool shakeEnabled = PlayerPrefs.GetInt("ShakeCamera", 1) == 1;
         if (toggleShakeCamera != null) toggleShakeCamera.SetIsOnWithoutNotify(shakeEnabled);
         SetCameraShake(shakeEnabled);
@@ -624,6 +649,7 @@ public class Settings : MonoBehaviour
         if (toggleCameraSpeedZoom != null) toggleCameraSpeedZoom.onValueChanged.AddListener(SetCameraSpeedZoom);
         if (toggleCameraTilt != null) toggleCameraTilt.onValueChanged.AddListener(SetCameraTilt);
         if (toggleSubtitles != null) toggleSubtitles.onValueChanged.AddListener(SetSubtitles);
+        if (speedTextToggle != null) speedTextToggle.onValueChanged.AddListener(SetSpeedText);
         if (languageDropdown != null) languageDropdown.onValueChanged.AddListener(SetLanguage);
     }
 
@@ -771,6 +797,7 @@ public class Settings : MonoBehaviour
         if (toggleCameraSpeedZoom != null) PlayerPrefs.SetInt("CameraSpeedZoom", toggleCameraSpeedZoom.isOn ? 1 : 0);
         if (toggleCameraTilt != null) PlayerPrefs.SetInt("CameraTilt", toggleCameraTilt.isOn ? 1 : 0);
         if (toggleSubtitles != null) PlayerPrefs.SetInt("Subtitles", toggleSubtitles.isOn ? 1 : 0);
+        if (speedTextToggle != null) PlayerPrefs.SetInt("SpeedText", speedTextToggle.isOn ? 1 : 0);
         if (languageDropdown != null) PlayerPrefs.SetInt("Language", languageDropdown.value);
 
         PlayerPrefs.Save();
@@ -804,6 +831,9 @@ public class Settings : MonoBehaviour
 
         bool isFpsCounterOn = fpsCounterToggle != null && fpsCounterToggle.isOn;
         SetFpsCounter(isFpsCounterOn);
+
+        bool isSpeedTextOn = speedTextToggle != null && speedTextToggle.isOn;
+        SetSpeedText(isSpeedTextOn);
     }
 
     private void ShowQuitConfirm()
@@ -1292,6 +1322,70 @@ public class Settings : MonoBehaviour
         }
 
         fpsCounterTarget.SetActive(enabled);
+    }
+
+    public void SetSpeedText(bool enabled)
+    {
+        ResolveSpeedTextTarget();
+        ResolveSpeedTextUITarget();
+
+        if (speedTextTarget != null)
+        {
+            speedTextTarget.enabled = enabled;
+        }
+
+        if (speedTextUITarget != null)
+        {
+            speedTextUITarget.enabled = enabled;
+        }
+
+        PlayerPrefs.SetInt("SpeedText", enabled ? 1 : 0);
+    }
+
+    /// <summary>
+    /// Resolves the speed HUD label to show/hide.
+    ///
+    /// Found by name because Settings persists across scenes
+    /// (DontDestroyOnLoad) while each scene has its own SpeedText
+    /// object. If the previous label was destroyed by a scene change,
+    /// Unity reports it as null and the find picks up the new scene's
+    /// label, re-applying the saved visibility state.
+    /// </summary>
+    private void ResolveSpeedTextTarget()
+    {
+        if (speedTextTarget != null) return;
+
+        GameObject speedTextObject = GameObject.Find("SpeedText");
+        if (speedTextObject == null) return;
+
+        speedTextTarget = speedTextObject.GetComponent<TMPro.TMP_Text>();
+        if (speedTextTarget == null) return;
+
+        // Freshly resolved label (first load or scene change): re-apply saved state.
+        speedTextTarget.enabled = PlayerPrefs.GetInt("SpeedText", 1) == 1;
+    }
+
+    /// <summary>
+    /// Resolves the readable speed HUD label ("14 units") to show/hide.
+    ///
+    /// Found by name because Settings persists across scenes
+    /// (DontDestroyOnLoad) while each scene has its own SpeedTextUI
+    /// object. If the previous label was destroyed by a scene change,
+    /// Unity reports it as null and the find picks up the new scene's
+    /// label, re-applying the saved visibility state.
+    /// </summary>
+    private void ResolveSpeedTextUITarget()
+    {
+        if (speedTextUITarget != null) return;
+
+        GameObject speedTextUIObject = GameObject.Find("SpeedTextUI");
+        if (speedTextUIObject == null) return;
+
+        speedTextUITarget = speedTextUIObject.GetComponent<TMPro.TMP_Text>();
+        if (speedTextUITarget == null) return;
+
+        // Freshly resolved label (first load or scene change): re-apply saved state.
+        speedTextUITarget.enabled = PlayerPrefs.GetInt("SpeedText", 1) == 1;
     }
 
     /// <summary>

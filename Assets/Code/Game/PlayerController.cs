@@ -124,6 +124,7 @@ public partial class PlayerController : MonoBehaviour
     [SerializeField] private float _currentSpeedDisplay;
     [Header("Speed UI")]
     [SerializeField] private TMP_Text speedText;
+    [SerializeField] private TMP_Text speedTextUI;
     [SerializeField] private Image speedFillBar;
     [SerializeField] private float speedFillMax = 40f;
     [SerializeField] public float walkSpeed = 6f;
@@ -432,7 +433,14 @@ public partial class PlayerController : MonoBehaviour
     {
         get
         {
-            Vector3 v = controller.velocity;
+            // The CharacterController's measured velocity jitters by ~0.01
+            // even at a perfectly constant speed, which made the HUD flicker
+            // (600 <-> 601). The commanded velocity is exact instead: it is
+            // smoothMoveSpeed while walking, the slide/wall-run speed while
+            // sliding or wall running, and the real momentum while airborne.
+            // Pushing into a wall still reads ~0 thanks to the isStuck check
+            // zeroing the movement target when the player is blocked.
+            Vector3 v = velocity;
             v.y = 0f;
             return v.magnitude;
         }
@@ -500,6 +508,15 @@ public partial class PlayerController : MonoBehaviour
 
         originalScale = transform.localScale;
         originalRunSpeed = runSpeed;
+
+        // SpeedTextUI can be assigned in the Inspector; otherwise find it
+        // by name so each scene's HUD text works without manual setup.
+        if (speedTextUI == null)
+        {
+            GameObject speedTextUIObject = GameObject.Find("SpeedTextUI");
+            if (speedTextUIObject != null)
+                speedTextUI = speedTextUIObject.GetComponent<TMP_Text>();
+        }
 
         if (mainCamera != null)
         {
@@ -625,7 +642,20 @@ public partial class PlayerController : MonoBehaviour
         if (justLanded)
         {
             if (!isSliding && !wantsToSlide)
+            {
                 currentSlideSpeed = 0f;
+            }
+            else if (isSliding && !wantsToSlide)
+            {
+                // Slide button held through the air: the slide never restarted,
+                // so currentSlideSpeed is stale from takeoff and touchdown would
+                // discard the momentum gained from wall jumps. Re-capture the
+                // landing speed exactly like StartSlide() does for a mid-air
+                // re-press, so holding the button behaves the same as re-pressing.
+                currentSlideSpeed = Mathf.Max(horizontalVelocity.magnitude, slideSpeed);
+                slideTimer = 0f;
+                isSlowSlide = horizontalVelocity.magnitude <= 11f;
+            }
 
             if (currentGroundData != null)
                 SoundManager.PlaySound(currentGroundData.fallSound);
@@ -691,8 +721,13 @@ public partial class PlayerController : MonoBehaviour
 
         _currentSpeedDisplay = movementVectorSpeed;
 
+        // SpeedText: two decimals shifted into whole digits (14.54 -> "1454").
+        // SpeedTextUI: first two digits of that number + " units" (14.54 -> "14 units").
+        int detailedSpeed = Mathf.RoundToInt(movementVectorSpeed * 100f);
         if (speedText != null)
-            speedText.text = Mathf.RoundToInt(movementVectorSpeed) + " units";
+            speedText.text = detailedSpeed.ToString();
+        if (speedTextUI != null)
+            speedTextUI.text = (detailedSpeed / 100) + " units";
 
         if (speedFillBar != null)
             speedFillBar.fillAmount = Mathf.Clamp01(movementVectorSpeed / speedFillMax);
@@ -919,6 +954,22 @@ public partial class PlayerController : MonoBehaviour
 
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
+        // Crashing into a wall mid-slide ends the slide and all of its speed.
+        if (isSliding && isGrounded && IsCrashWall(hit))
+        {
+            EndSlide();
+            return;
+        }
+
+        // Smashing into a wall in mid-air kills the gained speed as well.
+        // Active wall runs are exempt: their wall contact is tangent, never
+        // a head-on stop, and a run engages before the capsule ever touches.
+        if (!isGrounded && !wallRunning && IsCrashWall(hit))
+        {
+            CrashAirSpeed();
+            return;
+        }
+
         if (!canPushObjects)
             return;
 
@@ -1474,6 +1525,65 @@ public partial class PlayerController : MonoBehaviour
         SoundManager.PlaySound(slideSound);
     }
 
+    /// <summary>
+    /// Ends the slide and discards every bit of momentum it had built up,
+    /// the slide counterpart of ResetSprint(): the player drops into a
+    /// crouch at a dead stop and the speed has to be earned again. Runs
+    /// when the slide decays to a stop or crashes into a wall.
+    /// </summary>
+    private void EndSlide()
+    {
+        isSliding = false;
+        isCrouching = true;
+        currentSlideSpeed = 0f;
+        horizontalVelocity = Vector3.zero;
+        smoothMoveSpeed = 0f;
+        slideCooldownTimer = slideCooldown;
+        SoundManager.StopSound(slideSound);
+    }
+
+    /// <summary>
+    /// Smashing into a wall in mid-air kills all gained speed, the airborne
+    /// counterpart of EndSlide()/ResetSprint(): momentum is discarded and
+    /// has to be rebuilt. A held-over slide dies with it so landing cannot
+    /// resurrect the speed afterwards.
+    /// </summary>
+    private void CrashAirSpeed()
+    {
+        if (isSliding)
+        {
+            EndSlide();
+            return;
+        }
+
+        horizontalVelocity = Vector3.zero;
+        smoothMoveSpeed = 0f;
+    }
+
+    /// <summary>
+    /// A surface hit that should count as crashing into a wall: something
+    /// steep the player is actively driving into, on the ground or in the
+    /// air. Slide and ramp layers are excluded so steep sliding terrain and
+    /// landings on steep ramps never count, and pushable objects are
+    /// excluded so bumping them changes nothing.
+    /// </summary>
+    private bool IsCrashWall(ControllerColliderHit hit)
+    {
+        if (hit.collider.attachedRigidbody != null) return false;
+
+        int layerBit = 1 << hit.collider.gameObject.layer;
+        bool isWall = (layerBit & wallLayer) != 0 ||
+                      (Mathf.Abs(hit.normal.y) < 0.3f && (layerBit & (slideLayer | rampLayer)) == 0);
+        if (!isWall) return false;
+
+        Vector3 horizontal = horizontalVelocity;
+        if (horizontal.sqrMagnitude < 0.01f) return false;
+
+        // Only count surfaces the player is driving into; grazing a wall
+        // sideways keeps the speed.
+        return Vector3.Dot(horizontal.normalized, hit.normal) < -0.5f;
+    }
+
     private void UpdateSlide()
     {
         float scaleMultiplier = transform.localScale.y / originalScale.y;
@@ -1510,8 +1620,26 @@ public partial class PlayerController : MonoBehaviour
         camDir.y = 0;
         Vector3 slopeDir = Vector3.ProjectOnPlane(camDir.normalized, hit.normal).normalized;
 
-        currentSlideSpeed = Mathf.Min(currentSlideSpeed + slideAcceleration * Time.deltaTime, maxSlideSpeed);
+        // Slide decay: sliding too long drains speed, even on slopes.
+        // The timer only advances here because UpdateSlide() runs solely while
+        // grounded, so airtime (slide jumps, flying off ramps) pauses it.
+        slideTimer += Time.deltaTime;
+
+        if (slideTimer > slideDecayDelay)
+        {
+            currentSlideSpeed = Mathf.Max(currentSlideSpeed - slideDecayRate * Time.deltaTime, 0f);
+        }
+        else
+        {
+            currentSlideSpeed = Mathf.Min(currentSlideSpeed + slideAcceleration * Time.deltaTime, maxSlideSpeed);
+        }
+
         ApplySlideVelocity(slopeDir);
+
+        if (currentSlideSpeed <= 0.5f)
+        {
+            EndSlide();
+        }
     }
 
     private void HandleGroundSliding(RaycastHit hit)
@@ -1537,11 +1665,7 @@ public partial class PlayerController : MonoBehaviour
 
         if (currentSlideSpeed <= 0.5f)
         {
-            isSliding = false;
-            isCrouching = true;
-            currentSlideSpeed = 0f;
-            slideCooldownTimer = slideCooldown;
-            SoundManager.StopSound(slideSound);
+            EndSlide();
         }
     }
 
@@ -1709,10 +1833,14 @@ public partial class PlayerController : MonoBehaviour
         isActivelyWallRunning = true;
 
         wallForward = GetWallForward();
-        Vector3 tangentVelocity = Vector3.ProjectOnPlane(horizontalVelocity, wallNormal);
-        float speedInWallDirection = Vector3.Dot(tangentVelocity, wallForward);
-        float fullSpeed = tangentVelocity.magnitude;
-        currentWallRunSpeed = Mathf.Max(fullSpeed, speedInWallDirection);
+
+        // Save the player's full current speed. Projecting the velocity onto
+        // the wall plane (the old approach) threw away the into-wall
+        // component, so arriving at 15 left the run at ~12 (wallRunSpeed)
+        // once HandleWallRun reeled the speed in. HandleWallRun keeps any
+        // speed above wallRunSpeed, so the full momentum carries through
+        // the run, the wall jump and the landing.
+        currentWallRunSpeed = horizontalVelocity.magnitude;
 
         if (lastWall != null && lastWall != currentWall && Time.time - lastWallJumpTime < wallToWallWindow)
         {

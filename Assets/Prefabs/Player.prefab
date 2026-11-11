@@ -637,6 +637,7 @@ MonoBehaviour:
   footstepMinInterval: 0.2
   _currentSpeedDisplay: 0
   speedText: {fileID: 0}
+  speedTextUI: {fileID: 0}
   speedFillBar: {fileID: 0}
   speedFillMax: 40
   walkSpeed: 6
@@ -689,7 +690,7 @@ MonoBehaviour:
   crouchScale: 0.5
   crouchSpeed: 3
   slideDecayDelay: 2
-  slideCooldown: 0.8
+  slideCooldown: 0.2
   slideDecayRate: 2
   currentSlideSpeed: 0
   isSliding: 0
@@ -722,7 +723,7 @@ MonoBehaviour:
   wallJumpHeight: 8
   wallJumpForce: 10
   wallJumpCooldown: 0.2
-  wallToWallBoost: 2
+  wallToWallBoost: 0.2
   wallToWallWindow: 0.9
   slideDetachCooldown: 0.5
   wallTiltAngle: 15
