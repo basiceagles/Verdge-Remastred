@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d91a34c936966f143b21502f276abcbf, type: 3}
+  m_Name: NPCCube2_Set
+  m_EditorClassIdentifier: 
+  npcId: NPCCube2
+  meetings:
+  - id: 1
+    dialogue: {fileID: 11400000, guid: 88ec87b30fbc5a342b9085020daf0d04, type: 2}
+    next:
+    - conditions:
+      - flag: PoslalNaluiCube
+        mustHave: 1
+      targetMeetingId: 2
+    defaultNextId: 
+  - id: 2
+    dialogue: {fileID: 11400000, guid: 97bd0b24d8a605d44b44b238a3696c6c, type: 2}
+    next:
+    - conditions: []
+      targetMeetingId: 
+    defaultNextId: 

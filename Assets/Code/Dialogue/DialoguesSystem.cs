@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using System;
 using System.Collections;
@@ -38,13 +39,32 @@ public class DialoguesSystem : MonoBehaviour
     [Header("Post-Dialogue Events")]
     [SerializeField] private List<UnityEvent> postDialogueEvents = new List<UnityEvent>();
 
+    [Header("Choices")]
+    [SerializeField] private Transform choicesContainer;
+    [SerializeField] private Button choiceButtonTemplate;
+
+    private DialogueDataNPC currentData;
+    private DialogueNode currentNode;
+    private bool isShowingChoices = false;
+    private bool pendingChoices = false;
+    private int choiceFrame = -1;
+    private int emptyNodeJumps = 0;
+    private readonly List<Button> choiceButtons = new List<Button>();
+    private readonly List<TextMeshProUGUI> choiceLabels = new List<TextMeshProUGUI>();
+    private readonly List<DialogueChoice> visibleChoices = new List<DialogueChoice>();
+
     public event Action DialogueStarted;
     public event Action DialogueEnded;
+    // Только когда диалог дошел до конца, а не был прерван
+    public event Action<DialogueDataNPC> DialogueFinished;
 
     void Start()
     {
         if (playerController == null)
             playerController = FindObjectOfType<PlayerController>();
+
+        if (choiceButtonTemplate != null)
+            choiceButtonTemplate.gameObject.SetActive(false);
 
         HideDialogue();
     }
@@ -52,6 +72,29 @@ public class DialoguesSystem : MonoBehaviour
     void Update()
     {
         if (!isDialogueActive)
+            return;
+
+        if (pendingChoices && !isTyping)
+        {
+            ShowChoices();
+        }
+
+        if (isShowingChoices)
+        {
+            int count = Mathf.Min(visibleChoices.Count, 9);
+            for (int i = 0; i < count; i++)
+            {
+                if (Input.GetKeyDown(KeyCode.Alpha1 + i))
+                {
+                    SelectChoice(i);
+                    break;
+                }
+            }
+            return;
+        }
+
+        // Клик по кнопке варианта не должен сразу листать следующую реплику
+        if (Time.frameCount == choiceFrame)
             return;
 
         if (Input.GetMouseButtonDown(0))
@@ -69,7 +112,14 @@ public class DialoguesSystem : MonoBehaviour
 
     private void AdvanceDialogue()
     {
-        DialogueDataNPC data = dialogues[currentDialogueIndex];
+        DialogueDataNPC data = currentData;
+
+        if (data.HasNodes)
+        {
+            if (currentNode != null)
+                ShowNextNodeLine();
+            return;
+        }
 
         if (isShowingPlayerResponse)
         {
@@ -78,11 +128,7 @@ public class DialoguesSystem : MonoBehaviour
 
             if (currentNpcLineIndex >= data.lines.Length)
             {
-                TriggerPostDialogueEvents();
-                if (!dontHideOnClick)
-                {
-                    HideDialogue();
-                }
+                FinishDialogue();
             }
             else
             {
@@ -103,11 +149,7 @@ public class DialoguesSystem : MonoBehaviour
 
                 if (currentNpcLineIndex >= data.lines.Length)
                 {
-                    TriggerPostDialogueEvents();
-                    if (!dontHideOnClick)
-                    {
-                        HideDialogue();
-                    }
+                    FinishDialogue();
                 }
                 else
                 {
@@ -125,6 +167,27 @@ public class DialoguesSystem : MonoBehaviour
         if (index < 0 || index >= dialogues.Length)
             return;
 
+        BeginDialogue(dialogues[index], index);
+    }
+
+    // Для диалогов, которых нет в массиве dialogues на сцене
+    public void StartDialogueAsset(DialogueDataNPC data)
+    {
+        if (data == null)
+            return;
+
+        int index = dialogues != null ? Array.IndexOf(dialogues, data) : -1;
+        BeginDialogue(data, index);
+    }
+
+    private void BeginDialogue(DialogueDataNPC data, int index)
+    {
+        if (data == null)
+            return;
+
+        HideChoices();
+        currentData = data;
+        currentNode = null;
         currentDialogueIndex = index;
         currentNpcLineIndex = 0;
         isShowingPlayerResponse = false;
@@ -137,6 +200,15 @@ public class DialoguesSystem : MonoBehaviour
         }
 
         ShowDialogue();
+
+        if (data.HasNodes)
+        {
+            DialogueStarted?.Invoke();
+            emptyNodeJumps = 0;
+            EnterNode(data.nodes[0]);
+            return;
+        }
+
         ShowCurrentNpcLine();
 
         DialogueStarted?.Invoke();
@@ -144,7 +216,7 @@ public class DialoguesSystem : MonoBehaviour
 
     private void ShowCurrentNpcLine()
     {
-        DialogueDataNPC data = dialogues[currentDialogueIndex];
+        DialogueDataNPC data = currentData;
 
         if (npcNameText != null)
         {
@@ -224,6 +296,9 @@ public class DialoguesSystem : MonoBehaviour
         currentDialogueIndex = -1;
         currentNpcLineIndex = 0;
         isShowingPlayerResponse = false;
+        currentData = null;
+        currentNode = null;
+        HideChoices();
 
         if (typewriterCoroutine != null)
         {
@@ -249,10 +324,10 @@ public class DialoguesSystem : MonoBehaviour
 
     private void UpdateDialogueText()
     {
-        if (!isDialogueActive || currentDialogueIndex < 0)
+        if (!isDialogueActive || currentData == null)
             return;
 
-        DialogueDataNPC data = dialogues[currentDialogueIndex];
+        DialogueDataNPC data = currentData;
         if (data == null || data.lines == null || data.lines.Length == 0)
             return;
 
@@ -299,15 +374,27 @@ public class DialoguesSystem : MonoBehaviour
 
     private void CompleteCurrentLineInstantly()
     {
-        if (!isDialogueActive || currentDialogueIndex < 0)
+        if (!isDialogueActive || currentData == null)
             return;
 
-        DialogueDataNPC data = dialogues[currentDialogueIndex];
+        DialogueDataNPC data = currentData;
 
         if (typewriterCoroutine != null)
         {
             StopCoroutine(typewriterCoroutine);
             typewriterCoroutine = null;
+        }
+
+        if (data.HasNodes)
+        {
+            DialogueNodeLine nodeLine = GetCurrentNodeLine();
+            if (dialogueText != null && nodeLine != null)
+            {
+                dialogueText.text = nodeLine.text.GetLocalizedString();
+            }
+            isTyping = false;
+            SoundManager.StopSound(currentDialogueSound);
+            return;
         }
 
         if (dialogueText != null)
@@ -338,10 +425,10 @@ public class DialoguesSystem : MonoBehaviour
 
     private void PlayCurrentLineAudio()
     {
-        if (!isDialogueActive || currentDialogueIndex < 0)
+        if (!isDialogueActive || currentData == null)
             return;
 
-        DialogueDataNPC data = dialogues[currentDialogueIndex];
+        DialogueDataNPC data = currentData;
         if (data == null || data.npcLineSounds == null)
             return;
 
@@ -406,6 +493,277 @@ public class DialoguesSystem : MonoBehaviour
         }
     }
 
+    private void FinishDialogue()
+    {
+        DialogueDataNPC finishedData = currentData;
+
+        TriggerPostDialogueEvents();
+        DialogueFinished?.Invoke(finishedData);
+
+        if (!dontHideOnClick)
+        {
+            HideDialogue();
+        }
+    }
+
+    private void EnterNode(DialogueNode node)
+    {
+        HideChoices();
+        currentNode = node;
+        currentNpcLineIndex = -1;
+
+        if (node == null)
+        {
+            FinishDialogue();
+            return;
+        }
+
+        ShowNextNodeLine();
+    }
+
+    private void ShowNextNodeLine()
+    {
+        int next = FindAvailableLine(currentNpcLineIndex + 1);
+        if (next < 0)
+        {
+            ContinueAfterNodeLines();
+            return;
+        }
+
+        emptyNodeJumps = 0;
+        currentNpcLineIndex = next;
+
+        DialogueNodeLine line = currentNode.lines[next];
+        DialogueProgress.Apply(line.effects);
+        ShowNodeLine(line);
+
+        // Варианты появятся сами, когда допечатается последняя реплика
+        if (FindAvailableLine(next + 1) < 0 && CollectVisibleChoices() > 0)
+        {
+            pendingChoices = true;
+        }
+    }
+
+    private void ContinueAfterNodeLines()
+    {
+        if (CollectVisibleChoices() > 0)
+        {
+            ShowChoices();
+            return;
+        }
+
+        // Защита от зацикливания узлов без реплик
+        emptyNodeJumps++;
+        if (currentData.nodes == null || emptyNodeJumps > currentData.nodes.Length)
+        {
+            FinishDialogue();
+            return;
+        }
+
+        if (currentNode.branches != null)
+        {
+            foreach (var branch in currentNode.branches)
+            {
+                if (branch != null && DialogueProgress.Check(branch.conditions))
+                {
+                    EnterNode(currentData.FindNode(branch.targetNodeId));
+                    return;
+                }
+            }
+        }
+
+        EnterNode(currentData.FindNode(currentNode.nextNodeId));
+    }
+
+    private int FindAvailableLine(int fromIndex)
+    {
+        if (currentNode == null || currentNode.lines == null)
+            return -1;
+
+        for (int i = Mathf.Max(fromIndex, 0); i < currentNode.lines.Length; i++)
+        {
+            DialogueNodeLine line = currentNode.lines[i];
+            if (line != null && DialogueProgress.Check(line.conditions))
+                return i;
+        }
+        return -1;
+    }
+
+    private DialogueNodeLine GetCurrentNodeLine()
+    {
+        if (currentNode == null || currentNode.lines == null)
+            return null;
+
+        if (currentNpcLineIndex < 0 || currentNpcLineIndex >= currentNode.lines.Length)
+            return null;
+
+        return currentNode.lines[currentNpcLineIndex];
+    }
+
+    private void ShowNodeLine(DialogueNodeLine line)
+    {
+        if (npcNameText != null)
+        {
+            npcNameText.text = currentData.npcName.GetLocalizedString();
+        }
+
+        if (dialogueText != null)
+        {
+            if (enableTextShake)
+            {
+                StopAllCoroutines();
+            }
+
+            if (typewriterCoroutine != null)
+            {
+                StopCoroutine(typewriterCoroutine);
+                typewriterCoroutine = null;
+            }
+
+            string lineText = line.text.GetLocalizedString();
+
+            if (line.duration > 0f && !string.IsNullOrEmpty(lineText))
+            {
+                typewriterCoroutine = StartCoroutine(TypeLine(lineText, line.duration));
+            }
+            else
+            {
+                dialogueText.text = lineText;
+                isTyping = false;
+            }
+
+            if (enableTextShake && isActiveAndEnabled)
+            {
+                StartCoroutine(ShakeText());
+            }
+        }
+
+        SoundManager.StopSound(currentDialogueSound);
+        if (line.useSound)
+        {
+            currentDialogueSound = line.sound;
+            SoundManager.PlaySound(currentDialogueSound);
+        }
+    }
+
+    private int CollectVisibleChoices()
+    {
+        visibleChoices.Clear();
+
+        if (currentNode == null || currentNode.choices == null)
+            return 0;
+
+        foreach (var choice in currentNode.choices)
+        {
+            if (choice != null && DialogueProgress.Check(choice.conditions))
+                visibleChoices.Add(choice);
+        }
+        return visibleChoices.Count;
+    }
+
+    private void ShowChoices()
+    {
+        pendingChoices = false;
+
+        // Флаги могли поменяться, пока печаталась реплика
+        if (CollectVisibleChoices() == 0)
+        {
+            ContinueAfterNodeLines();
+            return;
+        }
+
+        emptyNodeJumps = 0;
+
+        if (choicesContainer == null || choiceButtonTemplate == null)
+        {
+            Debug.LogWarning($"[{nameof(DialoguesSystem)}] Choices UI is not assigned, picking the first choice.");
+            isShowingChoices = true;
+            SelectChoice(0);
+            return;
+        }
+
+        for (int i = 0; i < visibleChoices.Count; i++)
+        {
+            if (i >= choiceButtons.Count)
+            {
+                CreateChoiceButton();
+            }
+
+            if (choiceLabels[i] != null)
+            {
+                choiceLabels[i].text = (i + 1) + ". " + visibleChoices[i].text.GetLocalizedString();
+            }
+            choiceButtons[i].gameObject.SetActive(true);
+        }
+
+        for (int i = visibleChoices.Count; i < choiceButtons.Count; i++)
+        {
+            choiceButtons[i].gameObject.SetActive(false);
+        }
+
+        choicesContainer.gameObject.SetActive(true);
+        isShowingChoices = true;
+    }
+
+    private void CreateChoiceButton()
+    {
+        Button button = Instantiate(choiceButtonTemplate, choicesContainer);
+        int index = choiceButtons.Count;
+        button.onClick.AddListener(() => SelectChoice(index));
+
+        choiceButtons.Add(button);
+        choiceLabels.Add(button.GetComponentInChildren<TextMeshProUGUI>(true));
+    }
+
+    private void HideChoices()
+    {
+        isShowingChoices = false;
+        pendingChoices = false;
+
+        foreach (var button in choiceButtons)
+        {
+            if (button != null)
+                button.gameObject.SetActive(false);
+        }
+
+        if (choicesContainer != null)
+            choicesContainer.gameObject.SetActive(false);
+    }
+
+    private void SelectChoice(int index)
+    {
+        if (!isShowingChoices || index < 0 || index >= visibleChoices.Count)
+            return;
+
+        DialogueChoice choice = visibleChoices[index];
+        choiceFrame = Time.frameCount;
+
+        HideChoices();
+        DialogueProgress.Apply(choice.effects);
+
+        if (choice.useSound)
+        {
+            SoundManager.PlaySound(choice.voiceSound);
+        }
+
+        EnterNode(currentData.FindNode(choice.targetNodeId));
+    }
+
+    public void SetDialogueFlag(string flag)
+    {
+        DialogueProgress.SetFlag(flag);
+    }
+
+    public void RemoveDialogueFlag(string flag)
+    {
+        DialogueProgress.RemoveFlag(flag);
+    }
+
+    public void ResetDialogueProgress()
+    {
+        DialogueProgress.ResetAll();
+    }
+
     public int GetCurrentDialogueIndex()
     {
         return currentDialogueIndex;
@@ -418,9 +776,9 @@ public class DialoguesSystem : MonoBehaviour
 
     public string GetCurrentNpcId()
     {
-        if (currentDialogueIndex >= 0 && currentDialogueIndex < dialogues.Length && dialogues[currentDialogueIndex] != null)
+        if (currentData != null)
         {
-            return dialogues[currentDialogueIndex].npcId;
+            return currentData.npcId;
         }
         return string.Empty;
     }

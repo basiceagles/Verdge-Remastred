@@ -389,6 +389,70 @@ MonoBehaviour:
     m_Key: NPCCube_Line3
     m_Metadata:
       m_Items: []
+  - m_Id: 117886508894195712
+    m_Key: NPCCube_node1_choice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117886768840380416
+    m_Key: NPCCube_node1_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117886915485831168
+    m_Key: NPCCube_node1_line_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117887320588488704
+    m_Key: NPCCube_node1_choice_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117887678136127488
+    m_Key: NPCCube_node2_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117887803361267712
+    m_Key: NPCCube_node3_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117891001736171520
+    m_Key: NPCCube2_node4_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117892369565814784
+    m_Key: NPCCube2_node1_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117892468580749312
+    m_Key: NPCCube2_node1_choice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117892497429172224
+    m_Key: NPCCube2_node1_choice_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117892701595308032
+    m_Key: NPCCube2_node1_line_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117892876321624064
+    m_Key: NPCCube2_node2_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117895926230749184
+    m_Key: NPCCube3_node1_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117895978948956160
+    m_Key: NPCCube3_node1_choice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117896010066497536
+    m_Key: NPCCube3_node1_choice_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117896066131759104
+    m_Key: NPCCube3_node2_line
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

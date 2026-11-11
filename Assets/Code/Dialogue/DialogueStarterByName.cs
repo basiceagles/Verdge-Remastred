@@ -9,12 +9,16 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
     [SerializeField] private UnityEvent[] onDialogueEndEvents;
     [SerializeField] private UnityEvent[] onDialogueStartEvents;
     [SerializeField] private string npcId;
+    // If set, dialogue is picked from the set and npcId is not used
+    [SerializeField] private NpcDialogueSet dialogueSet;
 
     [SerializeField] private bool isDialoguePlaying = false;
 
     private static bool anyDialoguePlaying = false;
 
     private bool isActiveDialogueStarter = false;
+    // Flags can change during the dialogue, so remember which meeting actually started
+    private string startedMeetingId;
 
     private void Awake()
     {
@@ -33,6 +37,7 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
         if (dialogueSystem != null)
         {
             dialogueSystem.DialogueEnded += OnDialogueEnded;
+            dialogueSystem.DialogueFinished += OnDialogueFinished;
         }
     }
 
@@ -47,6 +52,7 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
         if (dialogueSystem != null)
         {
             dialogueSystem.DialogueEnded -= OnDialogueEnded;
+            dialogueSystem.DialogueFinished -= OnDialogueFinished;
         }
     }
 
@@ -64,7 +70,7 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
             }
         }
 
-        if (dialogueSystem == null || string.IsNullOrEmpty(npcId))
+        if (dialogueSystem == null || (dialogueSet == null && string.IsNullOrEmpty(npcId)))
             return;
 
         if (anyDialoguePlaying)
@@ -77,6 +83,23 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
             {
                 return;
             }
+        }
+
+        if (dialogueSet != null)
+        {
+            NpcDialogueSet.Meeting meeting = dialogueSet.GetCurrentMeeting();
+            DialogueDataNPC data = meeting != null ? meeting.dialogue : null;
+            if (data != null)
+            {
+                isActiveDialogueStarter = true;
+                startedMeetingId = meeting.id;
+
+                anyDialoguePlaying = true;
+                isDialoguePlaying = true;
+
+                dialogueSystem.StartDialogueAsset(data);
+            }
+            return;
         }
 
         int index = FindDialogueIndexByName();
@@ -116,6 +139,21 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
             }
         }
         return -1;
+    }
+
+    // Fires before DialogueEnded, so isActiveDialogueStarter is still valid here
+    private void OnDialogueFinished(DialogueDataNPC data)
+    {
+        if (!isActiveDialogueStarter || dialogueSet == null)
+        {
+            return;
+        }
+
+        NpcDialogueSet.Meeting started = dialogueSet.FindMeeting(startedMeetingId);
+        if (started != null && started.dialogue == data)
+        {
+            dialogueSet.CompleteMeeting(startedMeetingId);
+        }
     }
 
     private void OnDialogueEnded()

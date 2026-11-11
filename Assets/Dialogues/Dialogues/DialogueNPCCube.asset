@@ -50,6 +50,112 @@ MonoBehaviour:
   playerResponses: []
   npcLineSounds: 
   audioClipPlayDurations: []
+  nodes:
+  - id: "\u04411"
+    lines:
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 117886768840380416
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      useSound: 1
+      sound: 0
+      duration: 0
+      conditions: []
+      effects: []
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 117886915485831168
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      useSound: 0
+      sound: 0
+      duration: 0
+      conditions: []
+      effects: []
+    choices:
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 117886508894195712
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      targetNodeId: "\u04412"
+      useSound: 0
+      voiceSound: 0
+      conditions: []
+      effects: []
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 117887320588488704
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      targetNodeId: "\u04413"
+      useSound: 0
+      voiceSound: 0
+      conditions:
+      - flag: AvailibleToPoslatHaxui
+        mustHave: 1
+      effects:
+      - flag: PoslalNaluiCube
+        set: 1
+    branches:
+    - conditions: []
+      targetNodeId: 
+    nextNodeId: 
+  - id: "\u04412"
+    lines:
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 117887678136127488
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      useSound: 0
+      sound: 0
+      duration: 0
+      conditions: []
+      effects: []
+    choices: []
+    branches: []
+    nextNodeId: 
+  - id: "\u04413"
+    lines:
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 117887803361267712
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      useSound: 0
+      sound: 0
+      duration: 0
+      conditions: []
+      effects: []
+    choices: []
+    branches: []
+    nextNodeId: 
   references:
     version: 2
     RefIds: []
