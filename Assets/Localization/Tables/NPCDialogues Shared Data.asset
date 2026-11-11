@@ -373,6 +373,22 @@ MonoBehaviour:
 '
     m_Metadata:
       m_Items: []
+  - m_Id: 117865028466708480
+    m_Key: NPCCube_Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428736
+    m_Key: NPCCube_Line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428737
+    m_Key: NPCCube_Line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428738
+    m_Key: NPCCube_Line3
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -358,6 +358,22 @@ MonoBehaviour:
       don't...
     m_Metadata:
       m_Items: []
+  - m_Id: 117865028466708480
+    m_Localized: Cube
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428736
+    m_Localized: Hello! I'm a test cube.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428737
+    m_Localized: Click to see the next line.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428738
+    m_Localized: That's all. See you!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
