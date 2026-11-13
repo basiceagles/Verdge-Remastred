@@ -13,7 +13,7 @@ public class EndLevelTrigger : MonoBehaviour
     private MusicManager musicManagerScript;
     public GameObject targetPerkSelectorManager;
     public GameObject targetPerkSelector;
-    // public PerkSelectorScript perkSelector;
+    public PerkSelectorScript perkSelector;
     public Animator perkSelectorAnimator;
     private GameObject targetTimerManager;
     private Timer targetTimer;
@@ -51,14 +51,20 @@ public class EndLevelTrigger : MonoBehaviour
         }
 
         targetPerkSelectorManager = GameObject.Find("PerkSelectorManager");
-        // if (targetPerkSelectorManager != null)
-        // {
-        //     perkSelector = targetPerkSelectorManager.GetComponent<PerkSelectorScript>();
-        // }
-        // else if (PerkSelectorScript.Instance != null)
-        // {
-        //     perkSelector = PerkSelectorScript.Instance;
-        // }
+        if (targetPerkSelectorManager != null)
+        {
+            perkSelector = targetPerkSelectorManager.GetComponent<PerkSelectorScript>();
+        }
+
+        if (perkSelector == null)
+        {
+            perkSelector = PerkSelectorScript.Instance;
+        }
+
+        if (perkSelector == null)
+        {
+            perkSelector = FindFirstObjectByType<PerkSelectorScript>();
+        }
 
         targetPerkSelector = GameObject.Find("PerkSelector");
         if (targetPerkSelector != null)
@@ -97,16 +103,6 @@ public class EndLevelTrigger : MonoBehaviour
     {
         if (!other.gameObject.CompareTag(tagFilter)) return;
 
-        // if (perkSelector != null)
-        // {
-        //     perkSelector.OpenPerkMenu();
-        // }
-
-        if (perkSelectorAnimator != null)
-        {
-            perkSelectorAnimator.Play("PerkSelectorMenu");
-        }
-
         if (slideMetalDoorManager != null)
         {
             slideMetalDoorManager.CloseDoor();
@@ -115,7 +111,6 @@ public class EndLevelTrigger : MonoBehaviour
         if (levelGenerator != null)
         {
             levelGenerator.RestartGeneration();
-            levelGenerator.cycle++;
             levelGenerator.numberOfLevels++;
             currentCycle = levelGenerator.cycle;
 

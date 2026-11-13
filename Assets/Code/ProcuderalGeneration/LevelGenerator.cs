@@ -118,7 +118,7 @@ public class LevelGenerator : MonoBehaviour
     public int numberOfLevels = 4;
     public int numberOfLevelsToAdd = 1;
     public bool generateOnStart = true;
-    public int cycle = 0;
+    public int cycle = 1;
     public int maxClosedRooms = 3;
 
     [Header("Runner Settings")]
@@ -741,6 +741,13 @@ public class LevelGenerator : MonoBehaviour
 
     public void RestartGeneration()
     {
+        // Each regeneration advances the cycle by one.
+        cycle++;
+        if (cycleText != null)
+        {
+            cycleText.text = cycle.ToString();
+        }
+
         UpdateLevelsCounts();
 
         GameObject currentEndRoom = null;
