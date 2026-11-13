@@ -1806,7 +1806,12 @@ public partial class PlayerController : MonoBehaviour
         Vector3 inputDir = (camFwd * vertical + camRight * horizontal);
         inputDir.y = 0f;
 
-        if (inputDir.sqrMagnitude < 0.01f)
+        // Allow a wall run to start from saved momentum (for example after a
+        // slide jump) even when no movement key is held.
+        Vector3 movementDir = inputDir.sqrMagnitude >= 0.01f ? inputDir : horizontalVelocity;
+        movementDir.y = 0f;
+
+        if (movementDir.sqrMagnitude < 0.01f)
         {
             return false;
         }
@@ -1817,7 +1822,7 @@ public partial class PlayerController : MonoBehaviour
         lookDir.Normalize();
 
         Vector3 forwardAlongWall = Vector3.Dot(lookDir, wallTangent) >= 0f ? wallTangent : -wallTangent;
-        float forwardInput = Vector3.Dot(inputDir.normalized, forwardAlongWall);
+        float forwardInput = Vector3.Dot(movementDir.normalized, forwardAlongWall);
 
         if (forwardInput <= 0.1f)
         {
@@ -1929,10 +1934,15 @@ public partial class PlayerController : MonoBehaviour
             inputDir.Normalize();
             forwardInput = Vector3.Dot(inputDir, wallForward);
         }
+        else
+        {
+            // Carry the saved momentum along the wall when no key is held.
+            forwardInput = currentWallRunSpeed > wallRunMinSpeed * 0.5f ? 1f : 0f;
+        }
 
         // Let go immediately when the player stops, turns back, or stops moving
         // along the wall. Wall running should never keep the player glued there.
-        if (!hasInput || forwardInput <= 0.05f)
+        if (forwardInput <= 0.05f || (!hasInput && currentWallRunSpeed <= wallRunMinSpeed))
         {
             DetachWallRun();
             return;
