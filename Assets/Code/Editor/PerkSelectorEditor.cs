@@ -138,6 +138,8 @@ public class PerkSelectorEditor : Editor
         SerializedProperty perkId = perk.FindPropertyRelative("perkId");
         SerializedProperty perkName = perk.FindPropertyRelative("perkName");
         SerializedProperty perkDescription = perk.FindPropertyRelative("perkDescription");
+        SerializedProperty perkExplainerDescription = perk.FindPropertyRelative("perkExplainerDescription");
+        SerializedProperty explanationVideo = perk.FindPropertyRelative("explanationVideo");
         SerializedProperty perkIcon = perk.FindPropertyRelative("perkIcon");
         SerializedProperty lockedByDefault = perk.FindPropertyRelative("lockedByDefault");
         SerializedProperty effects = perk.FindPropertyRelative("effects");
@@ -181,6 +183,8 @@ public class PerkSelectorEditor : Editor
             }
 
             DrawLocalizationSection(perkName, perkDescription, definition, foldoutKey);
+
+            DrawExplainerLocalizationSection(perkExplainerDescription, explanationVideo, definition, foldoutKey);
 
             if (perkIcon != null)
             {
@@ -417,6 +421,229 @@ public class PerkSelectorEditor : Editor
 
         DrawPerkTranslations(definition, collection);
         DrawRawLocalizationFields(perkNameProperty, perkDescriptionProperty, foldoutKey);
+    }
+
+    private void DrawExplainerLocalizationSection(
+        SerializedProperty property,
+        SerializedProperty videoProperty,
+        PerkDefinition definition,
+        string foldoutKey)
+    {
+        EditorGUILayout.Space(4f);
+        EditorGUILayout.LabelField("Explainer Description Localization", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox(
+            "Separate description shown in the perk explainer panel (hover). " +
+            "Create/link a key, then edit it in every project language.",
+            MessageType.None);
+
+        if (videoProperty != null)
+        {
+            EditorGUILayout.PropertyField(videoProperty, new GUIContent("Explanation Video (looped clip)"));
+        }
+
+        if (property == null || definition == null)
+        {
+            return;
+        }
+
+        StringTableCollection collection = GetPerkExplainerCollection();
+        if (collection == null)
+        {
+            EditorGUILayout.HelpBox(
+                "No 'PerkExplainer' String Table Collection was found. Check the Localization Settings.",
+                MessageType.Warning);
+            return;
+        }
+
+        string linkedKey = GetReferencedKey(definition.perkExplainerDescription, collection);
+
+        // List every existing key in the PerkExplainer table so the user can pick one.
+        List<string> allKeys = new List<string>();
+        if (collection.SharedData != null)
+        {
+            foreach (SharedTableData.SharedTableEntry entry in collection.SharedData.Entries)
+            {
+                if (entry != null && !string.IsNullOrWhiteSpace(entry.Key) && !allKeys.Contains(entry.Key))
+                {
+                    allKeys.Add(entry.Key);
+                }
+            }
+        }
+        allKeys.Sort(StringComparer.OrdinalIgnoreCase);
+
+        string draftKey = localizationKeyDrafts.TryGetValue(foldoutKey + "_explainer", out string storedKey)
+            ? storedKey
+            : linkedKey;
+        if (draftKey == null)
+        {
+            draftKey = string.Empty;
+        }
+
+        // Dropdown of existing keys.
+        if (allKeys.Count > 0)
+        {
+            int currentIndex = allKeys.IndexOf(draftKey);
+            string[] options = new string[allKeys.Count + 1];
+            options[0] = "— Select an existing key —";
+            for (int i = 0; i < allKeys.Count; i++)
+            {
+                options[i + 1] = allKeys[i];
+            }
+
+            int selectedIndex = EditorGUILayout.Popup(
+                "Existing Key",
+                currentIndex >= 0 ? currentIndex + 1 : 0,
+                options);
+
+            if (selectedIndex > 0)
+            {
+                string selectedKey = allKeys[selectedIndex - 1];
+                if (!string.Equals(selectedKey, draftKey, StringComparison.Ordinal))
+                {
+                    draftKey = selectedKey;
+                    localizationKeyDrafts[foldoutKey + "_explainer"] = draftKey;
+                }
+            }
+        }
+
+        // Text field for typing a custom (or new) key.
+        GUIContent keyLabel = new GUIContent(
+            "Key",
+            "Full key in the PerkExplainer table, e.g. 'Explainer.Grappling.desc'.");
+        string newDraftKey = EditorGUILayout.TextField(keyLabel, draftKey);
+        if (!string.Equals(newDraftKey, draftKey, StringComparison.Ordinal))
+        {
+            draftKey = newDraftKey;
+            localizationKeyDrafts[foldoutKey + "_explainer"] = draftKey;
+        }
+
+        using (new EditorGUI.DisabledScope(string.IsNullOrWhiteSpace(draftKey)))
+        {
+            if (GUILayout.Button("Create / Link Entry"))
+            {
+                LinkExplainerLocalization(property, definition, collection, draftKey);
+            }
+        }
+
+        string linkedNow = GetReferencedKey(definition.perkExplainerDescription, collection);
+        if (!string.IsNullOrWhiteSpace(linkedNow))
+        {
+            EditorGUILayout.LabelField("Linked Key", linkedNow);
+        }
+
+        DrawSingleLocalizationEntries(property, collection, linkedNow);
+    }
+
+    private void LinkExplainerLocalization(SerializedProperty property, PerkDefinition definition, StringTableCollection collection, string fullKey)
+    {
+        if (property == null || definition == null || collection == null || string.IsNullOrWhiteSpace(fullKey))
+        {
+            return;
+        }
+
+        fullKey = fullKey.Trim();
+
+        serializedObject.ApplyModifiedProperties();
+
+        Undo.RecordObject(target, "Link Perk Localization");
+
+        SharedTableData shared = collection.SharedData;
+        if (shared != null)
+        {
+            if (shared.GetEntry(fullKey) == null)
+            {
+                Undo.RecordObject(shared, "Add Localization Key");
+                shared.AddKey(fullKey);
+                EditorUtility.SetDirty(shared);
+                AssetDatabase.SaveAssetIfDirty(shared);
+            }
+        }
+
+        definition.perkExplainerDescription.SetReference(collection.TableCollectionNameReference, fullKey);
+
+        SetSerializedLocalizedString(property, collection, fullKey);
+
+        foreach (StringTable table in collection.StringTables)
+        {
+            if (table == null)
+            {
+                continue;
+            }
+
+            SharedTableData.SharedTableEntry sharedEntry = shared != null ? shared.GetEntry(fullKey) : null;
+            if (sharedEntry == null)
+            {
+                continue;
+            }
+
+            if (table.GetEntry(sharedEntry.Id) == null)
+            {
+                Undo.RecordObject(table, "Add Localization Entry");
+                table.AddEntryFromReference(definition.perkExplainerDescription.TableEntryReference, string.Empty);
+                EditorUtility.SetDirty(table);
+                AssetDatabase.SaveAssetIfDirty(table);
+            }
+        }
+
+        serializedObject.Update();
+        Repaint();
+    }
+
+    private void DrawSingleLocalizationEntries(SerializedProperty property, StringTableCollection collection, string linkedKey)
+    {
+        if (property == null || collection == null || string.IsNullOrWhiteSpace(linkedKey))
+        {
+            return;
+        }
+
+        foreach (StringTable table in collection.StringTables)
+        {
+            if (table == null)
+            {
+                continue;
+            }
+
+            Locale locale = null;
+            foreach (Locale candidate in LocalizationEditorSettings.GetLocales())
+            {
+                if (candidate != null && candidate.Identifier == table.LocaleIdentifier)
+                {
+                    locale = candidate;
+                    break;
+                }
+            }
+
+            string localeName = locale != null ? locale.name : table.LocaleIdentifier.Code;
+            SharedTableData.SharedTableEntry sharedEntry = collection.SharedData != null
+                ? collection.SharedData.GetEntry(linkedKey)
+                : null;
+            StringTableEntry entry = sharedEntry != null ? table.GetEntry(sharedEntry.Id) : null;
+
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+            EditorGUILayout.LabelField(localeName, EditorStyles.boldLabel);
+
+            if (entry == null)
+            {
+                EditorGUILayout.HelpBox("No entry for this locale. Use 'Create / Link Entries'.", MessageType.Warning);
+            }
+            else
+            {
+                string value = entry.Value ?? string.Empty;
+                EditorGUILayout.LabelField("Description");
+                Rect rect = EditorGUILayout.GetControlRect(false, 48f);
+                string newValue = EditorGUI.DelayedTextField(rect, value, EditorStyles.textArea);
+                if (!string.Equals(newValue, value, StringComparison.Ordinal))
+                {
+                    Undo.RecordObject(table, "Edit Localization Value");
+                    entry.Value = newValue;
+                    EditorUtility.SetDirty(table);
+                    AssetDatabase.SaveAssetIfDirty(table);
+                    Repaint();
+                }
+            }
+
+            EditorGUILayout.EndVertical();
+        }
     }
 
     private void DrawRawLocalizationFields(
@@ -810,6 +1037,26 @@ public class PerkSelectorEditor : Editor
         return collections.Count > 0 ? collections[0] : null;
     }
 
+    private static StringTableCollection GetPerkExplainerCollection()
+    {
+        StringTableCollection collection = LocalizationEditorSettings.GetStringTableCollection("PerkExplainer");
+        if (collection != null)
+        {
+            return collection;
+        }
+
+        // Fall back to any collection whose name contains "PerkExplainer".
+        foreach (StringTableCollection candidate in LocalizationEditorSettings.GetStringTableCollections())
+        {
+            if (candidate != null && candidate.name.IndexOf("PerkExplainer", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
     private static string GetReferencedKey(LocalizedString localizedString, StringTableCollection collection)
     {
         if (localizedString == null || localizedString.IsEmpty)
@@ -830,7 +1077,7 @@ public class PerkSelectorEditor : Editor
         return key;
     }
 
-    private static List<string> GetExistingPerkSuffixes(StringTableCollection collection)
+    private static List<string> GetExistingPerkSuffixes(StringTableCollection collection, string tail = ".Name")
     {
         List<string> suffixes = new List<string>();
 
@@ -847,7 +1094,7 @@ public class PerkSelectorEditor : Editor
             }
 
             if (!entry.Key.StartsWith("Perk.", StringComparison.Ordinal) ||
-                !entry.Key.EndsWith(".Name", StringComparison.Ordinal))
+                !entry.Key.EndsWith(tail, StringComparison.Ordinal))
             {
                 continue;
             }

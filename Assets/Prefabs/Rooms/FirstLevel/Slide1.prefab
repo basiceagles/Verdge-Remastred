@@ -12785,45 +12785,45 @@ MonoBehaviour:
   - m_Vertices: 0b0000000e00000012000000
   m_SharedTextures: []
   m_Positions:
-  - {x: -4.5, y: -2.5, z: 2.5}
-  - {x: 4.5, y: -2.5, z: 2.5}
+  - {x: -4.5, y: -2.25, z: 2.5}
+  - {x: 4.5, y: -2.25, z: 2.5}
   - {x: -4.5, y: -2, z: 2.5}
   - {x: 4.5, y: -2, z: 2.5}
-  - {x: 4.5, y: -2.5, z: 2.5}
-  - {x: 4.5, y: -2.5, z: -0.5}
+  - {x: 4.5, y: -2.25, z: 2.5}
+  - {x: 4.5, y: -2.25, z: -0.5}
   - {x: 4.5, y: -2, z: 2.5}
   - {x: 4.5, y: -2, z: -0.5}
-  - {x: 4.5, y: -2.5, z: -0.5}
-  - {x: -4.5, y: -2.5, z: -0.5}
+  - {x: 4.5, y: -2.25, z: -0.5}
+  - {x: -4.5, y: -2.25, z: -0.5}
   - {x: 4.5, y: -2, z: -0.5}
   - {x: -4.5, y: -2, z: -0.5}
-  - {x: -4.5, y: -2.5, z: -0.5}
-  - {x: -4.5, y: -2.5, z: 2.5}
+  - {x: -4.5, y: -2.25, z: -0.5}
+  - {x: -4.5, y: -2.25, z: 2.5}
   - {x: -4.5, y: -2, z: -0.5}
   - {x: -4.5, y: -2, z: 2.5}
   - {x: -4.5, y: -2, z: 2.5}
   - {x: 4.5, y: -2, z: 2.5}
   - {x: -4.5, y: -2, z: -0.5}
   - {x: 4.5, y: -2, z: -0.5}
-  - {x: -4.5, y: -2.5, z: -0.5}
-  - {x: 4.5, y: -2.5, z: -0.5}
-  - {x: -4.5, y: -2.5, z: 2.5}
-  - {x: 4.5, y: -2.5, z: 2.5}
+  - {x: -4.5, y: -2.25, z: -0.5}
+  - {x: 4.5, y: -2.25, z: -0.5}
+  - {x: -4.5, y: -2.25, z: 2.5}
+  - {x: 4.5, y: -2.25, z: 2.5}
   m_Textures0:
-  - {x: 1.125, y: 0.9375}
-  - {x: 0, y: 0.9375}
+  - {x: 1.125, y: 0.96875}
+  - {x: 0, y: 0.96875}
   - {x: 1.125, y: 1}
   - {x: 0, y: 1}
-  - {x: 0.375, y: 0.9375}
-  - {x: 0, y: 0.9375}
+  - {x: 0.375, y: 0.96875}
+  - {x: 0, y: 0.96875}
   - {x: 0.375, y: 1}
   - {x: 0, y: 1}
-  - {x: 1.125, y: 0.9375}
-  - {x: 0, y: 0.9375}
+  - {x: 1.125, y: 0.96875}
+  - {x: 0, y: 0.96875}
   - {x: 1.125, y: 1}
   - {x: 0, y: 1}
-  - {x: 0.375, y: 0.9375}
-  - {x: 0, y: 0.9375}
+  - {x: 0.375, y: 0.96875}
+  - {x: 0, y: 0.96875}
   - {x: 0.375, y: 1}
   - {x: 0, y: 1}
   - {x: 0, y: 1}
@@ -12870,7 +12870,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 8487
+  m_VersionIndex: 8790
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -12890,9 +12890,9 @@ MonoBehaviour:
   m_Shape:
     rid: 4049095826574934798
   m_ShapeRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_UnmodifiedMeshVersion: 9855
-  m_Size: {x: 9, y: 0.5, z: -3}
-  m_LocalCenter: {x: 0, y: -2.25, z: 1}
+  m_UnmodifiedMeshVersion: 8790
+  m_Size: {x: 9, y: 0.25, z: -3}
+  m_LocalCenter: {x: 0, y: -2.125, z: 1}
   references:
     version: 2
     RefIds:
@@ -12971,8 +12971,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 9, y: 0.5, z: 3}
-  m_Center: {x: 0, y: -2.25, z: 1}
+  m_Size: {x: 9, y: 0.25, z: 3}
+  m_Center: {x: 0, y: -2.125, z: 1}
 --- !u!114 &5120368831117693065
 MonoBehaviour:
   m_ObjectHideFlags: 0

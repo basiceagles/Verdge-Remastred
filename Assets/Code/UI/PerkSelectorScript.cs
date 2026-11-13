@@ -158,6 +158,13 @@ public class PerkSelectorScript : MonoBehaviour
             menuRoot.SetActive(false);
         }
 
+        // Hide the hover explainer panel when the menu closes.
+        PerkExplainer explainer = FindFirstObjectByType<PerkExplainer>(FindObjectsInactive.Include);
+        if (explainer != null)
+        {
+            explainer.Hide();
+        }
+
         // If this menu was opened at the end of a level, regenerate the levels
         // now that the player has made (or skipped) their perk choice.
         if (regenerateLevelsOnClose)

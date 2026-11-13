@@ -659,6 +659,30 @@ MonoBehaviour:
     m_Key: ConfirmPanel.No.Name
     m_Metadata:
       m_Items: []
+  - m_Id: 129720487856717824
+    m_Key: Perk.AddTime1.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129720534681927680
+    m_Key: Perk.AddTime1.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129720556681052160
+    m_Key: Perk.AddTime2.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129720567959535616
+    m_Key: Perk.AddTime2.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129720578680176640
+    m_Key: Perk.AddTime3.Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129720589379846144
+    m_Key: Perk.AddTime3.Desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

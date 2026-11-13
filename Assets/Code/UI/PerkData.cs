@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Localization;
 using UnityEngine.Serialization;
+using UnityEngine.Video;
 
 public enum PerkEffectType
 {
@@ -46,8 +47,15 @@ public class PerkDefinition
 
     public LocalizedString perkDescription = new LocalizedString();
 
+    [Tooltip("Separate description shown in the perk explainer panel (hover). " +
+             "Editable in all project languages via the PerkSelectorScript inspector.")]
+    public LocalizedString perkExplainerDescription = new LocalizedString();
+
     [Header("Visuals")]
     public Sprite perkIcon;
+
+    [Tooltip("Optional looped video clip shown in the perk explainer panel when this perk is highlighted.")]
+    public VideoClip explanationVideo;
 
     [Header("Availability")]
     [Tooltip("If true, this perk does not appear at the start. It becomes available when another perk " +

@@ -1,11 +1,12 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Components;
 using UnityEngine.UI;
 
-public class PerkButtonScript : MonoBehaviour
+public class PerkButtonScript : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [Header("Perk Text")]
     [SerializeField] private TextMeshProUGUI perkNameText;
@@ -18,6 +19,10 @@ public class PerkButtonScript : MonoBehaviour
 
     [Header("Perk Icon")]
     [SerializeField] private Image perkIconImage;
+
+    [Header("Hover Explainer")]
+    [Tooltip("Explainer panel shown when this perk is highlighted. Auto-found by name 'PreviewGameObject' / 'PerkExplainer'.")]
+    [SerializeField] private PerkExplainer perkExplainer;
 
     [Header("Stable Coins Modifier Display")]
     [Tooltip("TMP text that shows the total stable-coins modifier this perk gives, e.g. +5%, -4%.")]
@@ -41,6 +46,7 @@ public class PerkButtonScript : MonoBehaviour
 
     private Action selectedCallback;
     private int scModifierTotal;
+    private PerkDefinition currentPerk;
 
     public Button Button => perkButton != null ? perkButton : GetComponent<Button>();
     public LocalizedString PerkName => perkName;
@@ -122,6 +128,27 @@ public class PerkButtonScript : MonoBehaviour
             }
         }
 
+        if (perkExplainer == null)
+        {
+            // Include inactive objects: the explainer starts hidden.
+            perkExplainer = FindFirstObjectByType<PerkExplainer>(FindObjectsInactive.Include);
+        }
+        if (perkExplainer == null)
+        {
+            string[] explainerNames = { "PreviewGameObject", "PerkExplainer", "Preview" };
+            foreach (string candidate in explainerNames)
+            {
+                // GameObject.Find does not find inactive objects, so search all
+                // transforms (including inactive) manually.
+                PerkExplainer found = FindInactiveByName<PerkExplainer>(candidate);
+                if (found != null)
+                {
+                    perkExplainer = found;
+                    break;
+                }
+            }
+        }
+
         if (perkNameText != null && perkNameLocalizeEvent == null)
         {
             perkNameLocalizeEvent = perkNameText.GetComponent<LocalizeStringEvent>();
@@ -157,6 +184,32 @@ public class PerkButtonScript : MonoBehaviour
         return null;
     }
 
+    private static T FindInactiveByName<T>(string name) where T : Component
+    {
+        foreach (GameObject go in Resources.FindObjectsOfTypeAll<GameObject>())
+        {
+            if (!go.scene.IsValid())
+            {
+                continue; // skip prefab/asset objects
+            }
+            if (!string.Equals(go.name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            T comp = go.GetComponent<T>();
+            if (comp != null)
+            {
+                return comp;
+            }
+            comp = go.GetComponentInChildren<T>(true);
+            if (comp != null)
+            {
+                return comp;
+            }
+        }
+        return null;
+    }
+
     public void Setup(PerkDefinition definition, Action onSelected)
     {
         if (definition == null)
@@ -165,6 +218,7 @@ public class PerkButtonScript : MonoBehaviour
         }
 
         selectedCallback = onSelected;
+        currentPerk = definition;
         perkName = definition.perkName;
         perkDescription = definition.perkDescription;
 
@@ -292,8 +346,45 @@ public class PerkButtonScript : MonoBehaviour
         }
     }
 
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (perkExplainer == null)
+        {
+            perkExplainer = FindFirstObjectByType<PerkExplainer>(FindObjectsInactive.Include);
+            if (perkExplainer == null)
+            {
+                perkExplainer = FindInactiveByName<PerkExplainer>("PreviewGameObject");
+            }
+            if (perkExplainer == null)
+            {
+                perkExplainer = FindInactiveByName<PerkExplainer>("PerkExplainer");
+            }
+        }
+
+        if (perkExplainer != null && currentPerk != null)
+        {
+            perkExplainer.Show(currentPerk, GetComponent<RectTransform>());
+        }
+        else if (perkExplainer == null)
+        {
+            Debug.LogWarning("PerkButtonScript: PerkExplainer not found. Create a GameObject named 'PreviewGameObject' or 'PerkExplainer' with a PerkExplainer component.", this);
+        }
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (perkExplainer != null)
+        {
+            perkExplainer.Hide();
+        }
+    }
+
     private void HandleClick()
     {
+        if (perkExplainer != null)
+        {
+            perkExplainer.Hide();
+        }
         selectedCallback?.Invoke();
     }
 }

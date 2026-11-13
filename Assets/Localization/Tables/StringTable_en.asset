@@ -205,27 +205,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 19342073257984
-    m_Localized: Additional Levels 1
+    m_Localized: Extra Levels 1
     m_Metadata:
       m_Items: []
   - m_Id: 19404861988864
-    m_Localized: Gives some time in exchange for extra levels.
+    m_Localized: Adds extra levels.
     m_Metadata:
       m_Items: []
   - m_Id: 19682155814912
-    m_Localized: Gives some time in exchange for extra levels.
+    m_Localized: Adds extra levels.
     m_Metadata:
       m_Items: []
   - m_Id: 19795850813440
-    m_Localized: Gives some time in exchange for extra levels.
+    m_Localized: Adds extra levels.
     m_Metadata:
       m_Items: []
   - m_Id: 19608302510080
-    m_Localized: Additional Levels 2
+    m_Localized: Extra Levels 2
     m_Metadata:
       m_Items: []
   - m_Id: 19775265169408
-    m_Localized: Additional Levels 3
+    m_Localized: Extra Levels 3
     m_Metadata:
       m_Items: []
   - m_Id: 20570094166016
@@ -649,6 +649,30 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 95322283233857536
     m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129720487856717824
+    m_Localized: Extra Time 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129720534681927680
+    m_Localized: Adds extra time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129720556681052160
+    m_Localized: Extra Time 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129720567959535616
+    m_Localized: Adds extra time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129720578680176640
+    m_Localized: Extra Time 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 129720589379846144
+    m_Localized: Adds extra time
     m_Metadata:
       m_Items: []
   references:
