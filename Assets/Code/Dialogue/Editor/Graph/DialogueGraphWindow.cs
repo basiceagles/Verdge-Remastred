@@ -11,6 +11,7 @@ public class DialogueGraphWindow : EditorWindow
 {
     private const float SideWidth = 250f;
     private const float InspectorWidth = 380f;
+    private const double RebuildDelay = 0.3d;
 
     private enum Mode
     {
@@ -47,6 +48,7 @@ public class DialogueGraphWindow : EditorWindow
     private int selectedMeeting = -1;
     private bool showLegacy;
     private bool rebuildScheduled;
+    private double delayedRebuildAt = -1d;
     private Vector2 inspectorScroll;
 
     [MenuItem("Window/Сюжет")]
@@ -111,6 +113,7 @@ public class DialogueGraphWindow : EditorWindow
     {
         Undo.undoRedoPerformed += ScheduleRebuild;
         ObjectChangeEvents.changesPublished += OnChangesPublished;
+        EditorApplication.update += OnEditorUpdate;
         DialogueProgress.Changed += ScheduleRebuild;
         EditorApplication.projectChanged += OnProjectChanged;
     }
@@ -119,6 +122,7 @@ public class DialogueGraphWindow : EditorWindow
     {
         Undo.undoRedoPerformed -= ScheduleRebuild;
         ObjectChangeEvents.changesPublished -= OnChangesPublished;
+        EditorApplication.update -= OnEditorUpdate;
         DialogueProgress.Changed -= ScheduleRebuild;
         EditorApplication.projectChanged -= OnProjectChanged;
     }
@@ -474,7 +478,7 @@ public class DialogueGraphWindow : EditorWindow
             if (changed is DialogueDataNPC || changed is NpcDialogueSet || changed is DialogueFlagRegistry
                 || changed is LocalizationTable || changed is SharedTableData)
             {
-                ScheduleRebuild();
+                ScheduleDelayedRebuild();
                 return;
             }
         }
@@ -488,9 +492,24 @@ public class DialogueGraphWindow : EditorWindow
         EditorApplication.delayCall += DoRebuild;
     }
 
+    // Для правок извне, например набора текста: граф перестраивается, когда правки на миг затихнут
+    private void ScheduleDelayedRebuild()
+    {
+        delayedRebuildAt = EditorApplication.timeSinceStartup + RebuildDelay;
+    }
+
+    private void OnEditorUpdate()
+    {
+        if (delayedRebuildAt < 0d || EditorApplication.timeSinceStartup < delayedRebuildAt) return;
+
+        delayedRebuildAt = -1d;
+        ScheduleRebuild();
+    }
+
     private void DoRebuild()
     {
         rebuildScheduled = false;
+        delayedRebuildAt = -1d;
         if (dialogueGraph == null) return;
 
         // Разговор могли добавить в набор встреч или убрать из него

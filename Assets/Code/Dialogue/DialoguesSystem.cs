@@ -316,6 +316,7 @@ public class DialoguesSystem : MonoBehaviour
             {
                 StopCoroutine(typewriterCoroutine);
                 typewriterCoroutine = null;
+                ResetVisibleCharacters();
             }
 
             string playerText = response.playerText.GetLocalizedString();
@@ -381,6 +382,7 @@ public class DialoguesSystem : MonoBehaviour
         {
             StopCoroutine(typewriterCoroutine);
             typewriterCoroutine = null;
+            ResetVisibleCharacters();
         }
 
         isTyping = false;
@@ -396,6 +398,8 @@ public class DialoguesSystem : MonoBehaviour
         if (wasActive)
         {
             DialogueEnded?.Invoke();
+            // Флаги и встречи за разговор пишем на диск одним разом
+            DialogueProgress.Flush();
         }
     }
 
@@ -421,6 +425,7 @@ public class DialoguesSystem : MonoBehaviour
             {
                 StopCoroutine(typewriterCoroutine);
                 typewriterCoroutine = null;
+                ResetVisibleCharacters();
             }
 
             var localizedLine = data.lines[currentNpcLineIndex];
@@ -461,6 +466,7 @@ public class DialoguesSystem : MonoBehaviour
         {
             StopCoroutine(typewriterCoroutine);
             typewriterCoroutine = null;
+            ResetVisibleCharacters();
         }
 
         StopTypingSound();
@@ -528,19 +534,41 @@ public class DialoguesSystem : MonoBehaviour
         }
     }
 
+    // Печать прервали, показываем текст целиком
+    private void ResetVisibleCharacters()
+    {
+        if (dialogueText != null)
+            dialogueText.maxVisibleCharacters = int.MaxValue;
+    }
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused)
+            DialogueProgress.Flush();
+    }
+
     private IEnumerator TypeLine(string line, float duration)
     {
         isTyping = true;
-        dialogueText.text = "";
-        float timePerChar = duration / line.Length;
 
-        foreach (char c in line)
+        // Текст задаем целиком и открываем по буквам. Так нет мусора от склейки строк,
+        // и теги вроде <color> не показываются посреди печати
+        dialogueText.text = line;
+        dialogueText.maxVisibleCharacters = 0;
+        dialogueText.ForceMeshUpdate();
+
+        TMP_TextInfo textInfo = dialogueText.textInfo;
+        int count = textInfo.characterCount;
+        var wait = new WaitForSeconds(count > 0 ? duration / count : 0f);
+
+        for (int i = 0; i < count; i++)
         {
-            dialogueText.text += c;
-            OnLetterTyped(c);
-            yield return new WaitForSeconds(timePerChar);
+            dialogueText.maxVisibleCharacters = i + 1;
+            OnLetterTyped(textInfo.characterInfo[i].character);
+            yield return wait;
         }
 
+        dialogueText.maxVisibleCharacters = int.MaxValue;
         isTyping = false;
         typewriterCoroutine = null;
         StopTypingSound();
@@ -848,6 +876,7 @@ public class DialoguesSystem : MonoBehaviour
         {
             StopCoroutine(typewriterCoroutine);
             typewriterCoroutine = null;
+            ResetVisibleCharacters();
         }
 
         StopTypingSound();

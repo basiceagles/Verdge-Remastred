@@ -181,24 +181,50 @@ public static class DialogueLocalizationSync
         {
             string assetPath = "Assets" + file.Substring(dataPath.Length).Replace('\\', '/');
             if (skipPaths.Contains(assetPath)) continue;
-            if (new FileInfo(file).Length > MaxScannedFileSize) continue;
 
-            string text = File.ReadAllText(file);
-            int index = text.IndexOf(KeyIdMarker);
+            var info = new FileInfo(file);
+            if (info.Length > MaxScannedFileSize) continue;
 
-            while (index >= 0)
+            // Файл перечитываем, только если он менялся с прошлого раза
+            if (!scanCache.TryGetValue(file, out ScannedFile cached)
+                || cached.writeTime != info.LastWriteTimeUtc || cached.length != info.Length)
             {
-                int start = index + KeyIdMarker.Length;
-                int end = start;
-                while (end < text.Length && char.IsDigit(text[end]))
-                    end++;
-
-                if (end > start && long.TryParse(text.Substring(start, end - start), out long id))
-                    used.Add(id);
-
-                index = text.IndexOf(KeyIdMarker, end);
+                cached = new ScannedFile { writeTime = info.LastWriteTimeUtc, length = info.Length, ids = ReadKeyIds(file) };
+                scanCache[file] = cached;
             }
+
+            used.UnionWith(cached.ids);
         }
+    }
+
+    private struct ScannedFile
+    {
+        public System.DateTime writeTime;
+        public long length;
+        public List<long> ids;
+    }
+
+    private static readonly Dictionary<string, ScannedFile> scanCache = new Dictionary<string, ScannedFile>();
+
+    private static List<long> ReadKeyIds(string file)
+    {
+        var ids = new List<long>();
+        string text = File.ReadAllText(file);
+        int index = text.IndexOf(KeyIdMarker);
+
+        while (index >= 0)
+        {
+            int start = index + KeyIdMarker.Length;
+            int end = start;
+            while (end < text.Length && char.IsDigit(text[end]))
+                end++;
+
+            if (end > start && long.TryParse(text.Substring(start, end - start), out long id))
+                ids.Add(id);
+
+            index = text.IndexOf(KeyIdMarker, end);
+        }
+        return ids;
     }
 
     private static void AddAllKeyIds(DialogueDataNPC data, HashSet<long> used)

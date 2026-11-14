@@ -25,6 +25,8 @@ public static class DialogueProgress
     private static HashSet<string> flags;
     private static Dictionary<string, string> meetings;
     private static HashSet<string> completedMeetings;
+    private static bool isDirty;
+    private static bool quitHooked;
 
     public static event Action Changed;
 
@@ -127,6 +129,7 @@ public static class DialogueProgress
         flags = new HashSet<string>();
         meetings = new Dictionary<string, string>();
         completedMeetings = new HashSet<string>();
+        isDirty = false;
         PlayerPrefs.DeleteKey(PrefsKey);
         PlayerPrefs.Save();
         Changed?.Invoke();
@@ -175,8 +178,39 @@ public static class DialogueProgress
         }
     }
 
+    // В игре запись на диск откладывается до Flush, чтобы несколько флагов подряд не писали файл каждый раз.
+    // В редакторе вне Play Mode пишем сразу, иначе правки из окон отладки потеряются
     private static void Save()
     {
+        if (Application.isPlaying)
+        {
+            if (!isDirty)
+            {
+                isDirty = true;
+                if (!quitHooked)
+                {
+                    quitHooked = true;
+                    Application.quitting += Flush;
+                }
+            }
+            Changed?.Invoke();
+            return;
+        }
+
+        WriteToPrefs();
+        Changed?.Invoke();
+    }
+
+    // Записать несохраненные изменения. Вызывается в конце разговора, при паузе и выходе из игры
+    public static void Flush()
+    {
+        if (!isDirty || flags == null) return;
+        WriteToPrefs();
+    }
+
+    private static void WriteToPrefs()
+    {
+        isDirty = false;
         var data = new SaveData();
         data.flags.AddRange(flags);
 
@@ -192,6 +226,5 @@ public static class DialogueProgress
 
         PlayerPrefs.SetString(PrefsKey, JsonUtility.ToJson(data));
         PlayerPrefs.Save();
-        Changed?.Invoke();
     }
 }
