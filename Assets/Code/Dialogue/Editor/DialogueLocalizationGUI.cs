@@ -14,6 +14,9 @@ public static class DialogueLocalizationGUI
     private const string KeyIdPath = "m_TableEntryReference.m_KeyId";
     private const string KeyPath = "m_TableEntryReference.m_Key";
 
+    // По этому префиксу чистка отличает ключи редактора от чужих
+    public const string KeyPrefix = "dlg_";
+
     private static GUIStyle textAreaStyle;
 
     private static GUIStyle TextAreaStyle
@@ -103,6 +106,25 @@ public static class DialogueLocalizationGUI
         return shared != null ? GetValue(table, shared.Id) : string.Empty;
     }
 
+    // Текст строки на нужном языке. Если такого языка нет, берется первый
+    public static string GetText(LocalizedString localized, string localeCode)
+    {
+        if (localized == null || localized.IsEmpty) return string.Empty;
+
+        StringTableCollection collection = LocalizationEditorSettings.GetStringTableCollection(localized.TableReference);
+        if (collection == null) return string.Empty;
+
+        StringTable chosen = null;
+        foreach (StringTable table in collection.StringTables)
+        {
+            if (chosen == null || table.LocaleIdentifier.Code == localeCode)
+                chosen = table;
+            if (table.LocaleIdentifier.Code == localeCode)
+                break;
+        }
+        return GetText(localized, chosen);
+    }
+
     public static void Clear(SerializedProperty locProp)
     {
         locProp.FindPropertyRelative(TableNamePath).stringValue = string.Empty;
@@ -114,7 +136,7 @@ public static class DialogueLocalizationGUI
             variables.arraySize = 0;
     }
 
-    private static long ResolveKeyId(SerializedProperty locProp, StringTableCollection collection)
+    public static long ResolveKeyId(SerializedProperty locProp, StringTableCollection collection)
     {
         long keyId = locProp.FindPropertyRelative(KeyIdPath).longValue;
         if (keyId != 0)
@@ -127,7 +149,7 @@ public static class DialogueLocalizationGUI
         return 0;
     }
 
-    private static string GetValue(StringTable table, long keyId)
+    public static string GetValue(StringTable table, long keyId)
     {
         if (table == null || keyId == 0) return string.Empty;
 
@@ -135,7 +157,7 @@ public static class DialogueLocalizationGUI
         return entry != null && entry.Value != null ? entry.Value : string.Empty;
     }
 
-    private static void SetValue(SerializedProperty locProp, StringTableCollection collection, StringTable table, string keyHint, string value)
+    public static void SetValue(SerializedProperty locProp, StringTableCollection collection, StringTable table, string keyHint, string value)
     {
         long keyId = ResolveKeyId(locProp, collection);
 
@@ -165,7 +187,7 @@ public static class DialogueLocalizationGUI
             builder.Append(char.IsLetterOrDigit(c) || c == '_' ? c : '_');
         }
 
-        string baseKey = builder.ToString();
+        string baseKey = KeyPrefix + builder.ToString();
         string key = baseKey;
         int suffix = 2;
 

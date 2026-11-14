@@ -64,9 +64,12 @@ MonoBehaviour:
         m_LocalVariables: []
       useSound: 1
       sound: 0
-      duration: 0
+      duration: 1
       conditions: []
       effects: []
+      animationMode: 0
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 0}
     - text:
         m_TableReference:
           m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
@@ -81,6 +84,9 @@ MonoBehaviour:
       duration: 0
       conditions: []
       effects: []
+      animationMode: 0
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 8300000, guid: e4c4dd71b69ffa94ea7d564faa16e048, type: 3}
     choices:
     - text:
         m_TableReference:
@@ -96,6 +102,9 @@ MonoBehaviour:
       voiceSound: 0
       conditions: []
       effects: []
+      showAsLine: 0
+      duration: 0
+      typingClipOverride: {fileID: 0}
     - text:
         m_TableReference:
           m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
@@ -114,10 +123,14 @@ MonoBehaviour:
       effects:
       - flag: PoslalNaluiCube
         set: 1
+      showAsLine: 0
+      duration: 0
+      typingClipOverride: {fileID: 0}
     branches:
     - conditions: []
       targetNodeId: 
     nextNodeId: 
+    editorPosition: {x: -223, y: 110}
   - id: "\u04412"
     lines:
     - text:
@@ -134,9 +147,13 @@ MonoBehaviour:
       duration: 0
       conditions: []
       effects: []
+      animationMode: 0
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 0}
     choices: []
     branches: []
     nextNodeId: 
+    editorPosition: {x: 380, y: 0}
   - id: "\u04413"
     lines:
     - text:
@@ -153,9 +170,20 @@ MonoBehaviour:
       duration: 0
       conditions: []
       effects: []
+      animationMode: 0
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 0}
     choices: []
     branches: []
     nextNodeId: 
+    editorPosition: {x: 380, y: 240}
+  defaultAnimation: {fileID: 0}
+  npcTypingSound:
+    clip: {fileID: 0}
+    mode: 0
+    volume: 1
+    lettersPerSound: 2
+    pitchVariation: 0.05
   references:
     version: 2
     RefIds: []

@@ -67,6 +67,9 @@ MonoBehaviour:
       duration: 1
       conditions: []
       effects: []
+      animationMode: 0
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 0}
     choices:
     - text:
         m_TableReference:
@@ -77,13 +80,16 @@ MonoBehaviour:
         m_FallbackState: 0
         m_WaitForCompletion: 0
         m_LocalVariables: []
-      targetNodeId: 
+      targetNodeId: node3
       useSound: 0
       voiceSound: 0
       conditions: []
       effects:
       - flag: AvailibleToPoslatHaxui
         set: 1
+      showAsLine: 0
+      duration: 0
+      typingClipOverride: {fileID: 0}
     - text:
         m_TableReference:
           m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
@@ -98,8 +104,12 @@ MonoBehaviour:
       voiceSound: 0
       conditions: []
       effects: []
+      showAsLine: 0
+      duration: 0
+      typingClipOverride: {fileID: 0}
     branches: []
     nextNodeId: 
+    editorPosition: {x: -1, y: 0}
   - id: node2
     lines:
     - text:
@@ -116,9 +126,43 @@ MonoBehaviour:
       duration: 0
       conditions: []
       effects: []
+      animationMode: 0
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 0}
     choices: []
     branches: []
     nextNodeId: 
+    editorPosition: {x: 383, y: 116}
+  - id: node3
+    lines:
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 118987900660682752
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      useSound: 1
+      sound: 0
+      duration: 1
+      conditions: []
+      effects: []
+      animationMode: 0
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 8300000, guid: e4c4dd71b69ffa94ea7d564faa16e048, type: 3}
+    choices: []
+    branches: []
+    nextNodeId: 
+    editorPosition: {x: 399, y: -47}
+  defaultAnimation: {fileID: 0}
+  npcTypingSound:
+    clip: {fileID: 0}
+    mode: 0
+    volume: 1
+    lettersPerSound: 2
+    pitchVariation: 0.05
   references:
     version: 2
     RefIds: []

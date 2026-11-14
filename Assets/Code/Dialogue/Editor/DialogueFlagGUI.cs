@@ -13,6 +13,9 @@ public static class DialogueFlagGUI
     private static readonly Color KnownOffColor = new Color(0.95f, 0.55f, 0.55f);
     private static readonly Color UnknownColor = new Color(1f, 0.85f, 0.3f);
 
+    // Ширина для переноса чипов, если они рисуются не во всю ширину окна. 0 значит ширина окна
+    public static float maxWidthOverride;
+
     private static DialogueFlagRegistry registry;
     private static bool registrySearched;
 
@@ -89,7 +92,7 @@ public static class DialogueFlagGUI
 
     private static void DrawChips(SerializedProperty array, string label, string stateField, string onPrefix, string offPrefix, string newFlagPrefix)
     {
-        float maxWidth = EditorGUIUtility.currentViewWidth - 40f;
+        float maxWidth = maxWidthOverride > 0f ? maxWidthOverride : EditorGUIUtility.currentViewWidth - 40f;
         float x = LabelWidth;
         bool changed = false;
         int removeIndex = -1;

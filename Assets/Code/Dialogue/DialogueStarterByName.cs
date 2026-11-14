@@ -11,6 +11,8 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
     [SerializeField] private string npcId;
     // If set, dialogue is picked from the set and npcId is not used
     [SerializeField] private NpcDialogueSet dialogueSet;
+    // Optional. If empty, DialogueActor on this object is used
+    [SerializeField] private DialogueActor actor;
 
     [SerializeField] private bool isDialoguePlaying = false;
 
@@ -23,7 +25,10 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
     private void Awake()
     {
         UITip.gameObject.SetActive(false);
-        
+
+        if (actor == null)
+            TryGetComponent(out actor);
+
         if (dialogueSystem == null)
         {
             dialogueSystem = FindFirstObjectByType<DialoguesSystem>();
@@ -97,7 +102,7 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
                 anyDialoguePlaying = true;
                 isDialoguePlaying = true;
 
-                dialogueSystem.StartDialogueAsset(data);
+                dialogueSystem.StartDialogueAsset(data, actor, dialogueSet.npcTypingSound);
             }
             return;
         }

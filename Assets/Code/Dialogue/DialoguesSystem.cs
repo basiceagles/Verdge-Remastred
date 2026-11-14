@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Audio;
+using UnityEngine.Localization;
 using TMPro;
 using System;
 using System.Collections;
@@ -43,8 +45,27 @@ public class DialoguesSystem : MonoBehaviour
     [SerializeField] private Transform choicesContainer;
     [SerializeField] private Button choiceButtonTemplate;
 
+    // Запасные настройки на случай, если ассета DialogueSettings нет. Основные задаются в нем
+    [SerializeField, HideInInspector] private LocalizedString playerName = new LocalizedString();
+    [SerializeField, HideInInspector] private DialogueTypingSound playerTypingSound = new DialogueTypingSound();
+    [SerializeField, HideInInspector] private DialogueTypingSound defaultNpcTypingSound = new DialogueTypingSound();
+    [SerializeField, HideInInspector] private AudioMixerGroup typingMixerGroup;
+
+    [Header("Typing Sound")]
+    // Если пусто, создается сам. Звуки печати задаются в ассете DialogueSettings
+    [SerializeField] private AudioSource typingSource;
+
+    // Голос персонажа, с которым сейчас разговор
+    private DialogueTypingSound currentNpcVoice;
+    private DialogueTypingSound activeTypingSound;
+    private AudioClip activeTypingClip;
+    private int typedLetters;
+    // Вариант, который герой сейчас произносит репликой. Следующий клик ведет в его узел
+    private DialogueChoice pendingChoice;
+
     private DialogueDataNPC currentData;
     private DialogueNode currentNode;
+    private DialogueActor currentActor;
     private bool isShowingChoices = false;
     private bool pendingChoices = false;
     private int choiceFrame = -1;
@@ -65,6 +86,16 @@ public class DialoguesSystem : MonoBehaviour
 
         if (choiceButtonTemplate != null)
             choiceButtonTemplate.gameObject.SetActive(false);
+
+        if (typingSource == null)
+        {
+            typingSource = gameObject.AddComponent<AudioSource>();
+            typingSource.playOnAwake = false;
+            typingSource.spatialBlend = 0f;
+        }
+        AudioMixerGroup mixerGroup = Settings != null ? Settings.typingMixerGroup : typingMixerGroup;
+        if (mixerGroup != null)
+            typingSource.outputAudioMixerGroup = mixerGroup;
 
         HideDialogue();
     }
@@ -116,6 +147,15 @@ public class DialoguesSystem : MonoBehaviour
 
         if (data.HasNodes)
         {
+            if (pendingChoice != null)
+            {
+                DialogueChoice spoken = pendingChoice;
+                pendingChoice = null;
+                isShowingPlayerResponse = false;
+                EnterNode(data.FindNode(spoken.targetNodeId));
+                return;
+            }
+
             if (currentNode != null)
                 ShowNextNodeLine();
             return;
@@ -167,7 +207,7 @@ public class DialoguesSystem : MonoBehaviour
         if (index < 0 || index >= dialogues.Length)
             return;
 
-        BeginDialogue(dialogues[index], index);
+        BeginDialogue(dialogues[index], index, null, null);
     }
 
     // Для диалогов, которых нет в массиве dialogues на сцене
@@ -177,17 +217,46 @@ public class DialoguesSystem : MonoBehaviour
             return;
 
         int index = dialogues != null ? Array.IndexOf(dialogues, data) : -1;
-        BeginDialogue(data, index);
+        BeginDialogue(data, index, null, null);
     }
 
-    private void BeginDialogue(DialogueDataNPC data, int index)
+    // actor может быть null, тогда собеседник не анимируется
+    public void StartDialogueAsset(DialogueDataNPC data, DialogueActor actor)
+    {
+        if (data == null)
+            return;
+
+        int index = dialogues != null ? Array.IndexOf(dialogues, data) : -1;
+        BeginDialogue(data, index, actor, null);
+    }
+
+    // npcVoice это голос персонажа. null или без клипа значит базовый звук NPC
+    public void StartDialogueAsset(DialogueDataNPC data, DialogueActor actor, DialogueTypingSound npcVoice)
+    {
+        if (data == null)
+            return;
+
+        int index = dialogues != null ? Array.IndexOf(dialogues, data) : -1;
+        BeginDialogue(data, index, actor, npcVoice);
+    }
+
+    private void BeginDialogue(DialogueDataNPC data, int index, DialogueActor actor, DialogueTypingSound npcVoice)
     {
         if (data == null)
             return;
 
         HideChoices();
+
+        if (currentActor != null && currentActor != actor)
+            currentActor.EndDialogue();
+        currentActor = actor;
+        if (currentActor != null)
+            currentActor.BeginDialogue(data.defaultAnimation);
+
         currentData = data;
         currentNode = null;
+        pendingChoice = null;
+        currentNpcVoice = npcVoice;
         currentDialogueIndex = index;
         currentNpcLineIndex = 0;
         isShowingPlayerResponse = false;
@@ -253,6 +322,7 @@ public class DialoguesSystem : MonoBehaviour
 
             if (response.duration > 0f)
             {
+                BeginTypingSound(PlayerTypingSound, null);
                 typewriterCoroutine = StartCoroutine(TypeLine(playerText, response.duration));
             }
             else
@@ -298,7 +368,14 @@ public class DialoguesSystem : MonoBehaviour
         isShowingPlayerResponse = false;
         currentData = null;
         currentNode = null;
+        pendingChoice = null;
+        currentNpcVoice = null;
         HideChoices();
+        StopTypingSound();
+
+        if (currentActor != null)
+            currentActor.EndDialogue();
+        currentActor = null;
 
         if (typewriterCoroutine != null)
         {
@@ -362,6 +439,7 @@ public class DialoguesSystem : MonoBehaviour
             }
             else
             {
+                BeginTypingSound(GetNpcTypingSound(), null);
                 typewriterCoroutine = StartCoroutine(TypeLine(lineText, duration));
             }
 
@@ -385,8 +463,18 @@ public class DialoguesSystem : MonoBehaviour
             typewriterCoroutine = null;
         }
 
+        StopTypingSound();
+
         if (data.HasNodes)
         {
+            if (pendingChoice != null)
+            {
+                if (dialogueText != null)
+                    dialogueText.text = pendingChoice.text.GetLocalizedString();
+                isTyping = false;
+                return;
+            }
+
             DialogueNodeLine nodeLine = GetCurrentNodeLine();
             if (dialogueText != null && nodeLine != null)
             {
@@ -449,11 +537,13 @@ public class DialoguesSystem : MonoBehaviour
         foreach (char c in line)
         {
             dialogueText.text += c;
+            OnLetterTyped(c);
             yield return new WaitForSeconds(timePerChar);
         }
 
         isTyping = false;
         typewriterCoroutine = null;
+        StopTypingSound();
 
         if (!isShowingPlayerResponse)
             SoundManager.StopSound(currentDialogueSound);
@@ -535,6 +625,8 @@ public class DialoguesSystem : MonoBehaviour
 
         DialogueNodeLine line = currentNode.lines[next];
         DialogueProgress.Apply(line.effects);
+        if (currentActor != null)
+            currentActor.ApplyLine(line.animationMode, line.animation);
         ShowNodeLine(line);
 
         // Варианты появятся сами, когда допечатается последняя реплика
@@ -607,36 +699,7 @@ public class DialoguesSystem : MonoBehaviour
             npcNameText.text = currentData.npcName.GetLocalizedString();
         }
 
-        if (dialogueText != null)
-        {
-            if (enableTextShake)
-            {
-                StopAllCoroutines();
-            }
-
-            if (typewriterCoroutine != null)
-            {
-                StopCoroutine(typewriterCoroutine);
-                typewriterCoroutine = null;
-            }
-
-            string lineText = line.text.GetLocalizedString();
-
-            if (line.duration > 0f && !string.IsNullOrEmpty(lineText))
-            {
-                typewriterCoroutine = StartCoroutine(TypeLine(lineText, line.duration));
-            }
-            else
-            {
-                dialogueText.text = lineText;
-                isTyping = false;
-            }
-
-            if (enableTextShake && isActiveAndEnabled)
-            {
-                StartCoroutine(ShakeText());
-            }
-        }
+        ShowText(line.text.GetLocalizedString(), line.duration, GetNpcTypingSound(), line.typingClipOverride);
 
         SoundManager.StopSound(currentDialogueSound);
         if (line.useSound)
@@ -746,7 +809,147 @@ public class DialoguesSystem : MonoBehaviour
             SoundManager.PlaySound(choice.voiceSound);
         }
 
+        if (choice.showAsLine)
+        {
+            ShowChoiceLine(choice);
+            return;
+        }
+
         EnterNode(currentData.FindNode(choice.targetNodeId));
+    }
+
+    // Герой произносит выбранный ответ. Дальше по клику, как с обычной репликой
+    private void ShowChoiceLine(DialogueChoice choice)
+    {
+        pendingChoice = choice;
+        isShowingPlayerResponse = true;
+
+        if (npcNameText != null)
+        {
+            LocalizedString heroName = Settings != null ? Settings.playerName : playerName;
+            npcNameText.text = heroName == null || heroName.IsEmpty ? string.Empty : heroName.GetLocalizedString();
+        }
+
+        ShowText(choice.text.GetLocalizedString(), choice.duration, PlayerTypingSound, choice.typingClipOverride);
+    }
+
+    // Выводит текст сразу или с печатью по буквам и звуком печати
+    private void ShowText(string text, float duration, DialogueTypingSound typingSound, AudioClip clipOverride)
+    {
+        if (dialogueText == null)
+            return;
+
+        if (enableTextShake)
+        {
+            StopAllCoroutines();
+        }
+
+        if (typewriterCoroutine != null)
+        {
+            StopCoroutine(typewriterCoroutine);
+            typewriterCoroutine = null;
+        }
+
+        StopTypingSound();
+
+        if (duration > 0f && !string.IsNullOrEmpty(text))
+        {
+            BeginTypingSound(typingSound, clipOverride);
+            typewriterCoroutine = StartCoroutine(TypeLine(text, duration));
+        }
+        else
+        {
+            dialogueText.text = text;
+            isTyping = false;
+        }
+
+        if (enableTextShake && isActiveAndEnabled)
+        {
+            StartCoroutine(ShakeText());
+        }
+    }
+
+    // ============ Звук печати ============
+
+    private static DialogueSettings Settings
+    {
+        get { return DialogueSettings.Instance; }
+    }
+
+    private DialogueTypingSound PlayerTypingSound
+    {
+        get { return Settings != null ? Settings.playerTypingSound : playerTypingSound; }
+    }
+
+    // Голос персонажа, потом голос разговора, потом базовый звук NPC
+    private DialogueTypingSound GetNpcTypingSound()
+    {
+        if (currentNpcVoice != null && currentNpcVoice.HasClip)
+            return currentNpcVoice;
+        if (currentData != null && currentData.npcTypingSound != null && currentData.npcTypingSound.HasClip)
+            return currentData.npcTypingSound;
+        return Settings != null ? Settings.npcTypingSound : defaultNpcTypingSound;
+    }
+
+    private void BeginTypingSound(DialogueTypingSound settings, AudioClip clipOverride)
+    {
+        StopTypingSound();
+
+        if (typingSource == null || settings == null)
+            return;
+
+        AudioClip clip = clipOverride != null ? clipOverride : settings.clip;
+        if (clip == null)
+            return;
+
+        activeTypingSound = settings;
+        activeTypingClip = clip;
+        typedLetters = 0;
+
+        if (settings.mode == DialogueTypingSoundMode.WhileTyping)
+        {
+            typingSource.clip = clip;
+            typingSource.loop = true;
+            typingSource.volume = settings.volume;
+            typingSource.pitch = 1f;
+            typingSource.Play();
+        }
+    }
+
+    private void OnLetterTyped(char letter)
+    {
+        if (activeTypingSound == null || activeTypingSound.mode != DialogueTypingSoundMode.PerLetter)
+            return;
+
+        // Пробелы и знаки препинания не озвучиваем
+        if (!char.IsLetterOrDigit(letter))
+            return;
+
+        int step = Mathf.Max(1, activeTypingSound.lettersPerSound);
+        if (typedLetters % step == 0)
+        {
+            // Новый звук обрывает предыдущий, иначе длинные клипы копятся и звучат после текста
+            float variation = activeTypingSound.pitchVariation;
+            typingSource.Stop();
+            typingSource.clip = activeTypingClip;
+            typingSource.loop = false;
+            typingSource.volume = activeTypingSound.volume;
+            typingSource.pitch = 1f + UnityEngine.Random.Range(-variation, variation);
+            typingSource.Play();
+        }
+        typedLetters++;
+    }
+
+    private void StopTypingSound()
+    {
+        if (typingSource != null && activeTypingSound != null)
+        {
+            typingSource.Stop();
+            typingSource.loop = false;
+        }
+
+        activeTypingSound = null;
+        activeTypingClip = null;
     }
 
     public void SetDialogueFlag(string flag)

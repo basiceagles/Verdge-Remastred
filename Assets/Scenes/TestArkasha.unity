@@ -247,7 +247,8 @@ MonoBehaviour:
   onDialogueEndEvents: []
   onDialogueStartEvents: []
   npcId: NPCCube
-  dialogueSet: {fileID: 0}
+  dialogueSet: {fileID: 11400000, guid: 98b8650cac0e13e4585bc59a1aae2dc5, type: 2}
+  actor: {fileID: 0}
   isDialoguePlaying: 1
 --- !u!43 &33288615
 Mesh:
@@ -13601,6 +13602,32 @@ MonoBehaviour:
   postDialogueEvents: []
   choicesContainer: {fileID: 0}
   choiceButtonTemplate: {fileID: 0}
+  playerName:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  playerTypingSound:
+    clip: {fileID: 0}
+    mode: 0
+    volume: 1
+    lettersPerSound: 2
+    pitchVariation: 0.05
+  defaultNpcTypingSound:
+    clip: {fileID: 0}
+    mode: 0
+    volume: 1
+    lettersPerSound: 2
+    pitchVariation: 0.05
+  typingMixerGroup: {fileID: 0}
+  typingSource: {fileID: 0}
+  references:
+    version: 2
+    RefIds: []
 --- !u!43 &891698907
 Mesh:
   m_ObjectHideFlags: 0
@@ -22562,6 +22589,7 @@ MonoBehaviour:
   onDialogueStartEvents: []
   npcId: NPCCube2
   dialogueSet: {fileID: 11400000, guid: 6c5de139136633f4a8541c79b75e75c2, type: 2}
+  actor: {fileID: 0}
   isDialoguePlaying: 1
 --- !u!23 &1358184558
 MeshRenderer:
@@ -42634,6 +42662,7 @@ MonoBehaviour:
   onDialogueStartEvents: []
   npcId: Test
   dialogueSet: {fileID: 0}
+  actor: {fileID: 0}
   isDialoguePlaying: 0
 --- !u!64 &2025240260
 MeshCollider:

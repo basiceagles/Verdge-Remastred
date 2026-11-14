@@ -32,6 +32,38 @@ public class DialogueFlagEffect
     public bool set = true;
 }
 
+public enum DialogueTypingSoundMode
+{
+    // Клип играет по кругу, пока появляются буквы
+    WhileTyping,
+    // Короткий звук на каждые N букв
+    PerLetter
+}
+
+// Звук печати текста. Без клипа звука нет
+[System.Serializable]
+public class DialogueTypingSound
+{
+    public AudioClip clip;
+    public DialogueTypingSoundMode mode = DialogueTypingSoundMode.WhileTyping;
+    [Range(0f, 1f)] public float volume = 1f;
+    [Min(1)] public int lettersPerSound = 2;
+    [Range(0f, 0.5f)] public float pitchVariation = 0.05f;
+
+    public bool HasClip
+    {
+        get { return clip != null; }
+    }
+}
+
+// Keep первым, чтобы старые реплики не меняли поведение
+public enum DialogueAnimationMode
+{
+    Keep,
+    Clip,
+    Clear
+}
+
 [System.Serializable]
 public class DialogueNodeLine
 {
@@ -42,6 +74,10 @@ public class DialogueNodeLine
     public float duration = 0f;
     public DialogueFlagCondition[] conditions = new DialogueFlagCondition[0];
     public DialogueFlagEffect[] effects = new DialogueFlagEffect[0];
+    public DialogueAnimationMode animationMode = DialogueAnimationMode.Keep;
+    public AnimationClip animation;
+    // Свой звук печати для этой реплики, остальные настройки берутся у голоса NPC
+    public AudioClip typingClipOverride;
 }
 
 [System.Serializable]
@@ -54,6 +90,11 @@ public class DialogueChoice
     public SoundType voiceSound;
     public DialogueFlagCondition[] conditions = new DialogueFlagCondition[0];
     public DialogueFlagEffect[] effects = new DialogueFlagEffect[0];
+    // После выбора герой произносит этот текст репликой с печатью
+    public bool showAsLine = false;
+    public float duration = 0f;
+    // Свой звук печати для этой фразы героя, остальные настройки берутся у звука героя
+    public AudioClip typingClipOverride;
 }
 
 [System.Serializable]
@@ -72,6 +113,8 @@ public class DialogueNode
     // проверяются, только если нет доступных вариантов ответа
     public DialogueBranch[] branches = new DialogueBranch[0];
     public string nextNodeId;
+    // Позиция карточки в окне "Сюжет", на игру не влияет
+    public Vector2 editorPosition;
 }
 
 [CreateAssetMenu(fileName = "DialogueDataNPC", menuName = "DialogueNPC/Dialogue Data")]
@@ -94,6 +137,15 @@ public class DialogueDataNPC : ScriptableObject
     // Если узлы заданы, диалог идет по ним, а старые lines и playerResponses не используются
     [Header("Branching")]
     public DialogueNode[] nodes = new DialogueNode[0];
+
+    // Пусто значит персонаж выглядит как в мире, пока реплика не задаст клип
+    [Header("Animation")]
+    public AnimationClip defaultAnimation;
+
+    // Голос теперь задается у персонажа (NpcDialogueSet). Это поле осталось для совместимости
+    // и используется, только если у персонажа голоса нет
+    [HideInInspector]
+    public DialogueTypingSound npcTypingSound = new DialogueTypingSound();
 
     // ============ Public Properties ============
 

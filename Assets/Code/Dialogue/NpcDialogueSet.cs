@@ -19,10 +19,16 @@ public class NpcDialogueSet : ScriptableObject
         public MeetingBranch[] next = new MeetingBranch[0];
         // пусто значит в следующий раз повторится эта же встреча
         public string defaultNextId;
+        // Позиция карточки в окне "Сюжет", на игру не влияет
+        public Vector2 editorPosition;
     }
 
     [Header("NPC Identification")]
     public string npcId;
+
+    // Голос персонажа во всех его разговорах. Без клипа берется базовый звук NPC из DialogueSettings
+    [Header("Typing Sound")]
+    public DialogueTypingSound npcTypingSound = new DialogueTypingSound();
 
     [Header("Meetings")]
     public Meeting[] meetings = new Meeting[0];

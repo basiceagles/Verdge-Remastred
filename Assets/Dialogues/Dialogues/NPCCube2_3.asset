@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ba984e571c312a47a7fec62aea94212, type: 3}
+  m_Name: NPCCube2_3
+  m_EditorClassIdentifier: 
+  npcId: NPCCube2
+  _npcName:
+    m_TableReference:
+      m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+    m_TableEntryReference:
+      m_KeyId: 117865028466708480
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _lines: []
+  playerResponses: []
+  npcLineSounds: 
+  audioClipPlayDurations: []
+  nodes:
+  - id: start
+    lines:
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 118989207169601536
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      useSound: 0
+      sound: 0
+      duration: 1
+      conditions: []
+      effects: []
+      animationMode: 0
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 8300000, guid: e4c4dd71b69ffa94ea7d564faa16e048, type: 3}
+    choices:
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 118989353173323776
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      targetNodeId: node3
+      useSound: 0
+      voiceSound: 0
+      conditions: []
+      effects: []
+      showAsLine: 1
+      duration: 0
+      typingClipOverride: {fileID: 0}
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 118989408710103040
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      targetNodeId: node2
+      useSound: 0
+      voiceSound: 0
+      conditions: []
+      effects: []
+      showAsLine: 1
+      duration: 0
+      typingClipOverride: {fileID: 0}
+    branches: []
+    nextNodeId: 
+    editorPosition: {x: 0, y: 0}
+  - id: node2
+    lines:
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 118989591787278336
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      useSound: 0
+      sound: 0
+      duration: 2
+      conditions: []
+      effects: []
+      animationMode: 0
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 0}
+    choices: []
+    branches: []
+    nextNodeId: 
+    editorPosition: {x: 374, y: 64}
+  - id: node3
+    lines:
+    - text:
+        m_TableReference:
+          m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+        m_TableEntryReference:
+          m_KeyId: 118989502310191104
+          m_Key: 
+        m_FallbackState: 0
+        m_WaitForCompletion: 0
+        m_LocalVariables: []
+      useSound: 0
+      sound: 0
+      duration: 2
+      conditions: []
+      effects: []
+      animationMode: 0
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 0}
+    choices: []
+    branches: []
+    nextNodeId: 
+    editorPosition: {x: 377, y: -73}
+  defaultAnimation: {fileID: 0}
+  npcTypingSound:
+    clip: {fileID: 0}
+    mode: 0
+    volume: 1
+    lettersPerSound: 2
+    pitchVariation: 0.05
+  references:
+    version: 2
+    RefIds: []

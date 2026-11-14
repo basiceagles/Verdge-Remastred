@@ -13,6 +13,12 @@ MonoBehaviour:
   m_Name: NPCCube2_Set
   m_EditorClassIdentifier: 
   npcId: NPCCube2
+  npcTypingSound:
+    clip: {fileID: 0}
+    mode: 0
+    volume: 1
+    lettersPerSound: 2
+    pitchVariation: 0.05
   meetings:
   - id: 1
     dialogue: {fileID: 11400000, guid: 88ec87b30fbc5a342b9085020daf0d04, type: 2}
@@ -22,9 +28,16 @@ MonoBehaviour:
         mustHave: 1
       targetMeetingId: 2
     defaultNextId: 
+    editorPosition: {x: -25, y: 1}
   - id: 2
     dialogue: {fileID: 11400000, guid: 97bd0b24d8a605d44b44b238a3696c6c, type: 2}
     next:
     - conditions: []
-      targetMeetingId: 
+      targetMeetingId: 3
     defaultNextId: 
+    editorPosition: {x: 372, y: 4}
+  - id: 3
+    dialogue: {fileID: 11400000, guid: 5e092cef519b6da43bee1eafc58ce67c, type: 2}
+    next: []
+    defaultNextId: 
+    editorPosition: {x: 709, y: 3}

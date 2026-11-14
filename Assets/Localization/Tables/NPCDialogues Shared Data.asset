@@ -453,6 +453,30 @@ MonoBehaviour:
     m_Key: NPCCube3_node2_line
     m_Metadata:
       m_Items: []
+  - m_Id: 118987900660682752
+    m_Key: dlg_NPCCube2_node3_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118989207169601536
+    m_Key: dlg_NPCCube2_start_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118989353173323776
+    m_Key: dlg_NPCCube2_start_choice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118989408710103040
+    m_Key: dlg_NPCCube2_start_choice_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118989502310191104
+    m_Key: dlg_NPCCube2_node3_line_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118989591787278336
+    m_Key: dlg_NPCCube2_node2_line
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

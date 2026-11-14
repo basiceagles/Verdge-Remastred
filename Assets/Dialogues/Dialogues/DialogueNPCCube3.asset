@@ -67,6 +67,9 @@ MonoBehaviour:
       duration: 0
       conditions: []
       effects: []
+      animationMode: 0
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 0}
     choices:
     - text:
         m_TableReference:
@@ -82,6 +85,9 @@ MonoBehaviour:
       voiceSound: 0
       conditions: []
       effects: []
+      showAsLine: 0
+      duration: 0
+      typingClipOverride: {fileID: 0}
     - text:
         m_TableReference:
           m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
@@ -96,8 +102,12 @@ MonoBehaviour:
       voiceSound: 0
       conditions: []
       effects: []
+      showAsLine: 0
+      duration: 0
+      typingClipOverride: {fileID: 0}
     branches: []
     nextNodeId: 
+    editorPosition: {x: -76, y: -44}
   - id: node2
     lines:
     - text:
@@ -114,9 +124,20 @@ MonoBehaviour:
       duration: 0
       conditions: []
       effects: []
+      animationMode: 1
+      animation: {fileID: 0}
+      typingClipOverride: {fileID: 0}
     choices: []
     branches: []
     nextNodeId: 
+    editorPosition: {x: 304, y: -42}
+  defaultAnimation: {fileID: 0}
+  npcTypingSound:
+    clip: {fileID: 0}
+    mode: 0
+    volume: 1
+    lettersPerSound: 2
+    pitchVariation: 0.05
   references:
     version: 2
     RefIds: []
