@@ -639,33 +639,6 @@ public partial class PlayerController : MonoBehaviour
         if (coyoteTimer > 0f) coyoteTimer -= Time.deltaTime;
         if (jumpBufferTimer > 0f) jumpBufferTimer -= Time.deltaTime;
 
-        if (justLanded)
-        {
-            if (!isSliding && !wantsToSlide)
-            {
-                currentSlideSpeed = 0f;
-            }
-            else if (isSliding && !wantsToSlide)
-            {
-                // Slide button held through the air: the slide never restarted,
-                // so currentSlideSpeed is stale from takeoff and touchdown would
-                // discard the momentum gained from wall jumps. Re-capture the
-                // landing speed exactly like StartSlide() does for a mid-air
-                // re-press, so holding the button behaves the same as re-pressing.
-                currentSlideSpeed = Mathf.Max(horizontalVelocity.magnitude, slideSpeed);
-                slideTimer = 0f;
-                isSlowSlide = horizontalVelocity.magnitude <= 11f;
-            }
-
-            if (currentGroundData != null)
-                SoundManager.PlaySound(currentGroundData.fallSound);
-
-            if (isSliding)
-                SoundManager.PlaySound(slideSound);
-
-            TriggerLandingShake(-velocity.y);
-        }
-
         if (justWallJumped && isGrounded)
         {
             justWallJumped = false;
@@ -711,6 +684,33 @@ public partial class PlayerController : MonoBehaviour
             if (wasOnSlideLayer && !isOnSlideLayer && velocity.y < -5f)
             {
                 velocity.y = -2f;
+            }
+
+            if (justLanded)
+            {
+                if (!isSliding && !wantsToSlide)
+                {
+                    currentSlideSpeed = 0f;
+                }
+                else if (isSliding && !wantsToSlide)
+                {
+                    // Slide button held through the air: the slide never restarted,
+                    // so currentSlideSpeed is stale from takeoff and touchdown would
+                    // discard the momentum gained from wall jumps. Re-capture the
+                    // landing speed exactly like StartSlide() does for a mid-air
+                    // re-press, so holding the button behaves the same as re-pressing.
+                    currentSlideSpeed = Mathf.Max(horizontalVelocity.magnitude, slideSpeed);
+                    slideTimer = 0f;
+                    isSlowSlide = horizontalVelocity.magnitude <= 11f;
+                }
+
+                if (currentGroundData != null)
+                    SoundManager.PlaySound(currentGroundData.fallSound);
+
+                if (isSliding)
+                    SoundManager.PlaySound(slideSound);
+
+                TriggerLandingShake(-velocity.y);
             }
         }
 
