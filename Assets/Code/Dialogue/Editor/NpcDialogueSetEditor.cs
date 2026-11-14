@@ -50,6 +50,11 @@ public class NpcDialogueSetEditor : Editor
 
         drawer.DrawUnreachableGUI();
 
+        EditorGUILayout.Space(10f);
+        drawer.DrawReactionsGUI(null);
+        EditorGUILayout.Space(10f);
+        drawer.DrawBarksGUI();
+
         serializedObject.ApplyModifiedProperties();
     }
 }

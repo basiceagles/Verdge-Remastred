@@ -75,6 +75,8 @@ public class MeetingGraphNode : Node
 
             body.Add(MakeLabel("Двойной клик откроет разговор", Color.gray));
         }
+
+        AddAvailability(meeting, body, search);
         extensionContainer.Add(body);
 
         AddOutputs(drawer, meeting, listener);
@@ -147,6 +149,55 @@ public class MeetingGraphNode : Node
                 break;
         }
         return DialogueLocalizationGUI.GetText(text, chosen);
+    }
+
+    // Условия появления и пауза, чтобы темп истории был виден прямо на графе
+    private static void AddAvailability(SerializedProperty meeting, VisualElement body, StringBuilder search)
+    {
+        string flags = ConditionsText(meeting.FindPropertyRelative("conditions"));
+        string counters = CounterConditionsText(meeting.FindPropertyRelative("counterConditions"));
+        int waitRuns = meeting.FindPropertyRelative("waitRuns").intValue;
+
+        var parts = new List<string>();
+        if (flags.Length > 0) parts.Add(flags);
+        if (counters.Length > 0) parts.Add(counters);
+
+        if (parts.Count > 0)
+        {
+            string text = "появится, если " + string.Join(", ", parts);
+            search.Append(' ').Append(text);
+            var label = MakeLabel(text, DialogueGraphNode.ConditionColor);
+            label.style.whiteSpace = WhiteSpace.Normal;
+            body.Add(label);
+        }
+
+        if (waitRuns > 0)
+            body.Add(MakeLabel("пауза: " + waitRuns + " забег(а) после прошлой", DialogueGraphNode.AnimationColor));
+
+        var waiting = (NpcDialogueSet.WaitingMode)meeting.FindPropertyRelative("whileWaiting").enumValueIndex;
+        if (waiting == NpcDialogueSet.WaitingMode.RepeatMeeting)
+            body.Add(MakeLabel("пока ждем: повтор", Color.gray));
+        else if (waiting == NpcDialogueSet.WaitingMode.Barks)
+            body.Add(MakeLabel("пока ждем: болтовня", Color.gray));
+        else if (waiting == NpcDialogueSet.WaitingMode.Reminder)
+            body.Add(MakeLabel("пока ждем: напоминание", Color.gray));
+    }
+
+    private static string CounterConditionsText(SerializedProperty conditions)
+    {
+        string[] signs = { "≥", "≤", "=", "≠", ">", "<" };
+        var builder = new StringBuilder();
+        for (int i = 0; i < conditions.arraySize; i++)
+        {
+            SerializedProperty item = conditions.GetArrayElementAtIndex(i);
+            string counter = item.FindPropertyRelative("counter").stringValue;
+            if (string.IsNullOrEmpty(counter)) continue;
+
+            if (builder.Length > 0) builder.Append(", ");
+            int compare = Mathf.Clamp(item.FindPropertyRelative("compare").enumValueIndex, 0, signs.Length - 1);
+            builder.Append(counter).Append(' ').Append(signs[compare]).Append(' ').Append(item.FindPropertyRelative("value").intValue);
+        }
+        return builder.ToString();
     }
 
     private static string ConditionsText(SerializedProperty conditions)

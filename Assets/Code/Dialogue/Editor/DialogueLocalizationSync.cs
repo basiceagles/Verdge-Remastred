@@ -168,6 +168,22 @@ public static class DialogueLocalizationSync
             AddAllKeyIds(data, used);
         }
 
+        // Болтовня персонажей тоже держит тексты. Смотрим в памяти, чтобы учесть несохраненные правки
+        foreach (string guid in AssetDatabase.FindAssets("t:NpcDialogueSet"))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            dialoguePaths.Add(path);
+
+            var set = AssetDatabase.LoadAssetAtPath<NpcDialogueSet>(path);
+            if (set == null || set.barks == null) continue;
+
+            foreach (var bark in set.barks)
+            {
+                if (bark != null)
+                    AddKeyId(bark.text, used);
+            }
+        }
+
         ScanFiles("*.asset", dialoguePaths, used);
         ScanFiles("*.prefab", dialoguePaths, used);
         return used;

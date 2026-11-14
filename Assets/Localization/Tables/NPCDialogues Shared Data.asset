@@ -477,6 +477,22 @@ MonoBehaviour:
     m_Key: dlg_NPCCube2_node2_line
     m_Metadata:
       m_Items: []
+  - m_Id: 118999991949922304
+    m_Key: dlg_NPCCube2_bark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119000056303128576
+    m_Key: dlg_NPCCube2_bark_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119000077983485952
+    m_Key: dlg_NPCCube2_bark_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119000099206664192
+    m_Key: dlg_NPCCube2_bark_4
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

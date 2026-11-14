@@ -13,6 +13,8 @@ public class DialogueFlagRegistry : ScriptableObject
     }
 
     public List<Flag> flags = new List<Flag>();
+    // Счетчики для условий вида "Забеги >= 3"
+    public List<Flag> counters = new List<Flag>();
 
     public bool Contains(string flagName)
     {

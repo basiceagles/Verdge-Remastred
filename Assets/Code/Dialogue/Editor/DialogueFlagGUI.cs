@@ -78,6 +78,163 @@ public static class DialogueFlagGUI
         AssetDatabase.SaveAssets();
     }
 
+    // ============ Счетчики ============
+
+    private static readonly string[] CompareNames = { "≥", "≤", "=", "≠", ">", "<" };
+
+    // Счетчики из реестра, "Забеги" есть всегда
+    public static List<string> GetRegistryCounters()
+    {
+        var result = new List<string> { DialogueProgress.RunsCounter };
+        if (Registry != null && Registry.counters != null)
+        {
+            foreach (var counter in Registry.counters)
+            {
+                if (counter != null && !string.IsNullOrEmpty(counter.name) && !result.Contains(counter.name))
+                    result.Add(counter.name);
+            }
+        }
+        result.Sort(StringComparer.Ordinal);
+        return result;
+    }
+
+    public static void AddCounterToRegistry(string counterName)
+    {
+        if (string.IsNullOrEmpty(counterName) || counterName == DialogueProgress.RunsCounter) return;
+
+        if (Registry == null)
+        {
+            registry = ScriptableObject.CreateInstance<DialogueFlagRegistry>();
+            AssetDatabase.CreateAsset(registry, AssetDatabase.GenerateUniqueAssetPath(RegistryPath));
+        }
+
+        if (registry.counters.Exists(c => c != null && c.name == counterName)) return;
+
+        Undo.RecordObject(registry, "Add Dialogue Counter");
+        registry.counters.Add(new DialogueFlagRegistry.Flag { name = counterName });
+        EditorUtility.SetDirty(registry);
+        AssetDatabase.SaveAssets();
+    }
+
+    // Строки вида "[Забеги] [≥] [3] x"
+    public static void DrawCounterConditions(SerializedProperty array, string label)
+    {
+        DrawCounterRows(array, label, true);
+    }
+
+    // Строки вида "[Смерти] [+1] x"
+    public static void DrawCounterChanges(SerializedProperty array, string label)
+    {
+        DrawCounterRows(array, label, false);
+    }
+
+    private static void DrawCounterRows(SerializedProperty array, string label, bool isCondition)
+    {
+        int removeIndex = -1;
+        List<string> counters = GetRegistryCounters();
+
+        for (int i = 0; i < array.arraySize; i++)
+        {
+            SerializedProperty item = array.GetArrayElementAtIndex(i);
+            SerializedProperty counterProp = item.FindPropertyRelative("counter");
+
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label(i == 0 ? label : string.Empty, EditorStyles.miniLabel, GUILayout.Width(LabelWidth));
+
+            var options = new List<string>(counters);
+            int selected = options.IndexOf(counterProp.stringValue);
+            if (selected < 0)
+            {
+                options.Add(string.IsNullOrEmpty(counterProp.stringValue) ? "(выбери)" : counterProp.stringValue + " (нет в реестре)");
+                selected = options.Count - 1;
+            }
+
+            int newSelected = EditorGUILayout.Popup(selected, options.ToArray(), GUILayout.MinWidth(80f));
+            if (newSelected != selected && newSelected < counters.Count)
+                counterProp.stringValue = counters[newSelected];
+
+            if (isCondition)
+            {
+                SerializedProperty compare = item.FindPropertyRelative("compare");
+                compare.enumValueIndex = EditorGUILayout.Popup(compare.enumValueIndex, CompareNames, GUILayout.Width(36f));
+                SerializedProperty value = item.FindPropertyRelative("value");
+                value.intValue = EditorGUILayout.IntField(value.intValue, GUILayout.Width(40f));
+            }
+            else
+            {
+                SerializedProperty amount = item.FindPropertyRelative("amount");
+                amount.intValue = EditorGUILayout.IntField(amount.intValue, GUILayout.Width(40f));
+            }
+
+            if (GUILayout.Button("x", EditorStyles.miniButton, GUILayout.Width(20f)))
+                removeIndex = i;
+
+            EditorGUILayout.EndHorizontal();
+        }
+
+        EditorGUILayout.BeginHorizontal();
+        GUILayout.Label(array.arraySize == 0 ? label : string.Empty, EditorStyles.miniLabel, GUILayout.Width(LabelWidth));
+        Rect plusRect = GUILayoutUtility.GetRect(new GUIContent("+ счетчик"), EditorStyles.miniButton, GUILayout.Width(70f));
+        if (GUI.Button(plusRect, "+ счетчик", EditorStyles.miniButton))
+        {
+            Vector2 screenPos = GUIUtility.GUIToScreenPoint(new Vector2(plusRect.x, plusRect.yMax));
+            ShowCounterMenu(array.Copy(), isCondition, screenPos);
+        }
+        GUILayout.FlexibleSpace();
+        EditorGUILayout.EndHorizontal();
+
+        if (removeIndex >= 0)
+        {
+            array.DeleteArrayElementAtIndex(removeIndex);
+            array.serializedObject.ApplyModifiedProperties();
+            GUIUtility.ExitGUI();
+        }
+    }
+
+    private static void ShowCounterMenu(SerializedProperty array, bool isCondition, Vector2 screenPos)
+    {
+        var menu = new GenericMenu();
+        foreach (var counter in GetRegistryCounters())
+        {
+            string counterName = counter;
+            menu.AddItem(new GUIContent(counterName), false, () => AddCounterRow(array, counterName, isCondition));
+        }
+
+        menu.AddSeparator("");
+        menu.AddItem(new GUIContent("Новый счетчик..."), false, () =>
+        {
+            DialogueNewFlagWindow.Open(screenPos, string.Empty, counterName =>
+            {
+                AddCounterToRegistry(counterName);
+                AddCounterRow(array, counterName, isCondition);
+            });
+        });
+
+        menu.ShowAsContext();
+    }
+
+    private static void AddCounterRow(SerializedProperty array, string counterName, bool isCondition)
+    {
+        array.serializedObject.Update();
+
+        array.arraySize++;
+        SerializedProperty item = array.GetArrayElementAtIndex(array.arraySize - 1);
+        item.FindPropertyRelative("counter").stringValue = counterName;
+        if (isCondition)
+        {
+            item.FindPropertyRelative("compare").enumValueIndex = (int)DialogueCompare.GreaterOrEqual;
+            item.FindPropertyRelative("value").intValue = 1;
+        }
+        else
+        {
+            item.FindPropertyRelative("amount").intValue = 1;
+        }
+
+        array.serializedObject.ApplyModifiedProperties();
+    }
+
+    // ============ Флаги ============
+
     // Условия: зеленый чип "есть", красный "нет". Клик переключает
     public static void DrawConditions(SerializedProperty array, string label, string newFlagPrefix)
     {

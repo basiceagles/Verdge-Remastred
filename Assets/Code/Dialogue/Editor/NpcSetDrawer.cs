@@ -122,6 +122,11 @@ public class NpcSetDrawer
         meeting.FindPropertyRelative("next").arraySize = 0;
         meeting.FindPropertyRelative("defaultNextId").stringValue = string.Empty;
         meeting.FindPropertyRelative("editorPosition").vector2Value = position;
+        meeting.FindPropertyRelative("conditions").arraySize = 0;
+        meeting.FindPropertyRelative("counterConditions").arraySize = 0;
+        meeting.FindPropertyRelative("waitRuns").intValue = 0;
+        meeting.FindPropertyRelative("whileWaiting").enumValueIndex = (int)NpcDialogueSet.WaitingMode.Auto;
+        meeting.FindPropertyRelative("reminderDialogue").objectReferenceValue = null;
 
         if (linkFrom != null)
             linkFrom.stringValue = number.ToString();
@@ -219,12 +224,21 @@ public class NpcSetDrawer
 
     public DialogueDataNPC CreateDialogue(int meetingIndex)
     {
-        var set = Set;
         SerializedProperty meeting = GetMeeting(meetingIndex);
         string meetingId = meeting.FindPropertyRelative("id").stringValue;
 
+        DialogueDataNPC data = CreateDialogueAsset(meetingId);
+        meeting.FindPropertyRelative("dialogue").objectReferenceValue = data;
+        Apply();
+        return data;
+    }
+
+    // Новый разговор рядом с ассетом сета, с уже заполненными npcId и именем
+    private DialogueDataNPC CreateDialogueAsset(string suffix)
+    {
+        var set = Set;
         string folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(set)).Replace('\\', '/');
-        string baseName = (string.IsNullOrEmpty(set.npcId) ? set.name : set.npcId) + "_" + meetingId;
+        string baseName = (string.IsNullOrEmpty(set.npcId) ? set.name : set.npcId) + "_" + suffix;
         string path = AssetDatabase.GenerateUniqueAssetPath(folder + "/" + baseName + ".asset");
 
         var data = ScriptableObject.CreateInstance<DialogueDataNPC>();
@@ -238,10 +252,187 @@ public class NpcSetDrawer
 
         AssetDatabase.CreateAsset(data, path);
         AssetDatabase.SaveAssets();
-
-        meeting.FindPropertyRelative("dialogue").objectReferenceValue = data;
-        Apply();
         return data;
+    }
+
+    // ============ Когда встреча может начаться ============
+
+    private void DrawAvailabilityGUI(SerializedProperty meeting)
+    {
+        EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+        EditorGUILayout.LabelField("Когда может начаться", EditorStyles.miniBoldLabel);
+
+        DialogueFlagGUI.DrawConditions(meeting.FindPropertyRelative("conditions"), "Если флаги", FlagPrefix);
+        DialogueFlagGUI.DrawCounterConditions(meeting.FindPropertyRelative("counterConditions"), "Если счетчики");
+
+        SerializedProperty waitRuns = meeting.FindPropertyRelative("waitRuns");
+        EditorGUILayout.BeginHorizontal();
+        GUILayout.Label(new GUIContent("Пауза, забегов", "Сколько забегов должно пройти после прошлой встречи. 0 значит без паузы"),
+            EditorStyles.miniLabel, GUILayout.Width(90f));
+        waitRuns.intValue = Mathf.Max(0, EditorGUILayout.IntField(waitRuns.intValue, GUILayout.Width(40f)));
+        GUILayout.FlexibleSpace();
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.EndVertical();
+    }
+
+    private static readonly string[] WaitingModeNames = { "Авто", "Повторять эту встречу", "Болтовня", "Свой разговор-напоминание" };
+
+    // Что NPC говорит, когда встреча пройдена, а следующей пока нет
+    private void DrawWaitingGUI(SerializedProperty meeting)
+    {
+        SerializedProperty mode = meeting.FindPropertyRelative("whileWaiting");
+        mode.enumValueIndex = EditorGUILayout.Popup(new GUIContent("Пока следующей нет",
+            "Авто: если ждем решения игрока (флаг), встреча повторяется, и он может передумать. "
+            + "Если ждем забегов или история кончилась, звучит болтовня"),
+            mode.enumValueIndex, WaitingModeNames);
+
+        if (mode.enumValueIndex != (int)NpcDialogueSet.WaitingMode.Reminder) return;
+
+        SerializedProperty reminder = meeting.FindPropertyRelative("reminderDialogue");
+        EditorGUILayout.BeginHorizontal();
+        GUILayout.Label("Напоминание", EditorStyles.miniLabel, GUILayout.Width(80f));
+        EditorGUILayout.PropertyField(reminder, GUIContent.none);
+        if (reminder.objectReferenceValue == null
+            && GUILayout.Button("Создать", EditorStyles.miniButton, GUILayout.Width(60f)))
+        {
+            reminder.objectReferenceValue = CreateDialogueAsset(meeting.FindPropertyRelative("id").stringValue + "_reminder");
+            CommitGUI();
+        }
+        EditorGUILayout.EndHorizontal();
+
+        if (reminder.objectReferenceValue == null)
+            EditorGUILayout.LabelField("Без разговора будет болтовня", EditorStyles.miniLabel);
+    }
+
+    // ============ Реакции ============
+
+    public void DrawReactionsGUI(System.Action<DialogueDataNPC> openDialogue)
+    {
+        SerializedProperty reactions = serializedObject.FindProperty("reactions");
+
+        EditorGUILayout.LabelField("Реакции", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Разговоры вне очереди. Срабатывают первыми, когда выполнены условия. Пример: «впервые умер от босса».",
+            EditorStyles.wordWrappedMiniLabel);
+
+        for (int i = 0; i < reactions.arraySize; i++)
+        {
+            SerializedProperty reaction = reactions.GetArrayElementAtIndex(i);
+            string reactionId = reaction.FindPropertyRelative("id").stringValue;
+
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+
+            EditorGUILayout.BeginHorizontal();
+            SerializedProperty idProp = reaction.FindPropertyRelative("id");
+            idProp.stringValue = EditorGUILayout.DelayedTextField(idProp.stringValue, GUILayout.Width(110f));
+
+            SerializedProperty dialogueProp = reaction.FindPropertyRelative("dialogue");
+            EditorGUILayout.PropertyField(dialogueProp, GUIContent.none);
+
+            var dialogue = dialogueProp.objectReferenceValue as DialogueDataNPC;
+            if (dialogue != null)
+            {
+                if (GUILayout.Button("Открыть", EditorStyles.miniButton, GUILayout.Width(60f)))
+                {
+                    if (openDialogue != null) openDialogue(dialogue);
+                    else Selection.activeObject = dialogue;
+                }
+            }
+            else if (GUILayout.Button("Создать", EditorStyles.miniButton, GUILayout.Width(60f)))
+            {
+                dialogueProp.objectReferenceValue = CreateDialogueAsset("reaction_" + reactionId);
+                CommitGUI();
+            }
+
+            if (GUILayout.Button("x", EditorStyles.miniButton, GUILayout.Width(20f)))
+            {
+                reactions.DeleteArrayElementAtIndex(i);
+                CommitGUI();
+            }
+            EditorGUILayout.EndHorizontal();
+
+            EditorGUILayout.BeginHorizontal();
+            SerializedProperty once = reaction.FindPropertyRelative("once");
+            once.boolValue = GUILayout.Toggle(once.boolValue, new GUIContent("Один раз", "Сыгранная реакция больше не повторится"), GUILayout.Width(80f));
+            GUILayout.Label("Приоритет", EditorStyles.miniLabel, GUILayout.Width(60f));
+            SerializedProperty priority = reaction.FindPropertyRelative("priority");
+            priority.intValue = EditorGUILayout.IntField(priority.intValue, GUILayout.Width(40f));
+            GUILayout.FlexibleSpace();
+            if (!string.IsNullOrEmpty(reactionId) && DialogueProgress.IsReactionPlayed(Set.ProgressKey, reactionId))
+                GUILayout.Label("уже сыграна", EditorStyles.miniLabel);
+            EditorGUILayout.EndHorizontal();
+
+            DialogueFlagGUI.DrawConditions(reaction.FindPropertyRelative("conditions"), "Если флаги", FlagPrefix);
+            DialogueFlagGUI.DrawCounterConditions(reaction.FindPropertyRelative("counterConditions"), "Если счетчики");
+
+            EditorGUILayout.EndVertical();
+        }
+
+        if (GUILayout.Button("+ Реакция", EditorStyles.miniButton))
+        {
+            reactions.arraySize++;
+            SerializedProperty added = reactions.GetArrayElementAtIndex(reactions.arraySize - 1);
+            added.FindPropertyRelative("id").stringValue = "reaction" + reactions.arraySize;
+            added.FindPropertyRelative("dialogue").objectReferenceValue = null;
+            added.FindPropertyRelative("conditions").arraySize = 0;
+            added.FindPropertyRelative("counterConditions").arraySize = 0;
+            added.FindPropertyRelative("priority").intValue = 0;
+            added.FindPropertyRelative("once").boolValue = true;
+            CommitGUI();
+        }
+    }
+
+    // ============ Болтовня ============
+
+    public void DrawBarksGUI()
+    {
+        SerializedProperty barks = serializedObject.FindProperty("barks");
+        var collection = DialogueLocalizationGUI.GetDefaultCollection(null);
+        string keyHint = (string.IsNullOrEmpty(npcIdProp.stringValue) ? Set.name : npcIdProp.stringValue) + "_bark";
+
+        EditorGUILayout.LabelField("Болтовня", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Короткие фразы, когда нового сказать нечего. Выбирается случайная подходящая.",
+            EditorStyles.wordWrappedMiniLabel);
+
+        for (int i = 0; i < barks.arraySize; i++)
+        {
+            SerializedProperty bark = barks.GetArrayElementAtIndex(i);
+
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label("Фраза " + (i + 1), EditorStyles.miniBoldLabel);
+            GUILayout.FlexibleSpace();
+            GUILayout.Label("Печать, с", EditorStyles.miniLabel, GUILayout.Width(55f));
+            SerializedProperty duration = bark.FindPropertyRelative("duration");
+            duration.floatValue = Mathf.Max(0f, EditorGUILayout.FloatField(duration.floatValue, GUILayout.Width(40f)));
+            if (GUILayout.Button("x", EditorStyles.miniButton, GUILayout.Width(20f)))
+            {
+                var keys = DialogueLocalizationSync.CollectKeys(bark);
+                barks.DeleteArrayElementAtIndex(i);
+                Apply();
+                DialogueLocalizationSync.RemoveUnusedKeys(keys);
+                GUIUtility.ExitGUI();
+            }
+            EditorGUILayout.EndHorizontal();
+
+            DialogueLocalizationGUI.DrawField(bark.FindPropertyRelative("text"), collection, keyHint);
+            DialogueFlagGUI.DrawConditions(bark.FindPropertyRelative("conditions"), "Если флаги", FlagPrefix);
+            DialogueFlagGUI.DrawCounterConditions(bark.FindPropertyRelative("counterConditions"), "Если счетчики");
+
+            EditorGUILayout.EndVertical();
+        }
+
+        if (GUILayout.Button("+ Фраза", EditorStyles.miniButton))
+        {
+            barks.arraySize++;
+            SerializedProperty added = barks.GetArrayElementAtIndex(barks.arraySize - 1);
+            DialogueLocalizationGUI.Clear(added.FindPropertyRelative("text"));
+            added.FindPropertyRelative("duration").floatValue = 0f;
+            added.FindPropertyRelative("conditions").arraySize = 0;
+            added.FindPropertyRelative("counterConditions").arraySize = 0;
+            CommitGUI();
+        }
     }
 
     private static DialogueDataNPC FindAnyDialogue(NpcDialogueSet set)
@@ -369,6 +560,8 @@ public class NpcSetDrawer
         SerializedProperty defaultNextProp = meeting.FindPropertyRelative("defaultNextId");
         string id = meeting.FindPropertyRelative("id").stringValue;
 
+        DrawAvailabilityGUI(meeting);
+
         for (int i = 0; i < nextProp.arraySize; i++)
         {
             DrawBranchGUI(nextProp, i);
@@ -376,6 +569,8 @@ public class NpcSetDrawer
 
         string label = nextProp.arraySize > 0 ? "Иначе дальше" : "Дальше";
         defaultNextProp.stringValue = DrawMeetingPopupGUI(label, defaultNextProp.stringValue);
+
+        DrawWaitingGUI(meeting);
 
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("+ Переход по флагам", EditorStyles.miniButton))

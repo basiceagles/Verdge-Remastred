@@ -50,6 +50,8 @@ public class DialogueDebugWindow : EditorWindow
 
         DrawFlags();
         EditorGUILayout.Space(10f);
+        DrawCounters();
+        EditorGUILayout.Space(10f);
         DrawMeetings();
 
         EditorGUILayout.EndScrollView();
@@ -106,6 +108,37 @@ public class DialogueDebugWindow : EditorWindow
         }
         GUI.enabled = true;
         EditorGUILayout.EndHorizontal();
+    }
+
+    private void DrawCounters()
+    {
+        EditorGUILayout.LabelField("Счетчики игрока", EditorStyles.boldLabel);
+
+        // Счетчики из реестра плюс те, что реально есть у игрока
+        var names = DialogueFlagGUI.GetRegistryCounters();
+        foreach (var pair in DialogueProgress.GetAllCounters())
+        {
+            if (!names.Contains(pair.Key))
+                names.Add(pair.Key);
+        }
+        names.Sort(StringComparer.Ordinal);
+
+        foreach (string counter in names)
+        {
+            int value = DialogueProgress.GetCounter(counter);
+
+            EditorGUILayout.BeginHorizontal();
+            int newValue = EditorGUILayout.IntField(counter, value);
+            if (GUILayout.Button("+1", EditorStyles.miniButton, GUILayout.Width(30f)))
+                newValue = value + 1;
+            EditorGUILayout.EndHorizontal();
+
+            if (newValue != value)
+            {
+                DialogueProgress.SetCounter(counter, newValue);
+                GUIUtility.ExitGUI();
+            }
+        }
     }
 
     private void DrawMeetings()

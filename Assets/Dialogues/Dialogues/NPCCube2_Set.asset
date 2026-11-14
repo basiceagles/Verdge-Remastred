@@ -29,6 +29,12 @@ MonoBehaviour:
       targetMeetingId: 2
     defaultNextId: 
     editorPosition: {x: -25, y: 1}
+    conditions: []
+    counterConditions:
+    - counter: "\u0417\u0430\u0431\u0435\u0433\u0438"
+      compare: 0
+      value: 2
+    waitRuns: 0
   - id: 2
     dialogue: {fileID: 11400000, guid: 97bd0b24d8a605d44b44b238a3696c6c, type: 2}
     next:
@@ -36,8 +42,67 @@ MonoBehaviour:
       targetMeetingId: 3
     defaultNextId: 
     editorPosition: {x: 372, y: 4}
+    conditions: []
+    counterConditions: []
+    waitRuns: 0
   - id: 3
     dialogue: {fileID: 11400000, guid: 5e092cef519b6da43bee1eafc58ce67c, type: 2}
     next: []
     defaultNextId: 
     editorPosition: {x: 709, y: 3}
+    conditions: []
+    counterConditions: []
+    waitRuns: 0
+  reactions: []
+  barks:
+  - text:
+      m_TableReference:
+        m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+      m_TableEntryReference:
+        m_KeyId: 118999991949922304
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    duration: 0
+    conditions: []
+    counterConditions: []
+  - text:
+      m_TableReference:
+        m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+      m_TableEntryReference:
+        m_KeyId: 119000056303128576
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    duration: 0
+    conditions: []
+    counterConditions: []
+  - text:
+      m_TableReference:
+        m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+      m_TableEntryReference:
+        m_KeyId: 119000077983485952
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    duration: 0
+    conditions: []
+    counterConditions: []
+  - text:
+      m_TableReference:
+        m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+      m_TableEntryReference:
+        m_KeyId: 119000099206664192
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    duration: 0
+    conditions: []
+    counterConditions: []
+  references:
+    version: 2
+    RefIds: []

@@ -32,6 +32,32 @@ public class DialogueFlagEffect
     public bool set = true;
 }
 
+public enum DialogueCompare
+{
+    GreaterOrEqual,
+    LessOrEqual,
+    Equal,
+    NotEqual,
+    Greater,
+    Less
+}
+
+// Условие по счетчику, например "Забеги >= 3"
+[System.Serializable]
+public class DialogueCounterCondition
+{
+    public string counter;
+    public DialogueCompare compare = DialogueCompare.GreaterOrEqual;
+    public int value = 1;
+}
+
+[System.Serializable]
+public class DialogueCounterChange
+{
+    public string counter;
+    public int amount = 1;
+}
+
 public enum DialogueTypingSoundMode
 {
     // Клип играет по кругу, пока появляются буквы

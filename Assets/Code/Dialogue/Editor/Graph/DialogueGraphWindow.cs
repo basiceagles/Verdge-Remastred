@@ -707,6 +707,11 @@ public class DialogueGraphWindow : EditorWindow
             EditorGUILayout.Space(4f);
             setDrawer.DrawSetSettingsGUI();
             setDrawer.DrawUnreachableGUI();
+
+            EditorGUILayout.Space(10f);
+            setDrawer.DrawReactionsGUI(dialogue => ShowConversation(dialogue, set));
+            EditorGUILayout.Space(10f);
+            setDrawer.DrawBarksGUI();
         }
         else
         {

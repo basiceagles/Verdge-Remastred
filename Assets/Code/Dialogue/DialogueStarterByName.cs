@@ -19,8 +19,14 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
     private static bool anyDialoguePlaying = false;
 
     private bool isActiveDialogueStarter = false;
-    // Flags can change during the dialogue, so remember which meeting actually started
+    // Flags can change during the dialogue, so remember what actually started
     private string startedMeetingId;
+    private NpcDialogueSet.Pick startedPick;
+
+    public NpcDialogueSet DialogueSet
+    {
+        get { return dialogueSet; }
+    }
 
     private void Awake()
     {
@@ -92,12 +98,13 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
 
         if (dialogueSet != null)
         {
-            NpcDialogueSet.Meeting meeting = dialogueSet.GetCurrentMeeting();
-            DialogueDataNPC data = meeting != null ? meeting.dialogue : null;
+            NpcDialogueSet.Pick pick = dialogueSet.PickConversation();
+            DialogueDataNPC data = pick.dialogue;
             if (data != null)
             {
                 isActiveDialogueStarter = true;
-                startedMeetingId = meeting.id;
+                startedPick = pick;
+                startedMeetingId = pick.kind == NpcDialogueSet.PickKind.Meeting ? pick.id : null;
 
                 anyDialoguePlaying = true;
                 isDialoguePlaying = true;
@@ -154,10 +161,19 @@ public class DialogueStarterByName : MonoBehaviour, IInteractable
             return;
         }
 
-        NpcDialogueSet.Meeting started = dialogueSet.FindMeeting(startedMeetingId);
-        if (started != null && started.dialogue == data)
+        if (startedPick.dialogue != data)
+        {
+            return;
+        }
+
+        // Repeated meetings and barks do not move the story forward
+        if (startedPick.kind == NpcDialogueSet.PickKind.Meeting)
         {
             dialogueSet.CompleteMeeting(startedMeetingId);
+        }
+        else if (startedPick.kind == NpcDialogueSet.PickKind.Reaction)
+        {
+            dialogueSet.MarkReactionPlayed(startedPick.id);
         }
     }
 

@@ -96,12 +96,34 @@ public static class DialogueFlagUsages
 
             foreach (var meeting in set.meetings)
             {
-                if (meeting == null || meeting.next == null) continue;
+                if (meeting == null) continue;
 
+                if (Uses(meeting.conditions, flag))
+                    Add(result, set, set.name + ", встреча " + meeting.id + ", условие начала", meeting.id, true);
+
+                if (meeting.next == null) continue;
                 foreach (var branch in meeting.next)
                 {
                     if (branch != null && Uses(branch.conditions, flag))
                         Add(result, set, set.name + ", встреча " + meeting.id, meeting.id, true);
+                }
+            }
+
+            if (set.reactions != null)
+            {
+                foreach (var reaction in set.reactions)
+                {
+                    if (reaction != null && Uses(reaction.conditions, flag))
+                        Add(result, set, set.name + ", реакция " + reaction.id, null, true);
+                }
+            }
+
+            if (set.barks != null)
+            {
+                for (int i = 0; i < set.barks.Length; i++)
+                {
+                    if (set.barks[i] != null && Uses(set.barks[i].conditions, flag))
+                        Add(result, set, set.name + ", болтовня " + (i + 1), null, true);
                 }
             }
         }
