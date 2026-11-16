@@ -79765,6 +79765,10 @@ PrefabInstance:
       value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 3640819422053058422, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
+      propertyPath: physicsTime
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3640819422053058422, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
       propertyPath: chunkMaterial
       value: 
       objectReference: {fileID: 2100000, guid: af03d2ff206e7ae4e88da6fe76a3a9b5, type: 2}
@@ -85916,6 +85920,10 @@ PrefabInstance:
       value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 3640819422053058422, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
+      propertyPath: physicsTime
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3640819422053058422, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
       propertyPath: chunkMaterial
       value: 
       objectReference: {fileID: 2100000, guid: af03d2ff206e7ae4e88da6fe76a3a9b5, type: 2}
@@ -91914,6 +91922,10 @@ PrefabInstance:
     - target: {fileID: 2634020465571803845, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3640819422053058422, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
+      propertyPath: physicsTime
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8868900243432217222, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
       propertyPath: InitialModule.startSizeY.minMaxState
@@ -106773,6 +106785,10 @@ PrefabInstance:
       value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 3640819422053058422, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
+      propertyPath: physicsTime
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3640819422053058422, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
       propertyPath: chunkMaterial
       value: 
       objectReference: {fileID: 2100000, guid: af03d2ff206e7ae4e88da6fe76a3a9b5, type: 2}
@@ -111197,6 +111213,10 @@ PrefabInstance:
     - target: {fileID: 2634020465571803845, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3640819422053058422, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
+      propertyPath: physicsTime
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3640819422053058422, guid: c371a2c6febce4141b28ab8fc5a19214, type: 3}
       propertyPath: chunkMaterial
