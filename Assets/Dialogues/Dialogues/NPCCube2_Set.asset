@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d91a34c936966f143b21502f276abcbf, type: 3}
+  m_Name: NPCCube2_Set
+  m_EditorClassIdentifier: 
+  npcId: NPCCube2
+  npcTypingSound:
+    clip: {fileID: 0}
+    mode: 0
+    volume: 1
+    lettersPerSound: 2
+    pitchVariation: 0.05
+  meetings:
+  - id: 1
+    dialogue: {fileID: 11400000, guid: 88ec87b30fbc5a342b9085020daf0d04, type: 2}
+    next:
+    - conditions:
+      - flag: PoslalNaluiCube
+        mustHave: 1
+      targetMeetingId: 2
+    defaultNextId: 
+    editorPosition: {x: -25, y: 1}
+    conditions: []
+    counterConditions:
+    - counter: "\u0417\u0430\u0431\u0435\u0433\u0438"
+      compare: 0
+      value: 2
+    waitRuns: 0
+  - id: 2
+    dialogue: {fileID: 11400000, guid: 97bd0b24d8a605d44b44b238a3696c6c, type: 2}
+    next:
+    - conditions: []
+      targetMeetingId: 3
+    defaultNextId: 
+    editorPosition: {x: 372, y: 4}
+    conditions: []
+    counterConditions: []
+    waitRuns: 0
+  - id: 3
+    dialogue: {fileID: 11400000, guid: 5e092cef519b6da43bee1eafc58ce67c, type: 2}
+    next: []
+    defaultNextId: 
+    editorPosition: {x: 709, y: 3}
+    conditions: []
+    counterConditions: []
+    waitRuns: 0
+  reactions: []
+  barks:
+  - text:
+      m_TableReference:
+        m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+      m_TableEntryReference:
+        m_KeyId: 118999991949922304
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    duration: 0
+    conditions: []
+    counterConditions: []
+  - text:
+      m_TableReference:
+        m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+      m_TableEntryReference:
+        m_KeyId: 119000056303128576
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    duration: 0
+    conditions: []
+    counterConditions: []
+  - text:
+      m_TableReference:
+        m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+      m_TableEntryReference:
+        m_KeyId: 119000077983485952
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    duration: 0
+    conditions: []
+    counterConditions: []
+  - text:
+      m_TableReference:
+        m_TableCollectionName: GUID:fe9b4044e4be1b641ac317d4f863bb2d
+      m_TableEntryReference:
+        m_KeyId: 119000099206664192
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    duration: 0
+    conditions: []
+    counterConditions: []
+  references:
+    version: 2
+    RefIds: []

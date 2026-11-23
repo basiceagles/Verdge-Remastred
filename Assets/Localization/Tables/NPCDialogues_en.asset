@@ -358,6 +358,46 @@ MonoBehaviour:
       don't...
     m_Metadata:
       m_Items: []
+  - m_Id: 117865028466708480
+    m_Localized: Cube
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428736
+    m_Localized: Hello! I'm a test cube.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428737
+    m_Localized: Click to see the next line.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428738
+    m_Localized: That's all. See you!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117886508894195712
+    m_Localized: Im dolbayob
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117886768840380416
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117886915485831168
+    m_Localized: 
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117887320588488704
+    m_Localized: Fuck YOU
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117887678136127488
+    m_Localized: im noticed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117887803361267712
+    m_Localized: :((( you mean
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

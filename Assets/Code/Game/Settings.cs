@@ -342,6 +342,11 @@ public class Settings : MonoBehaviour
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        if (Keyboard.current != null && Keyboard.current.numpad3Key.wasPressedThisFrame)
+        {
+            DialogueProgress.ResetFlags();
+        }
+
         // ВРЕМЕННО: reset уровня на кнопку R
         if (!isMainMenu && !mainMenuIsActive && Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
         {

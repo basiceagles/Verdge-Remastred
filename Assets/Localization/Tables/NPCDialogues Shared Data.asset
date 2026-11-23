@@ -373,6 +373,126 @@ MonoBehaviour:
 '
     m_Metadata:
       m_Items: []
+  - m_Id: 117865028466708480
+    m_Key: NPCCube_Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428736
+    m_Key: NPCCube_Line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428737
+    m_Key: NPCCube_Line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117865028525428738
+    m_Key: NPCCube_Line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117886508894195712
+    m_Key: NPCCube_node1_choice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117886768840380416
+    m_Key: NPCCube_node1_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117886915485831168
+    m_Key: NPCCube_node1_line_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117887320588488704
+    m_Key: NPCCube_node1_choice_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117887678136127488
+    m_Key: NPCCube_node2_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117887803361267712
+    m_Key: NPCCube_node3_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117891001736171520
+    m_Key: NPCCube2_node4_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117892369565814784
+    m_Key: NPCCube2_node1_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117892468580749312
+    m_Key: NPCCube2_node1_choice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117892497429172224
+    m_Key: NPCCube2_node1_choice_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117892701595308032
+    m_Key: NPCCube2_node1_line_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117892876321624064
+    m_Key: NPCCube2_node2_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117895926230749184
+    m_Key: NPCCube3_node1_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117895978948956160
+    m_Key: NPCCube3_node1_choice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117896010066497536
+    m_Key: NPCCube3_node1_choice_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 117896066131759104
+    m_Key: NPCCube3_node2_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118987900660682752
+    m_Key: dlg_NPCCube2_node3_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118989207169601536
+    m_Key: dlg_NPCCube2_start_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118989353173323776
+    m_Key: dlg_NPCCube2_start_choice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118989408710103040
+    m_Key: dlg_NPCCube2_start_choice_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118989502310191104
+    m_Key: dlg_NPCCube2_node3_line_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118989591787278336
+    m_Key: dlg_NPCCube2_node2_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 118999991949922304
+    m_Key: dlg_NPCCube2_bark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119000056303128576
+    m_Key: dlg_NPCCube2_bark_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119000077983485952
+    m_Key: dlg_NPCCube2_bark_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119000099206664192
+    m_Key: dlg_NPCCube2_bark_4
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
