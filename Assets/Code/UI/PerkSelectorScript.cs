@@ -33,6 +33,17 @@ public class PerkSelectorScript : MonoBehaviour
     [Header("Stable Coins")]
     [SerializeField] private int stableCoinsModifier = 100;
 
+    [Header("Prop Spawning")]
+    [Tooltip("Whether normal props should be spawned by PropRandomSpawner components.")]
+    public bool spawnProps = true;
+
+    [Tooltip("Whether grinder props should be spawned by PropRandomSpawner components.")]
+    public bool spawnGrinder = false;
+
+    [Tooltip("Spawn chance (0-100) used by grinder PropRandomSpawner components.")]
+    [Range(0f, 100f)]
+    public float grinderSpawnChance = 50f;
+
     [Header("Perks")]
     [Tooltip("All perks live in this list. Perks with 'Locked By Default' ticked do not appear " +
              "at the start; another perk can unlock them through its 'Perks Unlocks' list.")]
@@ -53,6 +64,8 @@ public class PerkSelectorScript : MonoBehaviour
 
     [HideInInspector]
     public bool regenerateLevelsOnClose;
+
+    private bool regeneratedThisSession;
     public int StableCoinsModifier => stableCoinsModifier;
     public IReadOnlyList<PerkDefinition> Perks => perks;
     public Button ExitButton => exitButton;
@@ -121,6 +134,7 @@ public class PerkSelectorScript : MonoBehaviour
         }
 
         isPerkMenuOpen = true;
+        regeneratedThisSession = false;
         ResolveReferences();
 
         if (menuRoot != null)
@@ -165,18 +179,26 @@ public class PerkSelectorScript : MonoBehaviour
             explainer.Hide();
         }
 
-        // If this menu was opened at the end of a level, regenerate the levels
-        // now that the player has made (or skipped) their perk choice.
+        // Regenerate levels when leaving the perk menu, unless a perk was
+        // already chosen this session (which already regenerated the levels).
+        if (!regeneratedThisSession && levelGenerator != null)
+        {
+            levelGenerator.RestartGeneration();
+        }
+
+        // If this menu was opened at the end of a level, also bump the level
+        // count for the next cycle.
         if (regenerateLevelsOnClose)
         {
             regenerateLevelsOnClose = false;
 
             if (levelGenerator != null)
             {
-                levelGenerator.RestartGeneration();
                 levelGenerator.numberOfLevels++;
             }
         }
+
+        regeneratedThisSession = false;
     }
 
     public void SelectAndShowPerks()
@@ -621,6 +643,7 @@ public class PerkSelectorScript : MonoBehaviour
         if (levelGenerator != null)
         {
             levelGenerator.RestartGeneration();
+            regeneratedThisSession = true;
         }
 
         UpdateStableCoinsModifierText();

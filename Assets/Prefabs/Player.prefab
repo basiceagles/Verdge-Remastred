@@ -628,6 +628,7 @@ MonoBehaviour:
   jumpSound: 3
   slideSound: 2
   wingSound: 16
+  vaultSound: 47
   wingAudioSource: {fileID: 0}
   audioSpeedThreshold: 20
   maxVolume: 0.8
@@ -642,7 +643,7 @@ MonoBehaviour:
   speedFillMax: 40
   walkSpeed: 6
   runSpeed: 12
-  gravity: -20
+  gravity: -16
   airControlStrength: 20
   airControlMultiplier: 2
   initialAirVelocity: -5
@@ -674,7 +675,7 @@ MonoBehaviour:
   vaultCameraPitch: 4
   vaultCameraRoll: 2.5
   vaultCameraSmoothTime: 0.06
-  inputActions: {fileID: 0}
+  inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   sprintHoldEnabled: 1
   sprintHoldDuration: 2
   sprintSpeedBonus: 2
@@ -698,7 +699,7 @@ MonoBehaviour:
   groundCheckRadius: 0.9
   groundLayer:
     serializedVersion: 2
-    m_Bits: 4160
+    m_Bits: 64
   slideLayer:
     serializedVersion: 2
     m_Bits: 256

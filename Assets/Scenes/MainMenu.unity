@@ -4082,7 +4082,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7579223803710194186, guid: 4bb63d67a7fbea74a95a8a89c4671023, type: 3}
       propertyPath: sceneToLoad
-      value: SecondLevel
+      value: FirstLevel
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

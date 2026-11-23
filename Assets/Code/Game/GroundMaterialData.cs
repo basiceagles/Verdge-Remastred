@@ -9,4 +9,9 @@ public class GroundMaterialData : ScriptableObject
 
     [Header("Fall")]
     public SoundType fallSound = SoundType.FALL;
+
+    [Header("Landing")]
+    [Tooltip("Unique land sound played when touching this surface. " +
+             "Defaults to the Fall sound when left as FALL.")]
+    public SoundType landSound = SoundType.FALL;
 }

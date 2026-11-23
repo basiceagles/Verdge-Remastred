@@ -99,6 +99,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: camera
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 7a699221eb979a44eb49fb40befc7e21, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4538784719314898215, guid: 7a699221eb979a44eb49fb40befc7e21, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -115,6 +119,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 264b7c41628e62a448240454a57d91b3, type: 2}
+    - target: {fileID: 4553924436101776384, guid: 7a699221eb979a44eb49fb40befc7e21, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4852528481542871708, guid: 7a699221eb979a44eb49fb40befc7e21, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

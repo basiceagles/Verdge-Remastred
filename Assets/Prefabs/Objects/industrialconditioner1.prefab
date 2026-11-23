@@ -48,13 +48,29 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -8286848399478587080, guid: ad52b565cc9a0ab45a1f90d10414f3d9, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.806
+      objectReference: {fileID: 0}
+    - target: {fileID: -8286848399478587080, guid: ad52b565cc9a0ab45a1f90d10414f3d9, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.695
+      objectReference: {fileID: 0}
     - target: {fileID: -8158832958384030840, guid: ad52b565cc9a0ab45a1f90d10414f3d9, type: 3}
       propertyPath: m_Layer
       value: 7
       objectReference: {fileID: 0}
+    - target: {fileID: -8158832958384030840, guid: ad52b565cc9a0ab45a1f90d10414f3d9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
     - target: {fileID: -6024929858059591210, guid: ad52b565cc9a0ab45a1f90d10414f3d9, type: 3}
       propertyPath: m_Layer
       value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: -6024929858059591210, guid: ad52b565cc9a0ab45a1f90d10414f3d9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: -1960551176674250116, guid: ad52b565cc9a0ab45a1f90d10414f3d9, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -67,6 +83,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: ad52b565cc9a0ab45a1f90d10414f3d9, type: 3}
       propertyPath: m_Layer
       value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: ad52b565cc9a0ab45a1f90d10414f3d9, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -8250,10 +8250,6 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
-      propertyPath: gravity
-      value: -16
-      objectReference: {fileID: 0}
-    - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
       propertyPath: speedText
       value: 
       objectReference: {fileID: 3722455680069344038}
@@ -8261,10 +8257,6 @@ PrefabInstance:
       propertyPath: speedTextUI
       value: 
       objectReference: {fileID: 415036909}
-    - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
-      propertyPath: inputActions
-      value: 
-      objectReference: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
       propertyPath: speedFillBar
       value: 
@@ -8274,17 +8266,9 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 586216616}
     - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
-      propertyPath: groundLayer.m_Bits
-      value: 64
-      objectReference: {fileID: 0}
-    - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
       propertyPath: sprintFillContainer
       value: 
       objectReference: {fileID: 586216614}
-    - target: {fileID: 6512297083758934294, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
-      propertyPath: maxDistance
-      value: 180
-      objectReference: {fileID: 0}
     - target: {fileID: 7271947992058994113, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
       propertyPath: m_Name
       value: Player
@@ -8397,7 +8381,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1234504559279491487, guid: ad5242675d0843a4b903b6544fd2d4b3, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.003558731
+      value: 0.0006838297
       objectReference: {fileID: 0}
     - target: {fileID: 2070938328100192968, guid: ad5242675d0843a4b903b6544fd2d4b3, type: 3}
       propertyPath: m_Pivot.x

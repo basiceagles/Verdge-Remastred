@@ -10,7 +10,7 @@ public partial class PlayerController : MonoBehaviour
 {
     // =================================================================================================================
     // 1. FIELDS & SETTINGS
-    // =================================================================================================================
+    // ================================================================================================================
     #region 1. FIELDS & SETTINGS
 
     #region 1.1 Debug & General State
@@ -86,6 +86,7 @@ public partial class PlayerController : MonoBehaviour
     [SerializeField] private SoundType jumpSound = SoundType.JUMP;
     [SerializeField] private SoundType slideSound = SoundType.SLIDE;
     [SerializeField] private SoundType wingSound = SoundType.WING;
+    [SerializeField] private SoundType vaultSound = SoundType.VAULTING;
     [SerializeField] public AudioSource wingAudioSource;
     [SerializeField] public float audioSpeedThreshold = 15f;
     [SerializeField] public float maxVolume = 0.8f;
@@ -125,6 +126,8 @@ public partial class PlayerController : MonoBehaviour
     [Header("Speed UI")]
     [SerializeField] private TMP_Text speedText;
     [SerializeField] private TMP_Text speedTextUI;
+    [SerializeField, Min(0.1f)] private float speedTextFadeSpeed = 5f;
+    private float speedTextAlpha;
     [SerializeField] private Image speedFillBar;
     [SerializeField] private float speedFillMax = 40f;
     [SerializeField] public float walkSpeed = 6f;
@@ -705,7 +708,16 @@ public partial class PlayerController : MonoBehaviour
                 }
 
                 if (currentGroundData != null)
-                    SoundManager.PlaySound(currentGroundData.fallSound);
+                {
+                    // Prefer the dedicated per-surface land sound; fall back to the
+                    // fall sound when no unique land sound was assigned.
+                    SoundType landSound = currentGroundData.landSound;
+                    if (landSound == SoundType.FALL)
+                    {
+                        landSound = currentGroundData.fallSound;
+                    }
+                    SoundManager.PlaySound(landSound);
+                }
 
                 if (isSliding)
                     SoundManager.PlaySound(slideSound);
@@ -728,6 +740,16 @@ public partial class PlayerController : MonoBehaviour
             speedText.text = detailedSpeed.ToString();
         if (speedTextUI != null)
             speedTextUI.text = (detailedSpeed / 100) + " units";
+
+        // Fade SpeedText out when standing still and back in when moving.
+        float targetAlpha = movementVectorSpeed > 0f ? 1f : 0f;
+        speedTextAlpha = Mathf.MoveTowards(speedTextAlpha, targetAlpha, speedTextFadeSpeed * Time.deltaTime);
+        if (speedText != null)
+        {
+            Color c = speedText.color;
+            c.a = speedTextAlpha;
+            speedText.color = c;
+        }
 
         if (speedFillBar != null)
             speedFillBar.fillAmount = Mathf.Clamp01(movementVectorSpeed / speedFillMax);
@@ -1240,6 +1262,7 @@ public partial class PlayerController : MonoBehaviour
         velocity = Vector3.zero;
         isGrounded = isJumping = false;
         isVaulting = true;
+        SoundManager.PlaySound(vaultSound);
         return true;
     }
 
