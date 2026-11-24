@@ -27,6 +27,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-ru
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5b84b6ffd70eedf45921460a1602e4dd
+    m_Address: PerkExplainer_ru
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-ru
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5bbc108fe09a49b46b845a11d4b7f556
     m_Address: StringTable_ru
     m_ReadOnly: 1

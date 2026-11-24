@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Concrete
   m_EditorClassIdentifier: 
   footstepSound: 5
-  fallSound: 4
+  fallSound: 34

@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: Metal
   m_EditorClassIdentifier: 
   footstepSound: 10
-  fallSound: 4
+  fallSound: 35

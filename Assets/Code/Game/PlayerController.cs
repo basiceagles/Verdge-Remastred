@@ -10,7 +10,7 @@ public partial class PlayerController : MonoBehaviour
 {
     // =================================================================================================================
     // 1. FIELDS & SETTINGS
-    // =================================================================================================================
+    // ================================================================================================================
     #region 1. FIELDS & SETTINGS
 
     #region 1.1 Debug & General State
@@ -86,6 +86,7 @@ public partial class PlayerController : MonoBehaviour
     [SerializeField] private SoundType jumpSound = SoundType.JUMP;
     [SerializeField] private SoundType slideSound = SoundType.SLIDE;
     [SerializeField] private SoundType wingSound = SoundType.WING;
+    [SerializeField] private SoundType vaultSound = SoundType.VAULTING;
     [SerializeField] public AudioSource wingAudioSource;
     [SerializeField] public float audioSpeedThreshold = 15f;
     [SerializeField] public float maxVolume = 0.8f;
@@ -125,6 +126,8 @@ public partial class PlayerController : MonoBehaviour
     [Header("Speed UI")]
     [SerializeField] private TMP_Text speedText;
     [SerializeField] private TMP_Text speedTextUI;
+    [SerializeField, Min(0.1f)] private float speedTextFadeSpeed = 5f;
+    private float speedTextAlpha;
     [SerializeField] private Image speedFillBar;
     [SerializeField] private float speedFillMax = 40f;
     [SerializeField] public float walkSpeed = 6f;
@@ -639,33 +642,6 @@ public partial class PlayerController : MonoBehaviour
         if (coyoteTimer > 0f) coyoteTimer -= Time.deltaTime;
         if (jumpBufferTimer > 0f) jumpBufferTimer -= Time.deltaTime;
 
-        if (justLanded)
-        {
-            if (!isSliding && !wantsToSlide)
-            {
-                currentSlideSpeed = 0f;
-            }
-            else if (isSliding && !wantsToSlide)
-            {
-                // Slide button held through the air: the slide never restarted,
-                // so currentSlideSpeed is stale from takeoff and touchdown would
-                // discard the momentum gained from wall jumps. Re-capture the
-                // landing speed exactly like StartSlide() does for a mid-air
-                // re-press, so holding the button behaves the same as re-pressing.
-                currentSlideSpeed = Mathf.Max(horizontalVelocity.magnitude, slideSpeed);
-                slideTimer = 0f;
-                isSlowSlide = horizontalVelocity.magnitude <= 11f;
-            }
-
-            if (currentGroundData != null)
-                SoundManager.PlaySound(currentGroundData.fallSound);
-
-            if (isSliding)
-                SoundManager.PlaySound(slideSound);
-
-            TriggerLandingShake(-velocity.y);
-        }
-
         if (justWallJumped && isGrounded)
         {
             justWallJumped = false;
@@ -712,6 +688,42 @@ public partial class PlayerController : MonoBehaviour
             {
                 velocity.y = -2f;
             }
+
+            if (justLanded)
+            {
+                if (!isSliding && !wantsToSlide)
+                {
+                    currentSlideSpeed = 0f;
+                }
+                else if (isSliding && !wantsToSlide)
+                {
+                    // Slide button held through the air: the slide never restarted,
+                    // so currentSlideSpeed is stale from takeoff and touchdown would
+                    // discard the momentum gained from wall jumps. Re-capture the
+                    // landing speed exactly like StartSlide() does for a mid-air
+                    // re-press, so holding the button behaves the same as re-pressing.
+                    currentSlideSpeed = Mathf.Max(horizontalVelocity.magnitude, slideSpeed);
+                    slideTimer = 0f;
+                    isSlowSlide = horizontalVelocity.magnitude <= 11f;
+                }
+
+                if (currentGroundData != null)
+                {
+                    // Prefer the dedicated per-surface land sound; fall back to the
+                    // fall sound when no unique land sound was assigned.
+                    SoundType landSound = currentGroundData.landSound;
+                    if (landSound == SoundType.FALL)
+                    {
+                        landSound = currentGroundData.fallSound;
+                    }
+                    SoundManager.PlaySound(landSound);
+                }
+
+                if (isSliding)
+                    SoundManager.PlaySound(slideSound);
+
+                TriggerLandingShake(-velocity.y);
+            }
         }
 
         AlignToSurface();
@@ -728,6 +740,16 @@ public partial class PlayerController : MonoBehaviour
             speedText.text = detailedSpeed.ToString();
         if (speedTextUI != null)
             speedTextUI.text = (detailedSpeed / 100) + " units";
+
+        // Fade SpeedText out when standing still and back in when moving.
+        float targetAlpha = movementVectorSpeed > 0f ? 1f : 0f;
+        speedTextAlpha = Mathf.MoveTowards(speedTextAlpha, targetAlpha, speedTextFadeSpeed * Time.deltaTime);
+        if (speedText != null)
+        {
+            Color c = speedText.color;
+            c.a = speedTextAlpha;
+            speedText.color = c;
+        }
 
         if (speedFillBar != null)
             speedFillBar.fillAmount = Mathf.Clamp01(movementVectorSpeed / speedFillMax);
@@ -1240,6 +1262,7 @@ public partial class PlayerController : MonoBehaviour
         velocity = Vector3.zero;
         isGrounded = isJumping = false;
         isVaulting = true;
+        SoundManager.PlaySound(vaultSound);
         return true;
     }
 
@@ -1806,7 +1829,12 @@ public partial class PlayerController : MonoBehaviour
         Vector3 inputDir = (camFwd * vertical + camRight * horizontal);
         inputDir.y = 0f;
 
-        if (inputDir.sqrMagnitude < 0.01f)
+        // Allow a wall run to start from saved momentum (for example after a
+        // slide jump) even when no movement key is held.
+        Vector3 movementDir = inputDir.sqrMagnitude >= 0.01f ? inputDir : horizontalVelocity;
+        movementDir.y = 0f;
+
+        if (movementDir.sqrMagnitude < 0.01f)
         {
             return false;
         }
@@ -1817,7 +1845,7 @@ public partial class PlayerController : MonoBehaviour
         lookDir.Normalize();
 
         Vector3 forwardAlongWall = Vector3.Dot(lookDir, wallTangent) >= 0f ? wallTangent : -wallTangent;
-        float forwardInput = Vector3.Dot(inputDir.normalized, forwardAlongWall);
+        float forwardInput = Vector3.Dot(movementDir.normalized, forwardAlongWall);
 
         if (forwardInput <= 0.1f)
         {
@@ -1929,10 +1957,15 @@ public partial class PlayerController : MonoBehaviour
             inputDir.Normalize();
             forwardInput = Vector3.Dot(inputDir, wallForward);
         }
+        else
+        {
+            // Carry the saved momentum along the wall when no key is held.
+            forwardInput = currentWallRunSpeed > wallRunMinSpeed * 0.5f ? 1f : 0f;
+        }
 
         // Let go immediately when the player stops, turns back, or stops moving
         // along the wall. Wall running should never keep the player glued there.
-        if (!hasInput || forwardInput <= 0.05f)
+        if (forwardInput <= 0.05f || (!hasInput && currentWallRunSpeed <= wallRunMinSpeed))
         {
             DetachWallRun();
             return;

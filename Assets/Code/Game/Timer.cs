@@ -80,6 +80,23 @@ public class Timer : MonoBehaviour
         UpdateCountdownDisplay();
     }
 
+    /// <summary>
+    /// Permanently increases the countdown length. The added time also applies
+    /// to the current countdown if one is running.
+    /// </summary>
+    public void AddMaxTime(float timeInSeconds)
+    {
+        float newTotalTime = totalTimeInSeconds + timeInSeconds;
+
+        minutes = Mathf.FloorToInt(newTotalTime / 60f);
+        seconds = Mathf.FloorToInt(newTotalTime % 60f);
+        milliseconds = Mathf.FloorToInt((newTotalTime * 1000f) % 1000f);
+
+        totalTimeInSeconds = newTotalTime;
+        currentTime += timeInSeconds;
+        UpdateCountdownDisplay();
+    }
+
     private IEnumerator CountdownCoroutine()
     {
         while (currentTime > 0)
