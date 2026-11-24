@@ -110,6 +110,7 @@ public class EndLevelTrigger : MonoBehaviour
 
         if (levelGenerator != null)
         {
+            levelGenerator.NotifyLevelCompleted();
             levelGenerator.RestartGeneration();
             levelGenerator.numberOfLevels++;
             currentCycle = levelGenerator.cycle;
