@@ -354,7 +354,10 @@ public class SpeedBendGenerator : MonoBehaviour
         generatedMeshes.Add(mesh);
 
         GameObject slab = CreatePart(objectName, mapRoot, mesh, material, layer);
-        slab.AddComponent<MeshCollider>().sharedMesh = mesh;
+        // One box over the whole corridor is enough, the walls keep the player inside.
+        var box = slab.AddComponent<BoxCollider>();
+        box.center = mesh.bounds.center;
+        box.size = mesh.bounds.size;
         AddSurface(slab, ground);
     }
 
