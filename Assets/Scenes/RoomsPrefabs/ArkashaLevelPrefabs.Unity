@@ -7216,7 +7216,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: af03d2ff206e7ae4e88da6fe76a3a9b5, type: 2}
+  - {fileID: 2100000, guid: 53d42994a23fa72468e4d9d93e456a38, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -42839,7 +42839,7 @@ Transform:
   m_GameObject: {fileID: 412922699}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.26098, z: 0, w: 0.96534425}
-  m_LocalPosition: {x: 8.469999, y: 0.15, z: 43.343636}
+  m_LocalPosition: {x: 8.48, y: 0.15, z: 43.34}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -49649,7 +49649,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: af03d2ff206e7ae4e88da6fe76a3a9b5, type: 2}
+  - {fileID: 2100000, guid: 53d42994a23fa72468e4d9d93e456a38, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -62885,7 +62885,7 @@ Transform:
   m_GameObject: {fileID: 522845377}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: -0.5, w: 0.5}
-  m_LocalPosition: {x: 0, y: 10.5, z: 6}
+  m_LocalPosition: {x: 0, y: 10.5, z: 5.67}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -80909,7 +80909,7 @@ MeshCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 5
-  m_Convex: 0
+  m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 1232619282}
 --- !u!33 &663928137
@@ -122892,7 +122892,7 @@ Transform:
   m_GameObject: {fileID: 973549897}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: -0.5, w: 0.5}
-  m_LocalPosition: {x: 0, y: 10.5, z: 18}
+  m_LocalPosition: {x: 0, y: 10.5, z: 15.645}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -126471,7 +126471,7 @@ GameObject:
   - component: {fileID: 1006329612}
   - component: {fileID: 1006329611}
   - component: {fileID: 1006329610}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: WallSlide (6)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -137801,7 +137801,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: af03d2ff206e7ae4e88da6fe76a3a9b5, type: 2}
+  - {fileID: 2100000, guid: 53d42994a23fa72468e4d9d93e456a38, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -139287,13 +139287,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1126444163}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.26098, z: 0, w: 0.96534425}
-  m_LocalPosition: {x: 8.93, y: 4, z: 43.53}
+  m_LocalRotation: {x: -0, y: -0.2539296, z: -0, w: 0.9672227}
+  m_LocalPosition: {x: 8.85, y: 4, z: 43.49}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1068410488}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -29.42, z: 0}
 --- !u!114 &1126444165
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -166152,7 +166152,7 @@ MeshCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 5
-  m_Convex: 0
+  m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 694733321}
 --- !u!33 &1371046309
@@ -166699,7 +166699,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: af03d2ff206e7ae4e88da6fe76a3a9b5, type: 2}
+  - {fileID: 2100000, guid: 53d42994a23fa72468e4d9d93e456a38, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -182719,7 +182719,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: af03d2ff206e7ae4e88da6fe76a3a9b5, type: 2}
+  - {fileID: 2100000, guid: 53d42994a23fa72468e4d9d93e456a38, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -191365,7 +191365,7 @@ Transform:
   m_GameObject: {fileID: 1570220687}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: -0.5, w: 0.5}
-  m_LocalPosition: {x: 0, y: 10.5, z: 42}
+  m_LocalPosition: {x: -0, y: 10.5, z: 42.93}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -217176,7 +217176,7 @@ GameObject:
   - component: {fileID: 1777140392}
   - component: {fileID: 1777140391}
   - component: {fileID: 1777140390}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: WallSlide (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -251049,7 +251049,7 @@ Transform:
   m_GameObject: {fileID: 1968057389}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: -0.5, w: 0.5}
-  m_LocalPosition: {x: 0, y: 10.5, z: 30}
+  m_LocalPosition: {x: 0, y: 10.5, z: 27.588}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -268313,11 +268313,11 @@ MonoBehaviour:
   stripStart: 1
   lightSpacing: 12
   wallMaterial: {fileID: 2100000, guid: 53d42994a23fa72468e4d9d93e456a38, type: 2}
-  floorMaterial: {fileID: 2100000, guid: a79c6bbc78388ca4b87c891326e7606b, type: 2}
+  floorMaterial: {fileID: 2100000, guid: 53d42994a23fa72468e4d9d93e456a38, type: 2}
   ceilingMaterial: {fileID: 2100000, guid: af03d2ff206e7ae4e88da6fe76a3a9b5, type: 2}
   stripMaterial: {fileID: 2100000, guid: c232511fb381d354691fb685890ad5f3, type: 2}
   wallGround: {fileID: 11400000, guid: 71e72e4074e2c9243919d55f9129720e, type: 2}
-  floorGround: {fileID: 11400000, guid: 5427be8929c619240ae7137b86f7656e, type: 2}
+  floorGround: {fileID: 11400000, guid: 71e72e4074e2c9243919d55f9129720e, type: 2}
   wallLayer: 7
   floorLayer: 6
   ceilingLayer: 0
