@@ -299,6 +299,8 @@ public class LevelGenerator : MonoBehaviour
 
         SpawnLevelAligned(endRoomPrefab, "EndRoom", currentEnd);
 
+        Waypoint.RebuildAllConnections();
+
         if (enableDynamicBatching)
         {
             LogBatchingStatistics();
@@ -329,6 +331,24 @@ public class LevelGenerator : MonoBehaviour
         levelStart = FindStartPoint(level);
         Vector3 positionOffset = connectTo.position - levelStart.position;
         level.transform.position += positionOffset;
+
+        // Ensure each generated level exposes a trigger and waypoints so the
+        // Rush enemy can spawn and follow a continuous chain of levels.
+        Transform levelStartPoint = FindStartPoint(level);
+        if (levelStartPoint != null)
+        {
+            if (levelStartPoint.GetComponent<LevelBeginningTrigger>() == null)
+            {
+                levelStartPoint.gameObject.AddComponent<LevelBeginningTrigger>();
+            }
+
+            if (levelStartPoint.GetComponent<Collider>() == null)
+            {
+                BoxCollider triggerCollider = levelStartPoint.gameObject.AddComponent<BoxCollider>();
+                triggerCollider.isTrigger = true;
+                triggerCollider.size = new Vector3(2f, 2f, 2f);
+            }
+        }
 
         if (enableDynamicBatching)
         {
@@ -407,6 +427,13 @@ public class LevelGenerator : MonoBehaviour
         if (isInRunnerSection)
         {
             return GetRunnerRoomPrefab();
+        }
+
+        // Runner (Rush) sections may start on their own, driven by the
+        // runner start chance, instead of only appearing inside closed sections.
+        if (ShouldStartRunnerSection())
+        {
+            return StartRunnerSection();
         }
 
         if (isInClosedSection)
@@ -643,7 +670,7 @@ public class LevelGenerator : MonoBehaviour
             return false;
         }
 
-        if (!isInClosedSection)
+        if (runnerStartChance <= 0)
         {
             return false;
         }
@@ -686,7 +713,36 @@ public class LevelGenerator : MonoBehaviour
             return GetRandomRunnerEndPrefab();
         }
 
-        return GetRandomLevelFromType("Closed");
+        return GetRunnerIntermediatePrefab();
+    }
+
+    private GameObject GetRunnerIntermediatePrefab()
+    {
+        if (closedLevels != null && closedLevels.Count > 0)
+        {
+            return GetRandomLevelFromType("Closed");
+        }
+        if (easyLevels != null && easyLevels.Count > 0)
+        {
+            return GetRandomLevelFromType("Easy");
+        }
+        if (mediumLevels != null && mediumLevels.Count > 0)
+        {
+            return GetRandomLevelFromType("Medium");
+        }
+        if (hardLevels != null && hardLevels.Count > 0)
+        {
+            return GetRandomLevelFromType("Hard");
+        }
+        if (closedMediumLevels != null && closedMediumLevels.Count > 0)
+        {
+            return GetRandomLevelFromType("ClosedMedium");
+        }
+        if (closedHardLevels != null && closedHardLevels.Count > 0)
+        {
+            return GetRandomLevelFromType("ClosedHard");
+        }
+        return null;
     }
 
     private GameObject GetRandomRunnerStartPrefab()
@@ -873,6 +929,8 @@ public class LevelGenerator : MonoBehaviour
         }
 
         SpawnLevelAligned(endRoomPrefab, "EndRoom", currentEnd);
+
+        Waypoint.RebuildAllConnections();
     }
 
     private Transform FindStartPoint(GameObject levelObject)

@@ -46,8 +46,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 8
+  sprintSpeed: 12
   rotationSpeed: 10
-  waypointReachDistance: 0.5
+  waypointReachDistance: 10
   killRadius: 1.5
   dodgeThreshold: 1.5
   playerTag: Player
