@@ -82,7 +82,7 @@ public class DialoguesSystem : MonoBehaviour
     void Start()
     {
         if (playerController == null)
-            playerController = FindObjectOfType<PlayerController>();
+            playerController = FindFirstObjectByType<PlayerController>();
 
         if (choiceButtonTemplate != null)
             choiceButtonTemplate.gameObject.SetActive(false);

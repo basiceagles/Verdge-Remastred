@@ -16,7 +16,7 @@ public class CallCameraShake : MonoBehaviour
         }
         if (cameraShake == null)
         {
-            cameraShake = FindObjectOfType<CameraShake>();
+            cameraShake = FindFirstObjectByType<CameraShake>();
         }
     }
 

@@ -21,7 +21,7 @@ public class ReloadGenerationTrigger : MonoBehaviour
 
         if (levelGenerator == null)
         {
-            levelGenerator = FindObjectOfType<LevelGenerator>();
+            levelGenerator = FindFirstObjectByType<LevelGenerator>();
         }
     }
 

@@ -6684,6 +6684,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4490355861409173958, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
+      propertyPath: wallCheckMargin
+      value: 0.05
+      objectReference: {fileID: 0}
     - target: {fileID: 4561130946557235014, guid: 4bcbb665f69669549a7dabe52351248d, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0

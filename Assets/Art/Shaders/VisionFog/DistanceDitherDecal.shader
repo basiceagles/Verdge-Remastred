@@ -18,7 +18,7 @@ Shader "Distance Dither Fog/Decal Projection"
         // (512 / resolution), so sprites authored at different pixel
         // sizes keep the same texel density. 512 is the project
         // default, so ×1 leaves every existing decal unchanged.
-        [Enum(64,64,128,128,256,256,512,512,1024,1024,2048,2048)]
+        [Enum(64x64,64,128x128,128,256x256,256,512x512,512,1024x1024,1024,2048x2048,2048)]
         _TextureResolution(
             "Texture Resolution",
             Float

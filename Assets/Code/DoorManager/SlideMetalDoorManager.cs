@@ -28,7 +28,6 @@ public class SlideMetalDoorManager : MonoBehaviour
     [SerializeField] private AudioClip normalClip;
     [SerializeField] private AudioClip brokenClip;
     [SerializeField] private AudioClip closeClip;
-    private bool alreadyChecked = false;
 
     void Start()
     {

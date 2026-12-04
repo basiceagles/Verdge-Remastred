@@ -65,7 +65,7 @@ public class TerminalLoadingText : MonoBehaviour
         }
 
         // Enable word wrapping.
-        terminalText.enableWordWrapping = true;
+        terminalText.textWrappingMode = TextWrappingModes.Normal;
 
         // Allow the text to grow vertically.
         terminalText.overflowMode = TextOverflowModes.Overflow;
