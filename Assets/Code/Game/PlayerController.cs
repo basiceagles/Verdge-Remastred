@@ -138,6 +138,7 @@ public partial class PlayerController : MonoBehaviour
     private bool wasGrounded;
     private bool wasOnRamp;
     private float smoothMoveSpeed;
+    private Vector3 lastMoveVelocity;
 
     [Header("Object Pushing")]
     [SerializeField] private bool canPushObjects = true;
@@ -236,6 +237,7 @@ public partial class PlayerController : MonoBehaviour
     public float currentSlideSpeed;
     public bool isSliding;
     private bool isSprintSlide;
+    private bool slidingBackwards;
     private bool isCrouching;
     private bool wantsToStandUp;
     private bool wantsToSlide;
@@ -429,7 +431,8 @@ public partial class PlayerController : MonoBehaviour
             {
                 return false;
             }
-            Vector3 actual = new Vector3(controller.velocity.x, 0f, controller.velocity.z);
+            // Main move only: the slide snap moves straight down and would look like a stop.
+            Vector3 actual = new Vector3(lastMoveVelocity.x, 0f, lastMoveVelocity.z);
             return actual.sqrMagnitude < 0.1f && horizontalVelocity.sqrMagnitude > 1f;
         }
     }
@@ -445,6 +448,13 @@ public partial class PlayerController : MonoBehaviour
     {
         return horizontalVelocity.sqrMagnitude > (runSpeed * 0.7f) * (runSpeed * 0.7f);
     }
+    #endregion
+
+    #region 1.16 Ladder State
+    private Ladder currentLadder;
+    private Vector3 ladderNormal;
+    private float ladderCooldownTimer;
+    private float ladderEntrySpeed;
     #endregion
 
     #endregion // 1. FIELDS & SETTINGS
@@ -477,6 +487,7 @@ public partial class PlayerController : MonoBehaviour
     private void OnDisable()
     {
         isVaulting = false;
+        currentLadder = null;
         moveAction?.Disable();
         jumpAction?.Disable();
         crouchAction?.Disable();
@@ -539,7 +550,7 @@ public partial class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (usePlayerController && !isVaulting)
+        if (usePlayerController && !isVaulting && currentLadder == null)
         {
             CheckForWalls();
         }
@@ -555,12 +566,22 @@ public partial class PlayerController : MonoBehaviour
             return;
         }
 
+        if (currentLadder != null)
+        {
+            HandleCameraLook();
+            HandleSpeedFovAndVfx();
+            UpdateLadder();
+            UpdateSpeedUI();
+            return;
+        }
+
         bool inputBlocked = !usePlayerController;
 
         TickTimer(ref wallJumpTimer);
         TickTimer(ref slideDetachTimer);
         TickTimer(ref slideCooldownTimer);
         TickTimer(ref slideBoostTimer);
+        TickTimer(ref ladderCooldownTimer);
 
         if (wallRunning)
         {
@@ -934,6 +955,8 @@ public partial class PlayerController : MonoBehaviour
         }
 
         bool snapToSlide = false;
+        bool followSlope = false;
+        float slopeFollowY = 0f;
         if (isGrounded && velocity.y <= 0)
         {
             if (onSlideSurface)
@@ -942,7 +965,12 @@ public partial class PlayerController : MonoBehaviour
                     ? -(velocity.x * slideSurfaceNormal.x + velocity.z * slideSurfaceNormal.z) / slideSurfaceNormal.y
                     : -8f;
                 velocity.y = Mathf.Clamp(Mathf.Min(slopeVy - 2f, -2f), -45f, -2f);
-                snapToSlide = true;
+
+                // Going up, move along the slope. Slide surfaces have no step offset, so
+                // pushing down into the slope stalls the controller at low speed.
+                followSlope = slopeVy > 0f;
+                slopeFollowY = slopeVy;
+                snapToSlide = !followSlope;
             }
             else if (enableSurfaceAlignment && !isJumping && Vector3.Angle(Vector3.up, currentSurfaceNormal) > 5f && currentSpeed > walkSpeed * 0.8f)
             {
@@ -960,7 +988,15 @@ public partial class PlayerController : MonoBehaviour
             controller.stepOffset = (!isGrounded || isSliding || onSlideSurface || wantsToSlide) ? 0f : originalStepOffset;
         }
 
-        CollisionFlags collisionFlags = controller.Move(velocity * Time.deltaTime);
+        // velocity.y stays as set above so the ground and jump checks work as before.
+        Vector3 move = velocity;
+        if (followSlope)
+        {
+            move.y = slopeFollowY;
+        }
+
+        CollisionFlags collisionFlags = controller.Move(move * Time.deltaTime);
+        lastMoveVelocity = controller.velocity;
         if ((collisionFlags & CollisionFlags.Above) != 0 && velocity.y > 0)
         {
             velocity.y = 0f;
@@ -1003,6 +1039,11 @@ public partial class PlayerController : MonoBehaviour
             }
         }
 
+        if (currentLadder != null || TryGrabLadder(hit))
+        {
+            return;
+        }
+
         if (isSliding && isGrounded && IsCrashWall(hit))
         {
             EndSlide();
@@ -1011,6 +1052,10 @@ public partial class PlayerController : MonoBehaviour
 
         if (!isGrounded && !wallRunning && IsCrashWall(hit))
         {
+            if (TryWallRunOnHit(hit))
+            {
+                return;
+            }
             CrashAirSpeed();
             return;
         }
@@ -1577,11 +1622,14 @@ public partial class PlayerController : MonoBehaviour
     {
         isSliding = true;
         isSprintSlide = isSprintActive;
+        slidingBackwards = false;
 
         // Normal ground: the slide starts with exactly the speed you had and then
         // loses it (friction). Only a Slide-layer surface gives speed.
         currentSlideSpeed = Mathf.Max(horizontalVelocity.magnitude, currentSlideSpeed);
-        if (onSlideSurface)
+        // Going up keeps the speed the player had, the minimum and the boost are for going down.
+        bool slidingUphill = IsAimingUphill(slideSurfaceNormal) && IsMovingUphill(slideSurfaceNormal);
+        if (onSlideSurface && !slidingUphill)
         {
             currentSlideSpeed = Mathf.Max(currentSlideSpeed, slideSpeed);
             if (slideBoostTimer <= 0f && slideBoost > 0f)
@@ -1678,16 +1726,18 @@ public partial class PlayerController : MonoBehaviour
         Vector3 flatN = new Vector3(n.x, 0f, n.z);
         bool hasSlope = flatN.sqrMagnitude > 0.0001f;
         Vector3 flatNDir = hasSlope ? flatN.normalized : Vector3.zero;
-        bool aimingUphill = hasSlope && n.y >= 0.7f && Vector3.Dot(flatFwd, -flatNDir) > 0.85f;
-
-        if (!justLanded && aimingUphill && transform.position.y > previousYPosition + 0.05f && !isJumping && CanStandUp())
+        bool aimingUphill = IsAimingUphill(n);
+        // Uphill only while there is real speed going up, otherwise the slide goes back down.
+        bool slidingUphill = aimingUphill && IsMovingUphill(n);
+        bool slidingBackDown = aimingUphill && !slidingUphill;
+        if (slidingBackDown)
         {
-            StandUp();
-            return;
+            slidingBackwards = true;
         }
 
         Vector3 slopeDir;
-        if (n.y < 0.25f && downhill.sqrMagnitude > 0.0001f)
+        float uphillY = 0f;
+        if ((n.y < 0.25f || slidingBackDown) && downhill.sqrMagnitude > 0.0001f)
         {
             slopeDir = downhill.normalized;
         }
@@ -1712,6 +1762,10 @@ public partial class PlayerController : MonoBehaviour
 
             float slopeY = -(flatFwd.x * n.x + flatFwd.z * n.z) / Mathf.Max(n.y, 0.25f);
             slopeDir = new Vector3(flatFwd.x, Mathf.Min(slopeY, 0f), flatFwd.z).normalized;
+            if (slopeY > 0f)
+            {
+                uphillY = new Vector3(flatFwd.x, slopeY, flatFwd.z).normalized.y;
+            }
 
             if (n.y < 0.75f && downhill.sqrMagnitude > 0.0001f)
             {
@@ -1721,7 +1775,10 @@ public partial class PlayerController : MonoBehaviour
 
         // slopeDir.y < 0 means we are going downhill along the slide direction.
         // Slide layer always accelerates; gravity adds speed downhill and takes it uphill.
-        float gain = slideAcceleration + (-gravity) * (-slopeDir.y) * slopeSlideGravity;
+        // slopeDir.y is clamped to 0 uphill, so the climb is added separately.
+        // Going up there is no constant push, only gravity slowing it down.
+        float accel = slidingUphill ? 0f : slideAcceleration;
+        float gain = accel + (-gravity) * (-slopeDir.y - uphillY) * slopeSlideGravity;
         if (gain < 0f || currentSlideSpeed < maxSlideSpeed)
         {
             currentSlideSpeed = Mathf.Clamp(currentSlideSpeed + gain * Time.deltaTime, 0f, Mathf.Max(maxSlideSpeed, currentSlideSpeed));
@@ -1733,10 +1790,26 @@ public partial class PlayerController : MonoBehaviour
         Vector3 flatSlopeDir = new Vector3(slopeDir.x, 0f, slopeDir.z);
         ApplySlideVelocity(flatSlopeDir.sqrMagnitude > 0.0001f ? flatSlopeDir.normalized : flatFwd);
 
-        if (currentSlideSpeed <= 0.5f)
+        // Facing uphill the slide never ends here: out of speed it turns back down
+        // and starts from almost zero, so the low speed is expected.
+        if (currentSlideSpeed <= 0.5f && !aimingUphill)
         {
             EndSlide();
         }
+    }
+
+    private bool IsAimingUphill(Vector3 n)
+    {
+        Vector3 flatFwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+        flatFwd = flatFwd.sqrMagnitude > 0.0001f ? flatFwd.normalized : Vector3.forward;
+        Vector3 flatN = new Vector3(n.x, 0f, n.z);
+        return flatN.sqrMagnitude > 0.0001f && n.y >= 0.7f && Vector3.Dot(flatFwd, -flatN.normalized) > 0.85f;
+    }
+
+    private bool IsMovingUphill(Vector3 n)
+    {
+        Vector3 flatN = new Vector3(n.x, 0f, n.z);
+        return flatN.sqrMagnitude > 0.0001f && Vector3.Dot(horizontalVelocity, -flatN.normalized) > 1f;
     }
 
     private void HandleGroundSliding()
@@ -1744,6 +1817,18 @@ public partial class PlayerController : MonoBehaviour
         Vector3 camDir = transform.forward;
         camDir.y = 0;
         camDir.Normalize();
+
+        // After sliding back down a slope the camera still looks uphill. Keep going the
+        // way the slide moves until the player turns to face it.
+        Vector3 moveDir = horizontalVelocity;
+        if (slidingBackwards && moveDir.sqrMagnitude > 0.01f && Vector3.Dot(moveDir, camDir) < 0f)
+        {
+            camDir = moveDir.normalized;
+        }
+        else
+        {
+            slidingBackwards = false;
+        }
 
         // Normal ground: friction from the first frame. A slide started from the
         // speed boost loses speed slower than one started from a normal run.
@@ -1872,6 +1957,33 @@ public partial class PlayerController : MonoBehaviour
                 StartWallRun();
             }
         }
+    }
+
+    // Move in Update usually touches the wall before CheckForWalls in FixedUpdate sees it.
+    // Grab the wall right on contact, otherwise the air crash eats all the speed.
+    private bool TryWallRunOnHit(ControllerColliderHit hit)
+    {
+        if (activeGrappling || !IsInLayerMask(hit.collider, wallLayer) || Mathf.Abs(hit.normal.y) >= 0.3f)
+        {
+            return false;
+        }
+
+        wallNormal = hit.normal;
+        wallFaceNormal = hit.normal;
+        if (!CanStartWallRun())
+        {
+            return false;
+        }
+
+        // On cooldown just keep the speed. CheckForWalls grabs the wall when it ends.
+        if (wallJumpTimer > 0f || slideDetachTimer > 0f)
+        {
+            return true;
+        }
+
+        currentWall = hit.collider;
+        StartWallRun();
+        return true;
     }
 
     // Collider.ClosestPoint only works for primitives and convex meshes; level
@@ -2037,6 +2149,166 @@ public partial class PlayerController : MonoBehaviour
     }
 
     #endregion // 3.5 Wall Running System
+
+
+    // -----------------------------------------------------------------------------------------------------------------
+    #region 3.6 Ladder Climbing
+    // -----------------------------------------------------------------------------------------------------------------
+
+    private bool TryGrabLadder(ControllerColliderHit hit)
+    {
+        if (!usePlayerController || ladderCooldownTimer > 0f || isVaulting || isSliding || wantsToSlide || activeGrappling ||
+            Mathf.Abs(hit.normal.y) >= 0.3f || !Ladder.TryGetLadder(hit.collider, out Ladder ladder))
+        {
+            return false;
+        }
+
+        Vector3 normal = new Vector3(hit.normal.x, 0f, hit.normal.z).normalized;
+        Vector3 inputDir = GetCameraMoveInput();
+        Vector3 moveDir = inputDir.sqrMagnitude >= 0.01f ? inputDir : horizontalVelocity;
+        if (moveDir.sqrMagnitude < 0.01f || Vector3.Dot(moveDir.normalized, -normal) < 0.5f)
+        {
+            return false;
+        }
+
+        // Already above the top, grabbing would push the player off right away.
+        if (LadderFeetY() >= ladder.TopY)
+        {
+            return false;
+        }
+
+        if (wallRunning)
+        {
+            StopWallRun();
+        }
+
+        currentLadder = ladder;
+        ladderNormal = normal;
+        ladderEntrySpeed = horizontalVelocity.magnitude;
+        velocity = Vector3.zero;
+        smoothMoveSpeed = 0f;
+        isGrounded = wasGrounded = false;
+        isJumping = false;
+        coyoteTimer = jumpBufferTimer = 0f;
+        return true;
+    }
+
+    private void UpdateLadder()
+    {
+        if (!usePlayerController || !currentLadder.isActiveAndEnabled || controller == null || !controller.enabled)
+        {
+            LeaveLadder();
+            return;
+        }
+
+        if (crouchAction != null && crouchAction.WasPressedThisFrame())
+        {
+            LeaveLadder();
+            return;
+        }
+
+        if (jumpAction != null && jumpAction.WasPressedThisFrame())
+        {
+            PushOffLadder(false);
+            return;
+        }
+
+        float moveY = moveAction != null ? moveAction.ReadValue<Vector2>().y : 0f;
+        float climb = 0f;
+        if (moveY > 0.1f)
+        {
+            climb = moveY * currentLadder.ClimbUpSpeed;
+        }
+        else if (moveY < -0.1f)
+        {
+            climb = moveY * currentLadder.ClimbDownSpeed;
+        }
+
+        velocity = new Vector3(0f, climb, 0f);
+        CollisionFlags flags = controller.Move(velocity * Time.deltaTime);
+
+        if (climb < 0f && (flags & CollisionFlags.Below) != 0)
+        {
+            LeaveLadder();
+            return;
+        }
+
+        if (climb > 0f && LadderFeetY() >= currentLadder.TopY)
+        {
+            PushOffLadder(true);
+        }
+    }
+
+    private void LeaveLadder()
+    {
+        if (currentLadder != null)
+        {
+            ladderCooldownTimer = currentLadder.RegrabCooldown;
+        }
+        currentLadder = null;
+    }
+
+    private void PushOffLadder(bool fromTop)
+    {
+        Ladder ladder = currentLadder;
+        LeaveLadder();
+
+        Transform view = mainCamera != null ? mainCamera.transform : transform;
+        Vector3 dir = view.forward;
+        dir.y = 0f;
+        dir = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector3.zero;
+
+        // A jump can't go into the ladder, so that part is dropped. At the top it
+        // is kept, it carries the player over the edge.
+        float into = Vector3.Dot(dir, -ladderNormal);
+        if (!fromTop && into > 0f)
+        {
+            dir += ladderNormal * into;
+        }
+
+        horizontalVelocity = dir * ladder.PushForce;
+        velocity.y = ladder.PushUpForce;
+        isJumping = true;
+
+        if (ladder.KeepEntrySpeed && dir.sqrMagnitude > 0.01f && horizontalVelocity.magnitude < ladderEntrySpeed)
+        {
+            horizontalVelocity = dir.normalized * ladderEntrySpeed;
+            smoothMoveSpeed = Mathf.Max(smoothMoveSpeed, ladderEntrySpeed);
+        }
+
+        if (ladder.GiveSprint)
+        {
+            GrantSprint(dir);
+        }
+
+        SoundManager.PlaySound(jumpSound);
+    }
+
+    // Turns the sprint on without the hold and makes sure the player has sprint speed.
+    private void GrantSprint(Vector3 direction)
+    {
+        if (!isSprintActive)
+        {
+            StopAllCoroutines();
+            CancelSprintHold();
+            ActivateSprint();
+        }
+
+        smoothMoveSpeed = Mathf.Max(smoothMoveSpeed, runSpeed);
+        // Looking straight at the ladder leaves almost no direction, then only the mode is given.
+        if (direction.sqrMagnitude > 0.01f && horizontalVelocity.magnitude < runSpeed)
+        {
+            horizontalVelocity = direction.normalized * runSpeed;
+        }
+    }
+
+    private float LadderFeetY()
+    {
+        GetVaultCapsule(transform.position, out Vector3 bottom, out _, out float radius);
+        return bottom.y - radius;
+    }
+
+    #endregion // 3.6 Ladder Climbing
 
     #endregion // 3. CORE MOVEMENT SYSTEMS
 
