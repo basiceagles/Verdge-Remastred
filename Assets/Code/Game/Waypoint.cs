@@ -11,7 +11,7 @@ public class Waypoint : MonoBehaviour
 {
     [Header("Connection")]
     [Tooltip("Radius within which this waypoint looks for its closest neighbour.")]
-    [SerializeField, Min(0f)] private float connectionRadius = 10f;
+    [SerializeField, Min(0f)] private float connectionRadius = 12f;
 
     [Tooltip("Maximum number of connections this waypoint can have (0 = unlimited). " +
              "Defaults to 2 so each waypoint links to its predecessor and successor, " +
@@ -35,6 +35,14 @@ public class Waypoint : MonoBehaviour
 
     /// <summary>True if this waypoint is an end point: Rush despawns here.</summary>
     public bool IsEnd => end;
+
+    /// <summary>
+    /// Sets whether this waypoint should act as an end point for Rush.
+    /// </summary>
+    public void SetEnd(bool value)
+    {
+        end = value;
+    }
 
     private void Awake()
     {
@@ -60,10 +68,74 @@ public class Waypoint : MonoBehaviour
     public static void RebuildAllConnections()
     {
         Waypoint[] all = FindObjectsByType<Waypoint>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        if (all == null) return;
+        if (all == null || all.Length <= 1) return;
+
+        // Clear every connection list first so stale links from previous
+        // rebuilds (or from earlier levels) cannot survive.
         foreach (Waypoint wp in all)
         {
-            wp.RebuildConnections();
+            if (wp != null)
+            {
+                wp.connections.Clear();
+            }
+        }
+
+        // Build the graph globally instead of waypoint-by-waypoint. Doing it
+        // per waypoint caused later rebuilds to delete connections that earlier
+        // waypoints had created, leaving gaps in the chain.
+        foreach (Waypoint wp in all)
+        {
+            if (wp == null) continue;
+
+            List<(Waypoint wp, float dist)> candidates = new List<(Waypoint, float)>();
+            foreach (Waypoint other in all)
+            {
+                if (other == null || other == wp) continue;
+                float dist = Vector3.Distance(wp.transform.position, other.transform.position);
+                candidates.Add((other, dist));
+            }
+
+            candidates.Sort((a, b) => a.dist.CompareTo(b.dist));
+
+            int limit = wp.maxConnections > 0
+                ? Mathf.Min(wp.maxConnections, candidates.Count)
+                : candidates.Count;
+
+            bool connectedAny = false;
+            for (int i = 0; i < limit; i++)
+            {
+                if (candidates[i].dist > wp.connectionRadius) break;
+
+                Waypoint other = candidates[i].wp;
+                if (!wp.connections.Contains(other))
+                {
+                    wp.connections.Add(other);
+                    connectedAny = true;
+                }
+                if (!other.connections.Contains(wp))
+                {
+                    other.connections.Add(wp);
+                }
+            }
+
+            // Fallback: keep the network connected even when nothing falls
+            // inside the configured radius.
+            if (!connectedAny && candidates.Count > 0)
+            {
+                int fallbackCount = Mathf.Min(2, candidates.Count);
+                for (int i = 0; i < fallbackCount; i++)
+                {
+                    Waypoint other = candidates[i].wp;
+                    if (!wp.connections.Contains(other))
+                    {
+                        wp.connections.Add(other);
+                    }
+                    if (!other.connections.Contains(wp))
+                    {
+                        other.connections.Add(wp);
+                    }
+                }
+            }
         }
     }
 
@@ -94,7 +166,9 @@ public class Waypoint : MonoBehaviour
         {
             if (other == this || other == null) continue;
             float dist = Vector3.Distance(transform.position, other.transform.position);
-            if (dist > 0f)
+            // Allow coincident (zero-distance) waypoints, such as a level's End
+            // and the next level's Start, so they can form a continuous chain.
+            if (other != this)
             {
                 candidates.Add((other, dist));
             }

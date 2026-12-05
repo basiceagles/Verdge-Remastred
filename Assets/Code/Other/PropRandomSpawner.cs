@@ -64,7 +64,7 @@ public class PropRandomSpawner : MonoBehaviour
         string newName = baseName;
 
         // Find all PropRandomSpawner objects in the scene
-        PropRandomSpawner[] allSpawners = FindObjectsOfType<PropRandomSpawner>();
+        PropRandomSpawner[] allSpawners = FindObjectsByType<PropRandomSpawner>(FindObjectsSortMode.None);
         
         // Keep trying names until we find a unique one
         while (IsNameTaken(newName, allSpawners, this))

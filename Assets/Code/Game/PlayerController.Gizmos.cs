@@ -90,49 +90,63 @@ public partial class PlayerController
 
     private void DrawGroundGizmos(CharacterController capsule)
     {
-        float scaleMultiplier = Application.isPlaying && originalScale.y != 0f
-            ? transform.localScale.y / originalScale.y : 1f;
-        Vector3 origin = transform.position + Vector3.up * (capsule.radius * 0.5f * scaleMultiplier);
-        float distance = groundCheckDistance + capsule.radius * 0.5f * scaleMultiplier;
-        float radius = capsule.radius * groundCheckRadius * scaleMultiplier;
+        if (controller == null)
+        {
+            return;
+        }
+        // Exactly the probes CheckGround / CanStandUp use at runtime.
+        GetGroundProbe(out Vector3 origin, out float radius, out float distance);
+        LayerMask groundMask = groundLayer | slideLayer | rampLayer | wallLayer;
         SetGizmoColor(Color.green);
         DrawGizmoCapsule(origin, origin + Vector3.down * distance, radius);
         Handles.Label(origin + Vector3.right * radius,
-            $"Земля: дистанция {distance:F2} м, R {radius:F2} м");
-        if (Physics.SphereCast(origin, radius, Vector3.down, out RaycastHit hit, distance))
+            $"Земля: {groundCheckDistance:F2} м под ногами, R {radius:F2} м");
+        if (Physics.SphereCast(origin, radius, Vector3.down, out RaycastHit hit, distance, groundMask, QueryTriggerInteraction.Ignore))
         {
-            bool validLayer = ((1 << hit.collider.gameObject.layer) &
-                (groundLayer | slideLayer | rampLayer | wallLayer)) != 0;
-            SetGizmoColor(validLayer ? Color.green : Color.red);
+            SetGizmoColor(Color.green);
             DrawGizmoSphere(origin + Vector3.down * hit.distance, radius);
             Gizmos.DrawSphere(hit.point, 0.025f);
-            Handles.Label(hit.point, validLayer ? "Контакт земли" : "Контакт: слой не подходит");
+            Handles.Label(hit.point, "Контакт земли: " + LayerMask.LayerToName(hit.collider.gameObject.layer));
         }
 
+        GetRampRay(out Vector3 rampOrigin, out float rampDist);
         SetGizmoColor(new Color(0.5f, 1f, 0.5f));
-        Handles.DrawLine(transform.position, transform.position + Vector3.down * groundCheckDistance);
-        Handles.Label(transform.position + Vector3.down * groundCheckDistance, "Луч Ramp");
-        SetGizmoColor(Color.gray);
-        Handles.DrawLine(transform.position, transform.position + Vector3.up);
-        Handles.Label(transform.position + Vector3.up, "Проверка вставания: 1 м");
+        Handles.DrawLine(rampOrigin, rampOrigin + Vector3.down * rampDist);
+
+        if (GetStandUpProbe(out Vector3 standOrigin, out float standRadius, out float standDist))
+        {
+            int mask = Physics.DefaultRaycastLayers & ~(1 << gameObject.layer);
+            bool blocked = Physics.SphereCast(standOrigin, standRadius, Vector3.up, out _, standDist, mask, QueryTriggerInteraction.Ignore);
+            SetGizmoColor(blocked ? Color.red : Color.gray);
+            DrawGizmoCapsule(standOrigin, standOrigin + Vector3.up * standDist, standRadius);
+            Handles.Label(standOrigin + Vector3.up * standDist, blocked ? "Встать нельзя: потолок" : "Проверка вставания");
+        }
     }
 
     private void DrawWallGizmos(CharacterController capsule)
     {
+        if (controller == null)
+        {
+            return;
+        }
+        // Exactly the probes CheckForWalls / HandleWallRun use at runtime.
         Vector3 origin = transform.position;
+        float probeRadius = WallProbeRadius;
         SetGizmoColor(Color.yellow);
-        DrawGizmoSphere(origin, wallSphereRadius);
-        Handles.Label(origin + Vector3.back * wallSphereRadius, $"Поиск стены: R {wallSphereRadius:F2} м");
+        DrawGizmoSphere(origin, probeRadius);
+        Handles.Label(origin + Vector3.back * probeRadius,
+            $"Поиск стены: тело {BodyRadius:F2} + запас {wallCheckMargin:F2} м");
 
         Vector3 direction = -wallFaceNormal;
         Vector3 rayOrigin = origin;
+        float distance = probeRadius + 0.05f;
         if (!wallRunning)
         {
             Collider nearestWall = null;
             float nearestDistance = float.PositiveInfinity;
-            foreach (Collider wall in Physics.OverlapSphere(origin, wallSphereRadius, wallLayer))
+            foreach (Collider wall in Physics.OverlapSphere(origin, probeRadius, wallLayer, QueryTriggerInteraction.Ignore))
             {
-                Vector3 toWall = wall.ClosestPoint(origin) - origin;
+                Vector3 toWall = SafeClosestPoint(wall, origin) - origin;
                 if (Mathf.Abs(Vector3.Dot(toWall.normalized, Vector3.up)) >= 0.3f)
                 {
                     continue;
@@ -143,14 +157,14 @@ public partial class PlayerController
                     nearestDistance = toWall.sqrMagnitude;
                 }
             }
-            direction = nearestWall != null ? (nearestWall.ClosestPoint(origin) - origin).normalized : Vector3.zero;
+            direction = nearestWall != null ? (SafeClosestPoint(nearestWall, origin) - origin).normalized : Vector3.zero;
             rayOrigin = origin - direction * 0.1f;
+            distance = probeRadius + 0.1f;
         }
         if (direction.sqrMagnitude > 0f)
         {
-            float distance = wallSphereRadius + 0.6f;
             Handles.DrawLine(rayOrigin, rayOrigin + direction * distance);
-            if (Physics.Raycast(rayOrigin, direction, out RaycastHit hit, distance, wallLayer))
+            if (Physics.Raycast(rayOrigin, direction, out RaycastHit hit, distance, wallLayer, QueryTriggerInteraction.Ignore))
             {
                 SetGizmoColor(Color.yellow);
                 Gizmos.DrawSphere(hit.point, 0.035f);
@@ -160,9 +174,10 @@ public partial class PlayerController
         }
 
         SetGizmoColor(new Color(1f, 0.4f, 0.7f));
-        Vector3 forward = wallRunning ? wallForward : transform.forward;
-        DrawGizmoCapsule(origin, origin + forward * (capsule.radius + 0.3f), 0.15f);
-        Handles.Label(origin + forward * (capsule.radius + 0.3f), "Препятствие при беге по стене");
+        Vector3 forward = wallRunning ? wallForward : Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+        float forwardDist = BodyRadius + 0.15f;
+        DrawGizmoCapsule(origin, origin + forward * forwardDist, 0.15f);
+        Handles.Label(origin + forward * forwardDist, "Препятствие при беге по стене");
     }
 
     private void DrawVaultGizmos()

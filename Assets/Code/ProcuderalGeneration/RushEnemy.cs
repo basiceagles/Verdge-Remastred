@@ -16,6 +16,7 @@ public class RushEnemy : MonoBehaviour
 
     [Header("Movement")]
     [SerializeField, Min(0.1f)] private float speed = 8f;
+    [SerializeField, Min(0.1f)] private float sprintSpeed = 12f;
     [SerializeField, Min(0.1f)] private float rotationSpeed = 10f;
     [SerializeField, Min(0.01f)] private float waypointReachDistance = 0.5f;
 
@@ -34,7 +35,17 @@ public class RushEnemy : MonoBehaviour
 
     private readonly List<Transform> waypoints = new List<Transform>();
     private int currentIndex;
+    private int direction = 1;
     private bool moving;
+
+    /// <summary>
+    /// Overrides the rush and sprint speeds at runtime (e.g. from EnemyManager).
+    /// </summary>
+    public void SetSpeeds(float newSpeed, float newSprintSpeed)
+    {
+        if (newSpeed > 0f) speed = newSpeed;
+        if (newSprintSpeed > 0f) sprintSpeed = newSprintSpeed;
+    }
 
     public void SetWaypoints(List<Transform> points)
     {
@@ -43,7 +54,9 @@ public class RushEnemy : MonoBehaviour
         {
             waypoints.AddRange(points);
         }
+
         currentIndex = 0;
+        direction = 1;
         moving = waypoints.Count > 0;
     }
 
@@ -104,7 +117,7 @@ public class RushEnemy : MonoBehaviour
             }
         }
 
-        if (!moving || currentIndex >= waypoints.Count) return;
+        if (!moving || currentIndex < 0 || currentIndex >= waypoints.Count) return;
 
         Transform target = waypoints[currentIndex];
         if (target == null)
@@ -120,16 +133,24 @@ public class RushEnemy : MonoBehaviour
         {
             // If this waypoint is marked as an end point, despawn Rush and
             // fire the reached-end event for other systems to react.
-            Waypoint wp = target.GetComponent<Waypoint>();
-            if (wp != null && wp.IsEnd)
+            Waypoint wp = null;
+            foreach (Waypoint candidate in target.GetComponentsInChildren<Waypoint>())
+            {
+                if (candidate != null && candidate.IsEnd)
+                {
+                    wp = candidate;
+                    break;
+                }
+            }
+            if (wp != null)
             {
                 OnRushReachedEnd?.Invoke();
                 Destroy(gameObject);
                 return;
             }
 
-            currentIndex++;
-            if (currentIndex >= waypoints.Count)
+            currentIndex += direction;
+            if (currentIndex < 0 || currentIndex >= waypoints.Count)
             {
                 moving = false;
             }
@@ -143,7 +164,11 @@ public class RushEnemy : MonoBehaviour
             transform.rotation = Quaternion.Slerp(transform.rotation, desired, rotationSpeed * Time.deltaTime);
         }
 
+        // Use sprint speed while the player is in a safe zone, otherwise the
+        // normal rush speed.
+        float currentSpeed = PlayerInSafeZone ? sprintSpeed : speed;
+
         // Move forward.
-        transform.position = Vector3.MoveTowards(transform.position, target.position, speed * Time.deltaTime);
+        transform.position = Vector3.MoveTowards(transform.position, target.position, currentSpeed * Time.deltaTime);
     }
 }

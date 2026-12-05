@@ -810,10 +810,10 @@ public class PerkSelectorScript : MonoBehaviour
                 break;
 
             case PerkEffectType.UnlockGrapple:
-                // Grapple lives on the separate Grappling component in this project.
-                if (grappling != null)
+                // Grapple lives in PlayerController (hook section).
+                if (playerController != null)
                 {
-                    grappling.SetGrapplingEnabled(true);
+                    playerController.SetGrapplingEnabled(true);
                 }
 
                 if (levelGenerator != null)
@@ -823,10 +823,11 @@ public class PerkSelectorScript : MonoBehaviour
                 break;
 
             case PerkEffectType.UnlockSwing:
-                // PlayerController's swing system is currently commented out, so
-                // this perk only unlocks the level-generation chance for now.
-                // Re-add playerController.SetSwingingEnabled(true) when the swing
-                // system is restored, or wire it through perk.onPerkBought.
+                if (playerController != null)
+                {
+                    playerController.SetSwingingEnabled(true);
+                }
+
                 if (levelGenerator != null)
                 {
                     levelGenerator.swingChance = 25;

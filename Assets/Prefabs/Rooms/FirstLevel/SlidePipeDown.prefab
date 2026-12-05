@@ -9678,7 +9678,7 @@ GameObject:
   - component: {fileID: 2050160453850288257}
   - component: {fileID: 128397752718516906}
   - component: {fileID: 7592152656041391087}
-  m_Layer: 6
+  m_Layer: 8
   m_Name: Pipe (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}

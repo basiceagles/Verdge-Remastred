@@ -27,7 +27,7 @@ public class PlayerRaycast : MonoBehaviour
 
         if (playerController == null)
         {
-            playerController = FindObjectOfType<PlayerController>();
+            playerController = FindFirstObjectByType<PlayerController>();
             if (playerController == null)
                 Debug.LogWarning($"[PlayerRaycast] No PlayerController found in scene on {gameObject.name}.");
         }

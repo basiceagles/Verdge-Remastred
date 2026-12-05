@@ -5,22 +5,19 @@ public class HookTracker : MonoBehaviour
 {
     [Header("Settings")]
     [SerializeField] private float activationRadius = 10f;
-    
     [SerializeField] private GameObject hookTarget;
-    
-        
+
     private Transform player;
     private Transform cam;
     private Camera camComponent;
-    private Grappling grapplingScript;
-    // private Swinging swingingScript;
+    // Grapple and swing both live in PlayerController (section 4. HOOK & ROPE SYSTEMS).
     private PlayerController pc;
     private bool isActive = false;
-    private bool isPriority = false; 
+    private bool isPriority = false;
     private bool wasGrapplingActive = false;
-    // private bool wasSwingingActive = false;
-    private static List<HookTracker> allTrackers = new List<HookTracker>();
-    
+    private bool wasSwingingActive = false;
+    private static readonly List<HookTracker> allTrackers = new List<HookTracker>();
+
     private void Awake()
     {
         if (!allTrackers.Contains(this))
@@ -28,12 +25,12 @@ public class HookTracker : MonoBehaviour
             allTrackers.Add(this);
         }
     }
-    
+
     private void OnDestroy()
     {
         allTrackers.Remove(this);
     }
-    
+
     private void Start()
     {
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
@@ -41,9 +38,7 @@ public class HookTracker : MonoBehaviour
         {
             player = playerObj.transform;
             camComponent = Camera.main;
-            cam = camComponent?.transform;
-            grapplingScript = playerObj.GetComponentInChildren<Grappling>();
-            // swingingScript = playerObj.GetComponentInChildren<Swinging>();
+            cam = camComponent != null ? camComponent.transform : null;
             pc = playerObj.GetComponent<PlayerController>();
         }
         if (hookTarget != null)
@@ -51,72 +46,72 @@ public class HookTracker : MonoBehaviour
             hookTarget.SetActive(false);
         }
     }
-    
+
     private void Update()
     {
         if (player == null || hookTarget == null)
-            return;
-        
-        float radiusSqr = activationRadius * activationRadius;
-        isActive = (transform.position - player.position).sqrMagnitude <= radiusSqr;
-
-        if (isActive && camComponent != null)
         {
-            Vector3 viewportPoint = camComponent.WorldToViewportPoint(transform.position);
-            bool onScreen = viewportPoint.z > 0 && viewportPoint.x >= 0 && viewportPoint.x <= 1 && viewportPoint.y >= 0 && viewportPoint.y <= 1;
-
-            if (!onScreen)
-            {
-                isActive = false;
-            }
-            else
-            {
-                Vector3 dirToTarget = transform.position - cam.position;
-                float distSqr = dirToTarget.sqrMagnitude;
-                if (distSqr > 0.01f)
-                {
-                    float dist = Mathf.Sqrt(distSqr);
-                    if (Physics.Raycast(cam.position, dirToTarget / dist, out RaycastHit hit, dist - 0.1f))
-                    {
-                        if (hit.transform != player && !hit.transform.IsChildOf(player))
-                        {
-                            isActive = false;
-                        }
-                    }
-                }
-            }
+            return;
         }
+
+        isActive = (transform.position - player.position).sqrMagnitude <= activationRadius * activationRadius
+            && IsVisibleFromCamera();
 
         if (IsAnyHookActive())
         {
-            if (hookTarget.activeSelf) hookTarget.SetActive(false);
             isPriority = false;
-            return;
         }
-
-        UpdatePriority();
+        else
+        {
+            UpdatePriority();
+        }
 
         if (hookTarget.activeSelf != isPriority)
         {
             hookTarget.SetActive(isPriority);
         }
     }
-    
-    private bool IsAnyHookActive()
+
+    // On screen and not hidden behind level geometry. Triggers, the player and the
+    // hook's own colliders never block the view: the hook's trigger box used to be hit
+    // by this ray, so the point was never shown.
+    private bool IsVisibleFromCamera()
     {
-        if (grapplingScript != null && grapplingScript.IsGrapplingActive())
+        if (camComponent == null || cam == null)
+        {
+            return false;
+        }
+
+        Vector3 viewportPoint = camComponent.WorldToViewportPoint(transform.position);
+        bool onScreen = viewportPoint.z > 0 && viewportPoint.x >= 0 && viewportPoint.x <= 1 && viewportPoint.y >= 0 && viewportPoint.y <= 1;
+        if (!onScreen)
+        {
+            return false;
+        }
+
+        Vector3 dirToTarget = transform.position - cam.position;
+        float dist = dirToTarget.magnitude;
+        if (dist <= 0.1f)
         {
             return true;
         }
-        
-        // if (swingingScript != null && swingingScript.IsSwinging())
-        // {
-        //     return true;
-        // }
-        
-        return false;
+
+        RaycastHit[] hits = Physics.RaycastAll(cam.position, dirToTarget / dist, dist - 0.1f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        foreach (RaycastHit hit in hits)
+        {
+            if (!hit.transform.IsChildOf(player) && !hit.transform.IsChildOf(transform))
+            {
+                return false;
+            }
+        }
+        return true;
     }
-    
+
+    private bool IsAnyHookActive()
+    {
+        return pc != null && (pc.IsGrapplingActive() || pc.IsSwinging());
+    }
+
     private void UpdatePriority()
     {
         if (cam == null || !isActive)
@@ -124,114 +119,76 @@ public class HookTracker : MonoBehaviour
             isPriority = false;
             return;
         }
-        
-        List<HookTracker> activeTrackers = new List<HookTracker>();
-        foreach (var tracker in allTrackers)
-        {
-            if (tracker != null && tracker.isActive)
-            {
-                activeTrackers.Add(tracker);
-            }
-        }
-        
-        if (activeTrackers.Count == 0)
-        {
-            isPriority = false;
-            return;
-        }
-        
+
         HookTracker bestTracker = null;
-        float bestDot = -1f; 
-        
-        foreach (var tracker in activeTrackers)
+        float bestDot = -1f;
+        foreach (HookTracker tracker in allTrackers)
         {
-            Vector3 dirToTarget = (tracker.transform.position - cam.position).normalized;
-            float dot = Vector3.Dot(cam.forward, dirToTarget);
-            
+            if (tracker == null || !tracker.isActive)
+            {
+                continue;
+            }
+
+            float dot = Vector3.Dot(cam.forward, (tracker.transform.position - cam.position).normalized);
             if (dot > bestDot)
             {
                 bestDot = dot;
                 bestTracker = tracker;
             }
         }
-        
-        isPriority = (bestTracker == this);
+
+        isPriority = bestTracker == this;
     }
-    
+
     private void LateUpdate()
     {
-        bool anyMagnetActive = false;
-        foreach (var tracker in allTrackers)
+        if (!isPriority || hookTarget == null || pc == null)
         {
-            if (tracker != null && tracker.isActive && tracker.hookTarget != null && tracker.hookTarget.activeInHierarchy)
-            {
-                anyMagnetActive = true;
-                break;
-            }
+            return;
         }
-        
-        // if (swingingScript != null)
-        // {
-        //     swingingScript.bypassLayerCheck = anyMagnetActive;
-        // }
-        
-        if (isPriority && hookTarget != null)
-        {
-            OverrideHookPoints();
-            ForceHookFunctionality();
-        }
+
+        OverrideHookPoints();
+        ForceHookFunctionality();
     }
-    
+
     private void OverrideHookPoints()
     {
         Vector3 targetPosition = hookTarget.transform.position;
-        
-        if (grapplingScript != null && grapplingScript.IsGrapplingActive())
+        if (pc.IsGrapplingActive())
         {
-            grapplingScript.SetGrapplePoint(targetPosition);
+            pc.SetGrapplePoint(targetPosition);
         }
-        
-        // if (swingingScript != null && swingingScript.IsSwinging())
-        // {
-        //     swingingScript.SetSwingPoint(targetPosition);
-        // }
+        if (pc.IsSwinging())
+        {
+            pc.SetSwingPoint(targetPosition);
+        }
     }
-    
+
     private void ForceHookFunctionality()
     {
-        if (grapplingScript != null && pc != null)
+        bool isGrappling = pc.IsGrapplingActive();
+        if (isGrappling && !wasGrapplingActive)
         {
-            bool isGrappling = grapplingScript.IsGrapplingActive();
-            
-            if (isGrappling && !wasGrapplingActive)
-            {
-                grapplingScript.ForceActivatePulling();
-                pc.activeGrappling = true;
-            }
-            
-            wasGrapplingActive = isGrappling;
+            pc.ForceActivatePulling();
         }
-        
-        // if (swingingScript != null && pc != null)
-        // {
-        //     bool isSwinging = swingingScript.IsSwinging();
-        //     
-        //     if (isSwinging && !wasSwingingActive)
-        //     {
-        //         swingingScript.ForceActivateSwinging();
-        //         pc.activeGrappling = true;
-        //     }
-        //     
-        //     wasSwingingActive = isSwinging;
-        // }
+        wasGrapplingActive = isGrappling;
+
+        bool isSwinging = pc.IsSwinging();
+        if (isSwinging && !wasSwingingActive)
+        {
+            pc.ForceActivateSwinging();
+        }
+        wasSwingingActive = isSwinging;
     }
-    
+
     public static HookTracker GetPriorityTracker()
     {
-        foreach (var tracker in allTrackers)
+        foreach (HookTracker tracker in allTrackers)
         {
             if (tracker != null && tracker.isPriority && tracker.isActive)
+            {
                 return tracker;
+            }
         }
         return null;
     }
@@ -240,5 +197,4 @@ public class HookTracker : MonoBehaviour
     {
         return hookTarget != null ? hookTarget.transform.position : transform.position;
     }
-
 }

@@ -23,7 +23,6 @@ public class Timer : MonoBehaviour
     private float totalTimeInSeconds;
     public float currentTime;
     private Coroutine countdownCoroutine;
-    private bool isThresholdCalled = false;
     private bool isBelowThresholdCalled = false;
 
     private GameObject targetMusicManager;
@@ -57,7 +56,6 @@ public class Timer : MonoBehaviour
     {
         StopCountdown();
 
-        isThresholdCalled = false;
         isBelowThresholdCalled = false;
         CalculateTotalTime();
         currentTime = totalTimeInSeconds;
@@ -216,7 +214,6 @@ public class Timer : MonoBehaviour
 
         CalculateTotalTime();
         currentTime = totalTimeInSeconds;
-        isThresholdCalled = false;
         isBelowThresholdCalled = false;
 
         if (timerText != null)

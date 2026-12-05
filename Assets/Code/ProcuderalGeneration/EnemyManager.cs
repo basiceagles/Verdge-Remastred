@@ -22,6 +22,13 @@ public class EnemyManager : MonoBehaviour
     [Tooltip("Rush spawns this many levels behind the player.")]
     [SerializeField, Min(1)] private int rushBehindOffset = 4;
 
+    [Header("Rush Movement")]
+    [Tooltip("Normal movement speed of the Rush enemy.")]
+    [SerializeField, Min(0.1f)] private float rushSpeed = 8f;
+
+    [Tooltip("Sprint speed used when the player reaches a safe zone.")]
+    [SerializeField, Min(0.1f)] private float rushSprintSpeed = 12f;
+
     private bool rushSpawned;
 
     private void Awake()
@@ -74,6 +81,8 @@ public class EnemyManager : MonoBehaviour
                     RushEnemy rushEnemy = rush.GetComponent<RushEnemy>();
                     if (rushEnemy != null)
                     {
+                        rushEnemy.SetSpeeds(rushSpeed, rushSprintSpeed);
+
                         var waypoints = new List<Transform>();
                         int end = Mathf.Min(playerLevel, count - 1);
                         for (int i = rushIndex; i <= end; i++)
