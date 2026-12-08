@@ -233,11 +233,13 @@ public partial class PlayerController : MonoBehaviour
     [SerializeField, Min(0f), Tooltip("The boost never pushes speed above this value (speed already above it is kept as is).")] private float slideBoostSpeedCap = 20f;
     [SerializeField, Min(0f), Tooltip("Seconds before the next slide can give a boost again.")] private float slideBoostCooldown = 1f;
     [SerializeField, Min(0f), Tooltip("How strongly gravity speeds the slide up going downhill (and slows it uphill).")] private float slopeSlideGravity = 1f;
+    [SerializeField, Range(0f, 90f), Tooltip("Slide hits a wall at a bigger angle to its surface: the speed into the wall is lost (on normal ground the slide ends). Smaller angles slide along the wall at full speed.")] private float slideCrashAngle = 30f;
 
     public float currentSlideSpeed;
     public bool isSliding;
     private bool isSprintSlide;
-    private bool slidingBackwards;
+    // Slide direction relative to the view yaw, so the mouse turns it and it can point back or sideways.
+    private Vector3 slideDirLocal = Vector3.forward;
     private bool isCrouching;
     private bool wantsToStandUp;
     private bool wantsToSlide;
@@ -683,8 +685,9 @@ public partial class PlayerController : MonoBehaviour
 
             if (justLanded && isSliding && !wantsToSlide)
             {
+                CaptureSlideDirection();
                 currentSlideSpeed = Mathf.Max(horizontalVelocity.magnitude, currentSlideSpeed);
-                if (onSlideSurface)
+                if (onSlideSurface && !IsMovingUphill(slideSurfaceNormal))
                 {
                     currentSlideSpeed = Mathf.Max(currentSlideSpeed, slideSpeed);
                 }
@@ -1044,10 +1047,23 @@ public partial class PlayerController : MonoBehaviour
             return;
         }
 
-        if (isSliding && isGrounded && IsCrashWall(hit))
+        if (isSliding && isGrounded && IsSlideCrash(hit))
         {
-            EndSlide();
+            // On a Slide surface ending the slide restarts it downhill at full speed, so only the speed into the wall is lost.
+            if (onSlideSurface)
+            {
+                LoseSlideSpeedIntoWall(hit);
+            }
+            else
+            {
+                EndSlide();
+            }
             return;
+        }
+
+        if (isSliding && isGrounded)
+        {
+            SlideAlongWall(hit);
         }
 
         if (!isGrounded && !wallRunning && IsCrashWall(hit))
@@ -1565,7 +1581,7 @@ public partial class PlayerController : MonoBehaviour
 
     private bool CanStartSlide()
     {
-        return currentSpeed >= 7f && inputV > 0.1f && slideCooldownTimer <= 0f;
+        return currentSpeed >= 7f && HasMoveInput && slideCooldownTimer <= 0f;
     }
 
     private bool CanStandUp()
@@ -1622,14 +1638,13 @@ public partial class PlayerController : MonoBehaviour
     {
         isSliding = true;
         isSprintSlide = isSprintActive;
-        slidingBackwards = false;
+        CaptureSlideDirection();
 
         // Normal ground: the slide starts with exactly the speed you had and then
         // loses it (friction). Only a Slide-layer surface gives speed.
         currentSlideSpeed = Mathf.Max(horizontalVelocity.magnitude, currentSlideSpeed);
         // Going up keeps the speed the player had, the minimum and the boost are for going down.
-        bool slidingUphill = IsAimingUphill(slideSurfaceNormal) && IsMovingUphill(slideSurfaceNormal);
-        if (onSlideSurface && !slidingUphill)
+        if (onSlideSurface && !IsMovingUphill(slideSurfaceNormal))
         {
             currentSlideSpeed = Mathf.Max(currentSlideSpeed, slideSpeed);
             if (slideBoostTimer <= 0f && slideBoost > 0f)
@@ -1681,14 +1696,7 @@ public partial class PlayerController : MonoBehaviour
 
     private bool IsCrashWall(ControllerColliderHit hit)
     {
-        if (hit.collider.attachedRigidbody != null)
-        {
-            return false;
-        }
-
-        bool isWall = IsInLayerMask(hit.collider, wallLayer) ||
-                      (Mathf.Abs(hit.normal.y) < 0.3f && !IsInLayerMask(hit.collider, slideLayer | rampLayer));
-        if (!isWall)
+        if (!IsWallHit(hit))
         {
             return false;
         }
@@ -1702,6 +1710,105 @@ public partial class PlayerController : MonoBehaviour
         // Only count surfaces the player is driving into; grazing a wall
         // sideways keeps the speed.
         return Vector3.Dot(horizontal.normalized, hit.normal) < -0.5f;
+    }
+
+    private bool IsWallHit(ControllerColliderHit hit)
+    {
+        if (hit.collider.attachedRigidbody != null)
+        {
+            return false;
+        }
+
+        return IsInLayerMask(hit.collider, wallLayer) ||
+               (Mathf.Abs(hit.normal.y) < 0.3f && !IsInLayerMask(hit.collider, slideLayer | rampLayer));
+    }
+
+    // For the slide a wall is any face the controller can not stand on, steep and overhanging
+    // ones included. Tilted obstacles have almost no vertical faces, and without this the
+    // controller rides up a steep face and gets pushed back off it.
+    private bool IsSlideBlocker(ControllerColliderHit hit)
+    {
+        Vector3 n = hit.normal;
+        if (hit.collider.attachedRigidbody != null || n.y >= Mathf.Cos(controller.slopeLimit * Mathf.Deg2Rad))
+        {
+            return false;
+        }
+
+        // Ceilings have no side to slide along.
+        if (n.x * n.x + n.z * n.z < 0.1f)
+        {
+            return false;
+        }
+
+        if (IsInLayerMask(hit.collider, wallLayer))
+        {
+            return true;
+        }
+        if (IsInLayerMask(hit.collider, slideLayer | rampLayer))
+        {
+            return false;
+        }
+
+        // A floor seam touches the feet with a steep normal too. A steep face of an
+        // obstacle is touched higher up the capsule, so only that one counts.
+        return Mathf.Abs(n.y) < 0.3f || hit.point.y - controller.bounds.min.y > 0.1f;
+    }
+
+    private bool IsSlideCrash(ControllerColliderHit hit)
+    {
+        Vector3 horizontal = horizontalVelocity;
+        if (horizontal.sqrMagnitude < 0.01f || !IsSlideBlocker(hit))
+        {
+            return false;
+        }
+
+        Vector3 wallN = new Vector3(hit.normal.x, 0f, hit.normal.z).normalized;
+        return Vector3.Dot(horizontal.normalized, wallN) < -Mathf.Sin(slideCrashAngle * Mathf.Deg2Rad);
+    }
+
+    // Grazing a wall turns the slide along it. Otherwise slope gravity keeps turning
+    // the stored direction into the wall until it counts as a crash.
+    private void SlideAlongWall(ControllerColliderHit hit)
+    {
+        if (!IsSlideBlocker(hit))
+        {
+            return;
+        }
+
+        Vector3 wallN = new Vector3(hit.normal.x, 0f, hit.normal.z).normalized;
+        Vector3 dir = SlideDirToWorld();
+        float into = Vector3.Dot(dir, wallN);
+        if (into < 0f)
+        {
+            SetSlideDirFromWorld(dir - wallN * into);
+        }
+    }
+
+    private void LoseSlideSpeedIntoWall(ControllerColliderHit hit)
+    {
+        Vector3 wallN = new Vector3(hit.normal.x, 0f, hit.normal.z);
+        if (wallN.sqrMagnitude < 0.0001f)
+        {
+            return;
+        }
+        wallN.Normalize();
+
+        Vector3 dir = SlideDirToWorld();
+        Vector3 slideVelocity = dir * currentSlideSpeed;
+        float into = Vector3.Dot(slideVelocity, wallN);
+        if (into >= 0f)
+        {
+            return;
+        }
+
+        slideVelocity -= wallN * into;
+        currentSlideSpeed = slideVelocity.magnitude;
+        if (currentSlideSpeed > 0.01f)
+        {
+            dir = slideVelocity / currentSlideSpeed;
+            SetSlideDirFromWorld(dir);
+        }
+        ApplySlideVelocity(dir);
     }
 
     private void UpdateSlide(bool justLanded = false)
@@ -1720,90 +1827,72 @@ public partial class PlayerController : MonoBehaviour
 
     private void HandleSlopeSliding(Vector3 n, bool justLanded = false)
     {
-        Vector3 flatFwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
-        flatFwd = flatFwd.sqrMagnitude > 0.0001f ? flatFwd.normalized : Vector3.forward;
-        Vector3 downhill = Vector3.ProjectOnPlane(Vector3.down, n);
+        // Horizontal part of the normal points downhill and its length is sin of the slope.
+        // Gravity pulls the slide velocity along it, so going up it slows down and then
+        // turns back down on its own, whatever the camera does.
         Vector3 flatN = new Vector3(n.x, 0f, n.z);
-        bool hasSlope = flatN.sqrMagnitude > 0.0001f;
-        Vector3 flatNDir = hasSlope ? flatN.normalized : Vector3.zero;
-        bool aimingUphill = IsAimingUphill(n);
-        // Uphill only while there is real speed going up, otherwise the slide goes back down.
-        bool slidingUphill = aimingUphill && IsMovingUphill(n);
-        bool slidingBackDown = aimingUphill && !slidingUphill;
-        if (slidingBackDown)
+        Vector3 dir = SlideDirToWorld();
+        Vector3 slideVelocity = dir * currentSlideSpeed;
+
+        Vector3 accel = flatN * (-gravity * slopeSlideGravity);
+        // Slide layer pushes forward, but not while going up. Checked by direction, so a slide
+        // stopped by a wall uphill is not pushed back into it.
+        if (Vector3.Dot(dir, flatN) >= 0f)
         {
-            slidingBackwards = true;
+            accel += dir * slideAcceleration;
         }
 
-        Vector3 slopeDir;
-        float uphillY = 0f;
-        if ((n.y < 0.25f || slidingBackDown) && downhill.sqrMagnitude > 0.0001f)
+        // Speed already above the max is kept, it just can not grow.
+        slideVelocity = Vector3.ClampMagnitude(slideVelocity + accel * Time.deltaTime, Mathf.Max(maxSlideSpeed, currentSlideSpeed));
+        currentSlideSpeed = slideVelocity.magnitude;
+        if (currentSlideSpeed > 0.01f)
         {
-            slopeDir = downhill.normalized;
-        }
-        else
-        {
-            if (hasSlope && !aimingUphill)
-            {
-                float intoWall = Vector3.Dot(flatFwd, flatNDir);
-                if (intoWall < 0f)
-                {
-                    flatFwd -= flatNDir * intoWall;
-                    if (flatFwd.sqrMagnitude < 0.0001f && downhill.sqrMagnitude > 0.0001f)
-                    {
-                        flatFwd = new Vector3(downhill.x, 0f, downhill.z);
-                    }
-                    if (flatFwd.sqrMagnitude > 0.0001f)
-                    {
-                        flatFwd.Normalize();
-                    }
-                }
-            }
-
-            float slopeY = -(flatFwd.x * n.x + flatFwd.z * n.z) / Mathf.Max(n.y, 0.25f);
-            slopeDir = new Vector3(flatFwd.x, Mathf.Min(slopeY, 0f), flatFwd.z).normalized;
-            if (slopeY > 0f)
-            {
-                uphillY = new Vector3(flatFwd.x, slopeY, flatFwd.z).normalized.y;
-            }
-
-            if (n.y < 0.75f && downhill.sqrMagnitude > 0.0001f)
-            {
-                slopeDir = Vector3.Lerp(slopeDir, downhill.normalized, 0.25f).normalized;
-            }
-        }
-
-        // slopeDir.y < 0 means we are going downhill along the slide direction.
-        // Slide layer always accelerates; gravity adds speed downhill and takes it uphill.
-        // slopeDir.y is clamped to 0 uphill, so the climb is added separately.
-        // Going up there is no constant push, only gravity slowing it down.
-        float accel = slidingUphill ? 0f : slideAcceleration;
-        float gain = accel + (-gravity) * (-slopeDir.y - uphillY) * slopeSlideGravity;
-        if (gain < 0f || currentSlideSpeed < maxSlideSpeed)
-        {
-            currentSlideSpeed = Mathf.Clamp(currentSlideSpeed + gain * Time.deltaTime, 0f, Mathf.Max(maxSlideSpeed, currentSlideSpeed));
+            dir = slideVelocity / currentSlideSpeed;
+            SetSlideDirFromWorld(dir);
         }
 
         // currentSlideSpeed is horizontal speed (what the HUD shows). The vertical part
-        // is produced by ApplyMovement from the surface normal, so the slope no longer
-        // eats horizontal speed.
-        Vector3 flatSlopeDir = new Vector3(slopeDir.x, 0f, slopeDir.z);
-        ApplySlideVelocity(flatSlopeDir.sqrMagnitude > 0.0001f ? flatSlopeDir.normalized : flatFwd);
+        // is produced by ApplyMovement from the surface normal.
+        ApplySlideVelocity(dir);
 
-        // Facing uphill the slide never ends here: out of speed it turns back down
-        // and starts from almost zero, so the low speed is expected.
-        if (currentSlideSpeed <= 0.5f && !aimingUphill)
+        // On a slope gravity always gets it moving again, so only flat ground can stop it.
+        if (currentSlideSpeed <= 0.5f && flatN.sqrMagnitude < 0.0001f)
         {
             EndSlide();
         }
     }
 
-    private bool IsAimingUphill(Vector3 n)
+    // Takes the slide direction from the current movement, so a slide can go back or sideways.
+    private void CaptureSlideDirection()
     {
-        Vector3 flatFwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
-        flatFwd = flatFwd.sqrMagnitude > 0.0001f ? flatFwd.normalized : Vector3.forward;
-        Vector3 flatN = new Vector3(n.x, 0f, n.z);
-        return flatN.sqrMagnitude > 0.0001f && n.y >= 0.7f && Vector3.Dot(flatFwd, -flatN.normalized) > 0.85f;
+        Vector3 moveDir = new Vector3(horizontalVelocity.x, 0f, horizontalVelocity.z);
+        Vector3 flatN = new Vector3(slideSurfaceNormal.x, 0f, slideSurfaceNormal.z);
+        if (moveDir.sqrMagnitude > 1f)
+        {
+            SetSlideDirFromWorld(moveDir);
+        }
+        else if (onSlideSurface && flatN.sqrMagnitude > 0.0001f)
+        {
+            SetSlideDirFromWorld(flatN);
+        }
+        else
+        {
+            slideDirLocal = Vector3.forward;
+        }
+    }
+
+    private Vector3 SlideDirToWorld()
+    {
+        return Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * slideDirLocal;
+    }
+
+    private void SetSlideDirFromWorld(Vector3 worldDir)
+    {
+        worldDir.y = 0f;
+        if (worldDir.sqrMagnitude > 0.0001f)
+        {
+            slideDirLocal = Quaternion.Euler(0f, -transform.eulerAngles.y, 0f) * worldDir.normalized;
+        }
     }
 
     private bool IsMovingUphill(Vector3 n)
@@ -1814,28 +1903,12 @@ public partial class PlayerController : MonoBehaviour
 
     private void HandleGroundSliding()
     {
-        Vector3 camDir = transform.forward;
-        camDir.y = 0;
-        camDir.Normalize();
-
-        // After sliding back down a slope the camera still looks uphill. Keep going the
-        // way the slide moves until the player turns to face it.
-        Vector3 moveDir = horizontalVelocity;
-        if (slidingBackwards && moveDir.sqrMagnitude > 0.01f && Vector3.Dot(moveDir, camDir) < 0f)
-        {
-            camDir = moveDir.normalized;
-        }
-        else
-        {
-            slidingBackwards = false;
-        }
-
         // Normal ground: friction from the first frame. A slide started from the
         // speed boost loses speed slower than one started from a normal run.
         float friction = isSprintSlide ? sprintSlideDecayRate : slideDecayRate;
         currentSlideSpeed = Mathf.Max(currentSlideSpeed - friction * Time.deltaTime, 0f);
 
-        ApplySlideVelocity(camDir);
+        ApplySlideVelocity(SlideDirToWorld());
 
         if (currentSlideSpeed <= slideMinSpeed)
         {
