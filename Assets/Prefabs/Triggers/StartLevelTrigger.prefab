@@ -63,12 +63,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2637487201187671600}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 79cc48c915ac76748899c47bb39ad987, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  levelIndex: -1
+  m_Script: {fileID: 11500000, guid: 2005af2f73db48d483ec35730a8c7a1c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  role: 0
   playerTag: Player
-  notifyEnemyManager: 0
-  onTriggered:
-    m_PersistentCalls:
-      m_Calls: []
+  rushPrefab: {fileID: 6170899929972360566, guid: e083ea0c1784f6246a526ac43a949363, type: 3}
+  spawnDistance: 20
+  spawnOnce: 1

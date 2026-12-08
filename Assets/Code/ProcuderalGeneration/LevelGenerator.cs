@@ -299,8 +299,6 @@ public class LevelGenerator : MonoBehaviour
 
         SpawnLevelAligned(endRoomPrefab, "EndRoom", currentEnd);
 
-        Waypoint.RebuildAllConnections();
-
         if (enableDynamicBatching)
         {
             LogBatchingStatistics();
@@ -331,24 +329,6 @@ public class LevelGenerator : MonoBehaviour
         levelStart = FindStartPoint(level);
         Vector3 positionOffset = connectTo.position - levelStart.position;
         level.transform.position += positionOffset;
-
-        // Ensure each generated level exposes a trigger and waypoints so the
-        // Rush enemy can spawn and follow a continuous chain of levels.
-        Transform levelStartPoint = FindStartPoint(level);
-        if (levelStartPoint != null)
-        {
-            if (levelStartPoint.GetComponent<LevelBeginningTrigger>() == null)
-            {
-                levelStartPoint.gameObject.AddComponent<LevelBeginningTrigger>();
-            }
-
-            if (levelStartPoint.GetComponent<Collider>() == null)
-            {
-                BoxCollider triggerCollider = levelStartPoint.gameObject.AddComponent<BoxCollider>();
-                triggerCollider.isTrigger = true;
-                triggerCollider.size = new Vector3(2f, 2f, 2f);
-            }
-        }
 
         if (enableDynamicBatching)
         {
@@ -929,8 +909,6 @@ public class LevelGenerator : MonoBehaviour
         }
 
         SpawnLevelAligned(endRoomPrefab, "EndRoom", currentEnd);
-
-        Waypoint.RebuildAllConnections();
     }
 
     private Transform FindStartPoint(GameObject levelObject)

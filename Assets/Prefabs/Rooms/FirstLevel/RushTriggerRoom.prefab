@@ -13194,10 +13194,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7378702438681533002, guid: 20fee562af41f4445b80ac6b5f6a3f42, type: 3}
-      propertyPath: notifyEnemyManager
-      value: 1
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

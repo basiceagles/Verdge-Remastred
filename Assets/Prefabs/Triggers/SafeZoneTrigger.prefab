@@ -63,6 +63,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 4192148096128778003}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 019cfa944fcb62847bc80877ce5c0465, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Script: {fileID: 11500000, guid: 2005af2f73db48d483ec35730a8c7a1c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  role: 0
+  playerTag: Player

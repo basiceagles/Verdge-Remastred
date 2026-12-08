@@ -42,16 +42,33 @@ MonoBehaviour:
   m_GameObject: {fileID: 6170899929972360566}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 12090ca3dc69d2648804b6733a39a041, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  speed: 8
-  sprintSpeed: 12
-  rotationSpeed: 10
-  waypointReachDistance: 10
-  killRadius: 1.5
-  dodgeThreshold: 1.5
+  m_Script: {fileID: 11500000, guid: 2005af2f73db48d483ec35730a8c7a1c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  role: 3
   playerTag: Player
+  rushPrefab: {fileID: 0}
+  spawnDistance: 20
+  spawnOnce: 1
+  speed: 11
+  catchUpSpeed: 15
+  catchUpDistance: 40
+  acceleration: 8
+  startDelay: 1.5
+  turnSpeed: 10
+  bodyRadius: 0.5
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 4294966747
+  trailPointSpacing: 1
+  shortcutLookAhead: 12
+  catchRadius: 1.5
+  despawnOnCatch: 1
+  onPlayerCaught:
+    m_PersistentCalls:
+      m_Calls: []
+  rumbleClip: {fileID: 8300000, guid: 31027745322c47b45a9467165f004c8c, type: 3}
+  staticClip: {fileID: 8300000, guid: ff6fa02b02533d946a9e9108740f55c4, type: 3}
 --- !u!1001 &4502683062383955031
 PrefabInstance:
   m_ObjectHideFlags: 0
